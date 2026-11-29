@@ -14,6 +14,7 @@ class ProfileRequest(BaseModel):
 
 
 class ProfileResponse(ProfileRequest):
+    city: str | None = None
     id: UUID
     user_id: UUID
 

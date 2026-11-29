@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Float, String, ForeignKey, func
+from sqlalchemy import BigInteger, DateTime, Float, String, ForeignKey, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -27,6 +27,14 @@ class Profile(Base):
         unique=True,
         nullable=False,
         index=True,
+    )
+
+    city: Mapped[str | None] = mapped_column(
+        String(150), nullable=True
+    )
+
+    wb_pickup_point_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True
     )
 
     gender: Mapped[str | None] = mapped_column(

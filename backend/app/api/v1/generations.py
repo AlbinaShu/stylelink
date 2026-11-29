@@ -1,4 +1,5 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, HTTPException
+import httpx
+from fastapi import Request, APIRouter, BackgroundTasks, Depends, Query, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -27,7 +28,82 @@ from app.services.ab.ab_test_service import ABTestService
 from app.services.generation_usage_service import get_generation_usage
 
 
+from app.core.config import settings
+from app.services.marketplaces.wb_regions import (
+    resolve_pickup_point,
+    search_cities,
+)
+from app.services.marketplaces.providers import ProviderError
+
 router = APIRouter()
+
+
+@router.get("/detect-city")
+async def detect_city(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+):
+    profile = await session.scalar(
+        select(Profile).where(
+            Profile.user_id == current_user.id
+        )
+    )
+
+    saved_city = getattr(profile, "city", None)
+
+    if saved_city:
+        return {"city": saved_city, "source": "profile"}
+
+    import ipaddress
+
+    try:
+        ip = ipaddress.ip_address(request.client.host)
+
+        if not ip.is_global:
+            if settings.app_env != "development":
+                return {"city": None}
+            url = "https://ipwho.is/"
+        else:
+            url = f"https://ipwho.is/{ip}"
+
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get(url)
+            response.raise_for_status()
+            geo = response.json()
+
+        if not geo.get("success"):
+            return {"city": None}
+
+        city = geo.get("city")
+
+        if not city:
+            return {"city": None}
+
+        token = settings.bhapi_wb_token.get_secret_value()
+        await resolve_pickup_point(city, token)
+
+        return {"city": city, "source": "ip"}
+
+    except Exception:
+        return {"city": None}
+
+
+@router.get("/cities", response_model=list[str])
+async def get_cities(
+    q: str = Query(min_length=2, max_length=150),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return await search_cities(
+            q,
+            settings.bhapi_wb_token.get_secret_value(),
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Не удалось загрузить города",
+        ) from exc
 
 
 @router.get("/usage", response_model=GenerationUsageResponse)
@@ -58,7 +134,44 @@ async def create_generation(
                     "message": "Бесплатные подборы закончились.", **usage},
         )
 
+    profile = await session.scalar(
+        select(Profile).where(
+            Profile.user_id == current_user.id
+        )
+    )
+
+    city = (
+        data.city.strip()
+        if data.city is not None
+        else getattr(profile, "city", None)
+    )
+
+    pickup_point_id = None
+
+    if city and settings.catalog_provider == "bhapi_wb":
+        try:
+            pickup_point_id = await resolve_pickup_point(
+                city,
+                settings.bhapi_wb_token.get_secret_value(),
+            )
+        except ValueError:
+            raise HTTPException(
+                status_code=422,
+                detail="Город не найден в Wildberries",
+            )
+        except ProviderError:
+            raise HTTPException(
+                status_code=503,
+                detail="Не удалось определить регион Wildberries",
+            )
+
+        if profile is not None:
+            profile.city = city
+            profile.wb_pickup_point_id = pickup_point_id
+
     generation = Generation(
+        city=city,
+        wb_pickup_point_id=pickup_point_id,
         user_id=current_user.id,
         occasion=data.occasion,
         style=data.style,

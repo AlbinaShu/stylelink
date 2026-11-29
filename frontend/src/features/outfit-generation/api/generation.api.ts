@@ -57,3 +57,23 @@ export async function getGenerationOutfits(id: string): Promise<IOutfit[]> {
 
   return data;
 }
+
+
+export async function searchCities(
+  q: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  const { data } = await http.get<string[]>(
+    '/api/v1/generations/cities',
+    { params: { q }, signal },
+  );
+  return data;
+}
+
+
+export async function detectCity(): Promise<string | null> {
+  const { data } = await http.get<{ city: string | null }>(
+    '/api/v1/generations/detect-city',
+  );
+  return data.city;
+}
