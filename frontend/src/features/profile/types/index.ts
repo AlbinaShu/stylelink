@@ -5,6 +5,7 @@ export interface IUser {
 }
 
 export interface IProfile {
+  city?: string | null;
   id: string;
   user_id: string;
   gender: string;

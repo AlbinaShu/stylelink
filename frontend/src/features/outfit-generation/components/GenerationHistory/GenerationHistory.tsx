@@ -1,4 +1,4 @@
-import { ArrowRightOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Spin, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -273,6 +273,14 @@ function GenerationHistory({
               <Text className={styles.itemTitle}>
                 {getGenerationTitle(generation, t)}
               </Text>
+
+              {generation.city && (
+                <Text className={styles.subtitle}>
+                  <EnvironmentOutlined /> {generation.city}
+                </Text>
+              )}
+
+
 
               {getGenerationPrompt(generation) && (
                 <Text className={styles.subtitle} ellipsis>

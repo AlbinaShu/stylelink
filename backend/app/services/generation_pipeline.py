@@ -1,3 +1,5 @@
+from copy import deepcopy
+from types import SimpleNamespace
 import asyncio
 import json
 import logging
@@ -208,7 +210,15 @@ class GenerationPipeline:
 
     async def run(self, generation_id: UUID) -> None:
         try:
-            async with ProviderRegistry(settings) as providers:
+            async with AsyncSessionLocal() as db:
+                generation = await db.get(Generation, generation_id)
+                if generation is None:
+                    return
+                pickup_point_id = generation.wb_pickup_point_id
+
+            async with ProviderRegistry(
+                settings, pickup_point_id=pickup_point_id
+            ) as providers:
                 await self._run(generation_id, providers)
         except Exception:
             # Includes configuration failures before the main pipeline starts.
@@ -304,53 +314,110 @@ class GenerationPipeline:
                     )
                     price_to = target_price * 1.20
 
-                for search_item in search_items:
-                    products = []
+                regional_products = {}
 
-                    if target_price is not None:
-                        # Ступенчато расширяем только нижнюю границу.
-                        #
-                        # При target_price = 10 000 ₽:
-                        # 1. 5 500–12 000 ₽
-                        # 2. 3 500–12 000 ₽
-                        # 3. 2 000–12 000 ₽
-                        price_from_steps = (
-                            (0.0,) if settings.catalog_provider != "yandex_market"
-                            else (target_price * 0.55, target_price * 0.35, target_price * 0.20)
+                if settings.catalog_provider == "bhapi_wb":
+                    # STYLELINK_WB_ADAPTIVE_V4
+                    from app.services.wb_adaptive_search import adaptive_search
+
+                    context = _stylelink_context_text(generation)
+
+                    groups = await adaptive_search(
+                        marketplace,
+                        generation,
+                        search_items,
+                        diagnostic,
+                        lambda product: _stylelink_is_inappropriate(product, context),
+                    )
+
+                    saved_categories = set()
+
+                    for search_item in search_items:
+                        await db.execute(
+                            delete(GenerationSearchItemProduct).where(
+                                GenerationSearchItemProduct.generation_search_item_id
+                                == search_item.id
+                            )
                         )
 
-                        for price_from in price_from_steps:
-                            products = (
-                                await marketplace.search_products(
-                                    search_item.search_query,
-                                    price_from=price_from,
-                                    price_to=price_to,
-                                    fallback_category=search_item.category,
-                                )
+                        if search_item.category in saved_categories:
+                            continue
+
+                        saved_categories.add(search_item.category)
+
+                        saved_products = await product_service.save_search_products(
+                            db=db,
+                            search_item=search_item,
+                            products=groups.get(search_item.category, []),
+                        )
+
+                        for product in saved_products:
+                            await db.refresh(product)
+                            snapshot = {
+                                column.key: deepcopy(getattr(product, column.key))
+                                for column in Product.__table__.columns
+                            }
+                            regional_products[product.id] = SimpleNamespace(**snapshot)
+                else:
+                    for search_item in search_items:
+                        products = []
+
+                        if target_price is not None:
+                            # Ступенчато расширяем только нижнюю границу.
+                            #
+                            # При target_price = 10 000 ₽:
+                            # 1. 5 500–12 000 ₽
+                            # 2. 3 500–12 000 ₽
+                            # 3. 2 000–12 000 ₽
+                            price_from_steps = (
+                                (0.0,) if settings.catalog_provider != "yandex_market"
+                                else (target_price * 0.55, target_price * 0.35, target_price * 0.20)
                             )
 
-                            if products:
-                                break
+                            for price_from in price_from_steps:
+                                products = (
+                                    await marketplace.search_products(
+                                        search_item.search_query,
+                                        price_from=price_from,
+                                        price_to=price_to,
+                                        fallback_category=search_item.category,
+                                    )
+                                )
 
-                    # Последний fallback:
-                    # если ни один ценовой диапазон не дал товаров,
-                    # ищем без ограничения по цене.
-                    if not products and (
-                        target_price is None or settings.catalog_provider == "yandex_market"
-                    ):
-                        products = await marketplace.search_products(
-                            search_item.search_query,
-                            fallback_category=search_item.category,
+                                if products:
+                                    break
+
+                        # Последний fallback:
+                        # если ни один ценовой диапазон не дал товаров,
+                        # ищем без ограничения по цене.
+                        if not products and (
+                            target_price is None or settings.catalog_provider == "yandex_market"
+                        ):
+                            products = await marketplace.search_products(
+                                search_item.search_query,
+                                fallback_category=search_item.category,
+                            )
+
+                        # A manual retry must not include stale candidates from an earlier attempt.
+                        await db.execute(delete(GenerationSearchItemProduct).where(
+                            GenerationSearchItemProduct.generation_search_item_id == search_item.id))
+                        saved_products = await product_service.save_search_products(
+                            db=db,
+                            search_item=search_item,
+                            products=products,
                         )
 
-                    # A manual retry must not include stale candidates from an earlier attempt.
-                    await db.execute(delete(GenerationSearchItemProduct).where(
-                        GenerationSearchItemProduct.generation_search_item_id == search_item.id))
-                    await product_service.save_search_products(
-                        db=db,
-                        search_item=search_item,
-                        products=products,
-                    )
+                        if settings.catalog_provider == "bhapi_wb":
+                            for product in saved_products:
+                                await db.refresh(product)
+                                snapshot = {
+                                    column.key: deepcopy(getattr(product, column.key))
+                                    for column in Product.__table__.columns
+                                }
+                                regional_products[product.id] = SimpleNamespace(
+                                    **snapshot
+                                )
+
 
                 # Сохраняем найденные Product и связи.
                 await db.commit()
@@ -381,8 +448,10 @@ class GenerationPipeline:
                     )
                 )
 
-                found_products = list(
-                    products_result.scalars().all()
+                found_products = (
+                    list(regional_products.values())
+                    if settings.catalog_provider == "bhapi_wb"
+                    else list(products_result.scalars().all())
                 )
 
                 # Один Product может попасть через несколько
@@ -440,6 +509,32 @@ class GenerationPipeline:
                 generation.status = "forming_outfits"
                 await db.commit()
 
+
+                # STYLELINK_WB_CATEGORY_GUARD_V3
+                if settings.catalog_provider == "bhapi_wb":
+                    from app.services.marketplaces.providers import (
+                        wb_category,
+                        wb_gender_allowed,
+                    )
+
+                    before_category_guard = len(unique_products)
+
+                    unique_products = [
+                        product
+                        for product in unique_products
+                        if wb_category(product.name) == product.category
+                        and wb_gender_allowed(product.name, generation.gender)
+                    ]
+
+                    diagnostic(
+                        "wb_category_guard",
+                        generation_id=generation_id,
+                        accepted=len(unique_products),
+                        excluded=before_category_guard - len(unique_products),
+                    )
+
+                    if not unique_products:
+                        raise ProviderError("no_category_compatible_products")
 
                 # STYLELINK_UNIVERSAL_SIZE_FILTER_V1
                 # Размер проверяется ДО FashionCLIP.
@@ -545,6 +640,24 @@ class GenerationPipeline:
                         "no_style_compatible_products"
                     )
 
+                if settings.catalog_provider == "bhapi_wb":
+                    from app.services.wb_adaptive_search import preflight
+
+                    report = preflight(
+                        unique_products,
+                        list(dict.fromkeys(i.category for i in search_items)),
+                        generation.budget,
+                    )
+
+                    diagnostic(
+                        "wb_fashionclip_preflight",
+                        generation_id=generation_id,
+                        **report,
+                    )
+
+                    if report["reason"]:
+                        raise ProviderError(report["reason"])
+
                 fashion_clip_products = [
                     FashionClipProduct(
                         product_id=product.id,
@@ -642,6 +755,10 @@ class GenerationPipeline:
                     )[:settings.outfit_count]
                 )
                 if not fashion_clip_response.outfits:
+                    if settings.catalog_provider == "bhapi_wb":
+                        raise ProviderError(
+                            "fashionclip_no_outfits_after_feasible_preflight"
+                        )
                     raise ProviderError("no_complete_outfit_within_budget")
                 required_categories = (set(fashion_clip_request.required_categories)
                                        if fashion_clip_request.required_categories else set())

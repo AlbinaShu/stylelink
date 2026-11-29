@@ -1,4 +1,5 @@
 export interface IGenerationForm {
+  city: string;
   occasion: string | null;
   style: string | null;
   season: string | null;
@@ -28,6 +29,7 @@ export type GenerationStatus =
   | 'failed';
 
 export interface IGeneration {
+  city?: string | null;
   id: string;
   status: GenerationStatus;
   occasion: string | null;
