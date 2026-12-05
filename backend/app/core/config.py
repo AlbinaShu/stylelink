@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     marketplace_timeout_seconds: float = Field(default=120, gt=0, le=240)
     marketplace_review_limit: int = Field(default=20, ge=1, le=20)
     marketplace_review_max_pages: int = Field(default=2, ge=1, le=10)
-    outfit_count: int = Field(default=5, ge=1, le=5)
+    outfit_count: int = Field(default=3, ge=1, le=5)
 
     # FashionCLIP ML service
     fashion_clip_url: str = "http://127.0.0.1:8001"

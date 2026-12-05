@@ -17,8 +17,13 @@ and other local settings. No credentials are embedded in the launcher.
 - Backend health: http://127.0.0.1:8000/health
 - ML health: http://127.0.0.1:8001/health (ready when `status` is `ok`)
 
-The current integration uses BHAPI WB search sorted by rating (`rate`), one outfit,
+The current integration uses BHAPI WB search sorted by rating (`rate`), three outfits,
 and Apify reviews only for selected products. Real requests consume provider quotas.
+Set `OUTFIT_COUNT=3` in `backend/.env` and `backend/.env.review` if either file
+still specifies one outfit. Restart backend and ML after deploying the changes.
+Outfits use disjoint products from the same search pool; fewer are returned if
+there are not enough compatible products. Catalog call limits are unchanged;
+reviews for more selected products may use more of the existing Apify spending cap.
 Size recommendations still use the existing approximation; seller measurement tables
 and ML fit signals do not yet adjust the selected size.
 

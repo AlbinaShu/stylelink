@@ -93,11 +93,20 @@ def create_outfits(request: OutfitRequest) -> OutfitResponse:
                 if left.product_id != right.product_id
             ) / max(1, len(candidate) * (len(candidate) - 1))
             ranked.append((0.8 * item_score + 0.2 * pair_score, candidate))
-            # Retain only the requested best outfits, even for six required categories.
-            ranked.sort(key=lambda entry: entry[0], reverse=True)
-            del ranked[request.outfit_count:]
 
-    ranked.sort(key=lambda entry: entry[0], reverse=True)
+    # Select from the entire ranked pool: the top N combinations can all share
+    # one product. Prefer fuller outfits when their coherence scores are equal.
+    ranked.sort(key=lambda entry: (entry[0], len(entry[1])), reverse=True)
+    selected_outfits = []
+    used_product_ids = set()
+    for score, candidate in ranked:
+        product_ids = {item.product_id for item in candidate}
+        if used_product_ids & product_ids:
+            continue
+        selected_outfits.append((score, candidate))
+        used_product_ids.update(product_ids)
+        if len(selected_outfits) == request.outfit_count:
+            break
     outfits = [
         Outfit(
             rank=rank,
@@ -112,7 +121,7 @@ def create_outfits(request: OutfitRequest) -> OutfitResponse:
                 for position, item in enumerate(candidate, start=1)
             ],
         )
-        for rank, (score, candidate) in enumerate(ranked[:request.outfit_count], start=1)
+        for rank, (score, candidate) in enumerate(selected_outfits, start=1)
     ]
     logger.info(json.dumps({
         "event": "fashionclip_completed",
