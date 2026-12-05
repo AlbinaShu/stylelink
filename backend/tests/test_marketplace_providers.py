@@ -12,7 +12,7 @@ from app.services.marketplaces.providers import (
 
 def card(sku=101):
     return {
-        "item_id": sku, "title": "Test top", "main_imgs": ["https://img.wbbasket.ru/a.jpg"],
+        "item_id": sku, "title": "Футболка", "main_imgs": ["https://img.wbbasket.ru/a.jpg"],
         "sizes": [
             {"name": "M", "option_id": 1, "availability_status": "in_stock",
              "availability": 2, "price_info": {"pre_sale_price": 1500}},

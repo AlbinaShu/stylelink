@@ -762,11 +762,16 @@ class GenerationPipeline:
                     raise ProviderError("no_complete_outfit_within_budget")
                 required_categories = (set(fashion_clip_request.required_categories)
                                        if fashion_clip_request.required_categories else set())
+                used_outfit_product_ids = set()
                 for candidate in fashion_clip_response.outfits:
                     if any(item.product_id not in products_by_id for item in candidate.items):
                         raise RuntimeError("ML returned an unknown product")
                     if len({item.product_id for item in candidate.items}) != len(candidate.items):
                         raise RuntimeError("ML returned duplicate products")
+                    candidate_ids = {item.product_id for item in candidate.items}
+                    if used_outfit_product_ids & candidate_ids:
+                        raise RuntimeError("ML reused products across outfits")
+                    used_outfit_product_ids.update(candidate_ids)
                     if any(item.category != products_by_id[item.product_id].category
                            for item in candidate.items):
                         raise RuntimeError("ML returned a wrong product category")
