@@ -28,7 +28,7 @@ APIFY_GENERATION_CAP_USD=1.0
 APIFY_REVIEWS_TIMEOUT_SECONDS=90
 APIFY_ALLOW_GROUP_REVIEWS=false
 # MPDOWN_API_KEY is retained only for the legacy adapter; not required for this pilot.
-OUTFIT_COUNT=1
+OUTFIT_COUNT=3
 MARKETPLACE_SEARCH_LIMIT=20
 MARKETPLACE_MAX_CALLS=150
 MARKETPLACE_REVIEW_LIMIT=20
@@ -118,7 +118,13 @@ GigaChat plan -> bounded WB search -> card normalization -> all-candidate Fashio
 -> category-complete one-outfit selection within total budget -> selected products' reviews
 -> existing B2 Size Shift -> persisted result.
 Required categories come from the generated plan; shoes are no longer forced for a top/bottom request.
-The backend sends outfit_count=1, while the ML API retains its legacy default of five for old clients.
+The backend and ML API default to three outfits. Set `OUTFIT_COUNT=3` in existing
+deployments as well: an explicit environment setting overrides the default.
+FashionCLIP selects outfits without shared product IDs from the existing candidate
+pool, within the budget per outfit. It returns fewer if its ranked pool cannot
+provide three disjoint outfits. No extra catalog searches are made for this.
+Apify reviews still run for selected products, so three outfits can increase
+review usage, subject to the existing generation spending cap.
 Only the selected outfit contributes products to review collection.
 
 BHAPI search summaries may lack usable images/sizes. For this pilot each candidate card
