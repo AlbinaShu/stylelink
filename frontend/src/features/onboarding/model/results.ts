@@ -8,6 +8,7 @@ export interface Product {
   name: string;
   price: number | null;
   marketplace: string | null;
+  brand: string | null;
   url: string | null;
   image: string | null;
   crop?: ImageCrop;
@@ -39,7 +40,7 @@ const referenceCrops = [
 export function referenceOutfits(): Outfit[] {
   return referenceCrops.map((crops, outfitIndex) => ({
     id: `reference-${outfitIndex}`, title: MISSING_SOURCE, description: null, totalPrice: null, reference: true,
-    items: crops.map((imageCrop, index) => ({ id: `reference-${outfitIndex}-${index}`, productId: null, name: MISSING_SOURCE, price: null, marketplace: null, url: null, image: null, crop: imageCrop, availableSizes: [], recommendedSize: null, fit: null })),
+    items: crops.map((imageCrop, index) => ({ id: `reference-${outfitIndex}-${index}`, productId: null, name: MISSING_SOURCE, price: null, marketplace: null, brand: null, url: null, image: null, crop: imageCrop, availableSizes: [], recommendedSize: null, fit: null })),
   }));
 }
 
@@ -53,7 +54,7 @@ export function normalizeOutfits(value: unknown): Outfit[] {
     return {
       id: outfit.id, title: text(outfit.title) ?? MISSING_SOURCE, totalPrice: numeric(outfit.total_price), description: text(outfit.ai_explanation), reference: false,
       items: outfit.items.map(item => ({
-        id: item.id, productId: text(item.product_id), name: text(item.name) ?? MISSING_SOURCE, price: numeric(item.price), marketplace: text(item.marketplace),
+        id: item.id, productId: text(item.product_id), name: text(item.name) ?? MISSING_SOURCE, price: numeric(item.price), marketplace: text(item.marketplace), brand: text(item.brand),
         url: text(item.url), image: text(item.image), availableSizes: Array.isArray(item.available_sizes) ? item.available_sizes.filter(size => typeof size === 'string' && size.trim()) : [],
         recommendedSize: text(item.recommended_size), fit: item.fit && typeof item.fit === 'object' ? item.fit : null,
       })),

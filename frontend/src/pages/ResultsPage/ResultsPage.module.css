@@ -3,7 +3,10 @@
 .mobileProductName { display: none; }
 .header { height: 86px; }
 .headerInner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.headerLink { color: var(--primary) !important; font-size: 14px; font-weight: 600; }
+.headerLink { display: flex; align-items: center; justify-content: center; width: 132px; min-height: 44px; padding: 10px 20px; border-radius: 22px; background: var(--surface-soft); color: var(--primary) !important; font-size: 14px; line-height: 20px; font-weight: 600; }
+.headerLink:hover { background: #e8d8db; }
+.progress { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.step { color: var(--primary); font-size: 14px; line-height: 20px; }
 .tag { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 14px; border-radius: 999px; background: var(--surface-soft); color: var(--primary); font-size: 13px; line-height: 20px; }
 .main h1 { margin-top: 24px; font-size: 40px; line-height: 58px; font-weight: 600; }
 .intro { margin-top: 16px !important; font-size: 17px; line-height: 26px; }
@@ -17,6 +20,11 @@
 .boardItem:nth-child(4n+3) { left: 0; top: 48%; width: 59.091%; height: 52%; z-index: 2; }
 .boardItem:nth-child(4n+4) { left: 59.091%; top: 60%; width: 40.909%; height: 36%; z-index: 4; }
 .dot { position: absolute; width: 24px; height: 24px; border: 2px solid var(--primary); border-radius: 50%; background: white; right: 16%; bottom: 44%; pointer-events: none; }
+.board:not(.extendedBoard) .dot { right: auto; bottom: auto; }
+.board:not(.extendedBoard) .boardItem:nth-child(4n+1) .dot { left: calc(71.429% - 12px); top: calc(45.536% - 12px); }
+.board:not(.extendedBoard) .boardItem:nth-child(4n+2) .dot { left: calc(63.75% - 12px); top: calc(65% - 12px); }
+.board:not(.extendedBoard) .boardItem:nth-child(4n+3) .dot { left: calc(62.5% - 12px); top: calc(62.5% - 12px); }
+.board:not(.extendedBoard) .boardItem:nth-child(4n+4) .dot { left: calc(59.722% - 12px); top: calc(62.5% - 12px); }
 .boardItem[aria-expanded=true] .dot { background: var(--primary); }
 .boardItem:focus-visible { outline-offset: -4px; z-index: 5; }
 .extendedBoard { aspect-ratio: auto; min-height: 400px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -48,8 +56,11 @@
 .collapse { padding: 0; min-height: 44px; border: 0; color: var(--primary); background: none; font-size: 14px; font-weight: 600; flex-shrink: 0; }
 .detailGrid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; margin-top: 24px; }
 .detailImage { width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 16px; }
-.marketplace { margin-top: 16px !important; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
-.productPrice { display: block; margin-top: 16px; font-size: 32px; line-height: 46px; font-weight: 600; overflow-wrap: anywhere; }
+.productSource { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.marketplace { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 15px; background: #f0efec; color: #615e57; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.marketplace[data-marketplace=yandex] { background: #fff6d9; color: #665000; }
+.marketplace[data-marketplace=wildberries] { background: #f3e7f9; color: #7a248f; }
+.productPrice { display: block; margin-top: 24px; font-size: 32px; line-height: 46px; font-weight: 600; overflow-wrap: anywhere; }
 .buy { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px; border-radius: 12px; background: var(--primary); color: white !important; margin-top: 16px; font-size: 16px; font-weight: 600; text-align: center; }
 .buy:hover { background: var(--primary-hover); }
 .buyMissing { margin-top: 16px !important; padding: 16px; min-height: 56px; border-radius: 12px; background: var(--surface-soft); font-size: 14px; overflow-wrap: anywhere; }
@@ -66,7 +77,10 @@
 .table th { background: var(--sage); }
 .table th:first-child { width: 96px; }
 .table tr[aria-selected=true] { background: var(--surface-soft); color: var(--primary); outline: 1px solid var(--primary); outline-offset: -1px; }
-.fit { margin-top: 20px; padding: 20px; min-height: 227px; border-radius: 16px; background: var(--surface-soft); }
+.fit { margin-top: 20px; padding: 20px; min-height: 227px; border: 1px solid #d5d3ce; border-radius: 16px; background: #f0efec; color: #615e57; }
+.fit[data-fit-tone=deviation] { border-color: #f4c05d; background: #fff4db; color: #805007; }
+.fit[data-fit-tone=match] { border-color: #9bd0ab; background: #e8f4eb; color: #25613c; }
+.fit[data-fit-tone] p, .fit[data-fit-tone] small, .fit[data-fit-tone] .fitCount, .fit[data-fit-tone] .fitHeader span { color: inherit; }
 .fitHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
 .fitHeader h4 { margin: 0; font-size: 22px; line-height: 32px; font-weight: 600; overflow-wrap: anywhere; }
 .fitHeader span { color: var(--primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
@@ -88,7 +102,7 @@
 @media (max-width: 760px) {
   .main { padding-block: 12px 24px; }
   .header { height: 56px; }
-  .headerLink { font-size: 12px; font-weight: 400; }
+  .headerLink { width: 132px; font-size: 14px; }
   .main h1 { font-size: 28px; line-height: 40px; margin-top: 16px; }
   .intro { font-size: 15px; line-height: 21px; margin-top: 16px !important; }
   .tags { gap: 8px; }
@@ -123,7 +137,7 @@
   .mobileProductName { display: block; order: -1; margin-bottom: 24px; font-size: 24px; line-height: 35px; font-weight: 600; overflow-wrap: anywhere; }
   .detailImage { order: 0; width: 100%; }
   .productPrice { order: 1; margin-top: 24px; font-size: 32px; line-height: 46px; }
-  .marketplace { order: 2; margin-top: 24px !important; font-size: 14px; line-height: 20px; }
+  .productSource { order: 2; margin-top: 24px; }
   .sizeHeading { order: 3; margin-top: 24px !important; font-size: 24px; line-height: 35px; }
   .measurements { order: 4; margin-top: 24px !important; font-size: 14px; line-height: 21px; }
   .sizes { order: 5; margin-top: 24px; gap: 8px; }
@@ -139,3 +153,4 @@
   .fitHeader h4 { font-size: 20px; line-height: 29px; }
   .productCard .detailsButton { min-height: 44px; height: auto; padding: 10px 6px; font-size: 12px !important; }
 }
+@media (max-width: 360px) { .headerLink { width: 96px; padding-inline: 12px; } }

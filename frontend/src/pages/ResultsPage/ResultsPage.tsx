@@ -102,9 +102,9 @@ export default function ResultsPage() {
   if (generationId && phase === 'loading') return <GenerationWaiting variant={entryVariant} />;
 
   return <div id="top" className={shell.page} data-results-view={view}>
-    <header className={styles.header}><div className={`${shell.container} ${styles.headerInner}`}><Link className={shell.brand} to={`/?variant=${entryVariant}`}>AI StyleLink</Link><a href="#main-content" className={styles.headerLink}>Моя подборка</a></div></header>
+    <header className={styles.header}><div className={`${shell.container} ${styles.headerInner}`}><Link className={shell.brand} to={`/?variant=${entryVariant}`}>AI StyleLink</Link><Link to="/profile" className={styles.headerLink}>Меню</Link></div></header>
     <main id="main-content" className={`${shell.container} ${styles.main}`}>
-      <span className={styles.tag}>Ваша подборка</span><h1>{title}</h1>
+      <div className={styles.progress}><span className={styles.tag}>Ваша подборка</span>{(phase === 'completed' || phase === 'reference') && <span className={styles.step} aria-current="step">Шаг 3 из 3 · Готово</span>}</div><h1>{title}</h1>
       <p className={styles.intro}>Нажмите на вещь, чтобы узнать цену и размер, посмотреть таблицу и пояснения ИИ.</p>
       <div className={styles.tags}><span className={styles.tag}>{budget !== null ? `До ${money(budget)} каждый` : MISSING_SOURCE}</span><span className={styles.tag}>{height ? `${height} см` : MISSING_SOURCE} · {draft.fit || MISSING_SOURCE}</span><span className={styles.tag}>{marketplaces || MISSING_SOURCE}</span></div>
       {generationId && phase !== 'completed' && <section className={styles.status} role="status" aria-live="polite"><p>{message || 'Загружаем подборку…'}</p><div className={styles.actions}>{phase === 'error' && auth.isLoggedIn && <button type="button" onClick={() => setRefresh(value => value + 1)}>Повторить</button>}{!auth.isLoggedIn && <Link to={`/account?mode=login&variant=${entryVariant}&returnTo=${encodeURIComponent(`/results/${generationId}?variant=${entryVariant}&view=${view}`)}`}>Войти</Link>}<Link to={`/preferences?variant=${entryVariant}`}>Изменить условия</Link></div></section>}

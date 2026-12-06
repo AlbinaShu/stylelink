@@ -29,7 +29,13 @@ export default function ProductDetails({ product, outfitId, measurements, onClos
   const section = useRef<HTMLElement>(null);
   const url = safeProductUrl(product.url);
   const fit = product.fit;
-  const fitTitle = fit?.status === 'predicted' && fit.fit_signal ? ({ runs_small: 'Модель маломерит', true_to_size: 'Модель соответствует размеру', runs_large: 'Модель большемерит' }[fit.fit_signal] ?? MISSING_SOURCE) : MISSING_SOURCE;
+  const insufficient = fit?.status === 'insufficient_evidence';
+  const fitTone = fit?.status === 'predicted' && fit.fit_signal === 'true_to_size' ? 'match' : fit?.status === 'predicted' && (fit.fit_signal === 'runs_small' || fit.fit_signal === 'runs_large') ? 'deviation' : 'unknown';
+  const fitTitle = insufficient ? 'Недостаточно данных' : fit?.status === 'predicted' && fit.fit_signal ? ({ runs_small: 'Модель маломерит', true_to_size: 'Модель соответствует размерной сетке', runs_large: 'Модель большемерит' }[fit.fit_signal] ?? MISSING_SOURCE) : MISSING_SOURCE;
+  const marketplaceId = product.marketplace?.toLowerCase();
+  const marketplace = marketplaceId === 'yandex_market' || marketplaceId === 'яндекс маркет' ? 'Яндекс Маркет' : marketplaceId === 'wildberries' ? 'Wildberries' : product.marketplace;
+  const marketplaceTone = marketplace === 'Яндекс Маркет' ? 'yandex' : marketplace === 'Wildberries' ? 'wildberries' : 'unknown';
+  const buyTitle = marketplace === 'Яндекс Маркет' ? 'Открыть на Яндекс Маркет' : marketplace === 'Wildberries' ? 'Открыть на Wildberries' : 'Открыть товар';
   const confidence = fit?.status === 'predicted' && typeof fit.confidence === 'number' && fit.confidence >= 0 && fit.confidence <= 1 ? `${Math.round(fit.confidence * 100)}%` : MISSING_SOURCE;
 
   useEffect(() => {
@@ -58,8 +64,8 @@ export default function ProductDetails({ product, outfitId, measurements, onClos
     <div className={styles.detailHeading}><h2 id="product-details-title">Выбранный товар / {product.name}</h2><button className={styles.collapse} type="button" aria-label="Свернуть карточку" onClick={onClose}>Свернуть карточку</button></div>
     <div className={styles.detailGrid}>
       <h3 className={styles.mobileProductName}>{product.name}</h3>
-      <div><div className={styles.detailImage}><ProductImage product={product} /></div><p className={styles.marketplace}>{product.marketplace || MISSING_SOURCE}</p><strong className={styles.productPrice}>{money(product.price)}</strong>
-        {url ? <a href={url} target="_blank" rel="noopener noreferrer" className={styles.buy} onClick={buy}>Открыть товар</a> : <p className={styles.buyMissing} data-missing-source="product-url">{MISSING_SOURCE}</p>}
+      <div><div className={styles.detailImage}><ProductImage product={product} /></div><div className={styles.productSource}><span className={styles.marketplace} data-marketplace={marketplaceTone}>{marketplace || MISSING_SOURCE}</span><p>Бренд: {product.brand || MISSING_SOURCE}</p><p data-missing-source="seller">Продавец: {MISSING_SOURCE}</p></div><strong className={styles.productPrice}>{money(product.price)}</strong>
+        {url ? <a href={url} target="_blank" rel="noopener noreferrer" className={styles.buy} onClick={buy}>{buyTitle}</a> : <p className={styles.buyMissing} data-missing-source="product-url">{MISSING_SOURCE}</p>}
         <p className={styles.productNote}>Стоимость и наличие — на странице товара.</p>
       </div>
       <div>
@@ -71,11 +77,11 @@ export default function ProductDetails({ product, outfitId, measurements, onClos
           <thead><tr><th scope="col">RU</th><th scope="col">Грудь, см</th><th scope="col">Талия, см</th><th scope="col">Бёдра, см</th></tr></thead>
           <tbody>{tableRows.map((size, index) => <tr key={`${size}-${index}`} aria-selected={size !== MISSING_SOURCE && size === selectedSize}><td>{size}</td><td>{MISSING_SOURCE}</td><td>{MISSING_SOURCE}</td><td>{MISSING_SOURCE}</td></tr>)}</tbody>
         </table></div>
-        <section className={styles.fit} aria-label="Анализ посадки по отзывам">
-          <div className={styles.fitHeader}><h4>{fitTitle}</h4><span>Уверенность {confidence}</span></div>
+        <section className={styles.fit} data-fit-tone={fitTone} aria-label="Анализ посадки по отзывам">
+          <div className={styles.fitHeader}><h4>{fitTitle}</h4>{!insufficient && <span>Уверенность {confidence}</span>}</div>
           <p className={styles.fitCount}>{typeof fit?.num_fit_reviews === 'number' ? `Анализ ${fit.num_fit_reviews} отзывов о размере и посадке` : typeof fit?.num_reviews === 'number' ? `Проанализировано отзывов: ${fit.num_reviews}` : MISSING_SOURCE}</p>
           <p>{fit?.explanation || MISSING_SOURCE}</p><p data-missing-source="size-rationale">{MISSING_SOURCE}</p>
-          <small>Уверенность ИИ относится к выводу о посадке по отзывам, а не к вероятности того, что вещь точно подойдёт.</small>
+          <small>{insufficient ? 'Ориентир по таблице. Процент уверенности не показываем.' : 'Уверенность ИИ относится к выводу о размерной сетке, а не к вероятности того, что вещь точно подойдёт.'}</small>
         </section>
       </div>
     </div>
