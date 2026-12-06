@@ -1,0 +1,69 @@
+.main { padding-block: 42px 64px; }
+.back { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-bottom: 32px; color: var(--primary) !important; font-size: 14px; font-weight: 600; }
+.progress { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.tag { display: inline-flex; align-items: center; min-height: 36px; width: fit-content; padding: 8px 14px; border-radius: 999px; background: var(--surface-soft); color: var(--primary); font-size: 13px; line-height: 20px; }
+.breadcrumb { font-size: 14px; line-height: 20px; color: var(--primary); }
+.columns { display: grid; grid-template-columns: minmax(0, 698px) minmax(0, 408px); gap: 80px; align-items: start; margin-top: 32px; }
+.formColumn { min-width: 0; }
+.screen h1 { max-width: 650px; font-size: 44px; font-weight: 600; line-height: 64px; }
+.description { max-width: 650px; margin-top: 24px !important; font-size: 18px; line-height: 26px; }
+.form { margin-top: 24px; padding: 24px; border-radius: 20px; background: var(--surface); }
+.formHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; }
+.formHeading h2 { font-size: 22px; font-weight: 600; line-height: 32px; }
+.textButton { padding: 0; min-height: 32px; flex-shrink: 0; border: 0; background: transparent; color: var(--primary); font-size: 14px; line-height: 20px; font-weight: 600; }
+.textButton:hover, .termsButton:hover, .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; row-gap: 16px; margin-top: 16px; }
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: 7px; color: #1e1e1e; font-size: 16px; line-height: 23px; }
+.field input { width: 100%; height: 40px; padding: 8px 16px; border: 1px solid #d9d9d9; border-radius: 8px; color: #1e1e1e; background: white; font-size: 16px; line-height: 23px; }
+.field input::placeholder { color: var(--muted); opacity: .7; }
+.field input:hover { border-color: var(--primary); }
+.field input[aria-invalid=true] { border-color: var(--danger); }
+.fieldError { margin-top: 6px !important; color: var(--danger) !important; font-size: 12px; line-height: 18px; }
+.hint { margin-top: 16px !important; font-size: 14px; line-height: 20px; }
+.shoeHint { margin-top: 12px !important; font-size: 15px; line-height: 21px; }
+.shoeHint + .hint { margin-top: 16px !important; }
+.submit { margin-top: 16px; font-weight: 400; }
+.consent { margin-top: 16px !important; font-size: 12px; line-height: 17px; }
+.termsButton { display: inline; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; text-align: left; }
+.bodyNote { margin-top: 24px !important; font-size: 14px; line-height: 20px; }
+.aside { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; border-radius: 20px; background: var(--sage); }
+.aside h2 { font-size: 30px; line-height: 44px; font-weight: 600; }
+.aside img { display: block; width: 100%; height: 280px; object-fit: cover; border-radius: 24px; }
+.aside p { font-size: 16px; line-height: 23px; }
+.aside small { font-size: 14px; line-height: 20px; color: var(--muted); }
+.status { margin-top: 16px !important; padding: 12px; background: var(--surface-soft); border-radius: 8px; font-size: 14px; line-height: 21px; }
+.modal { font-family: Manrope, Arial, sans-serif; }
+.modal dl { display: grid; gap: 16px; margin-top: 20px; }
+.modal dt { margin-bottom: 4px; font-weight: 600; }
+.modal dd { margin: 0; }
+@media (max-width: 1200px) {
+  .columns { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
+  .screen h1 { font-size: 38px; line-height: 54px; }
+  .formHeading { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .aside .tag { font-size: 11px; }
+  .aside h2 { font-size: 26px; line-height: 38px; }
+  .aside img { height: auto; aspect-ratio: 360 / 280; }
+}
+@media (max-width: 760px) {
+  .main { padding-block: 24px 40px; }
+  .back { margin-bottom: 24px; }
+  .progress { gap: 12px; }
+  .breadcrumb { font-size: 12px; line-height: 18px; }
+  .columns { grid-template-columns: 1fr; gap: 32px; margin-top: 24px; }
+  .screen h1 { font-size: 32px; line-height: 44px; }
+  .description { font-size: 16px; line-height: 24px; margin-top: 16px !important; }
+  .form { padding: 20px; }
+  .formHeading { gap: 8px; }
+  .formHeading h2 { font-size: 20px; line-height: 29px; }
+  .fields { column-gap: 16px; row-gap: 20px; }
+  .field label { font-size: 14px; line-height: 21px; min-height: 42px; }
+  .field input { padding-inline: 12px; height: 44px; }
+  .aside { padding: 24px; }
+  .aside h2 { font-size: 28px; line-height: 40px; }
+}
+@media (max-width: 380px) {
+  .fields { grid-template-columns: 1fr; }
+  .field label { min-height: 0; }
+  .screen h1 { font-size: 30px; line-height: 42px; }
+}

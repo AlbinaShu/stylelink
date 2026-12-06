@@ -46,14 +46,14 @@ export async function getGenerations(
   return data;
 }
 
-export async function getGeneration(id: string): Promise<IGeneration> {
-  const { data } = await http.get<IGeneration>(`/api/v1/generations/${id}`);
+export async function getGeneration(id: string, signal?: AbortSignal): Promise<IGeneration> {
+  const { data } = await http.get<IGeneration>(`/api/v1/generations/${id}`, { signal, timeout: 15000 });
 
   return data;
 }
 
-export async function getGenerationOutfits(id: string): Promise<IOutfit[]> {
-  const { data } = await http.get<IOutfit[]>(`/api/v1/generations/${id}/outfits`);
+export async function getGenerationOutfits(id: string, signal?: AbortSignal): Promise<IOutfit[]> {
+  const { data } = await http.get<IOutfit[]>(`/api/v1/generations/${id}/outfits`, { signal, timeout: 15000 });
 
   return data;
 }

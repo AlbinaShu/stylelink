@@ -13,6 +13,7 @@ const http = axios.create({
 });
 
 const PUBLIC_AUTH_ENDPOINTS = [
+  '/api/v1/auth/identify',
   '/api/v1/auth/email/request-code',
   '/api/v1/auth/email/verify',
   '/api/v1/auth/login',
@@ -66,8 +67,12 @@ http.interceptors.response.use(
     ) {
       useAuthStore.getState().clearAuth();
 
-      if (window.location.pathname !== '/auth') {
-        window.location.replace('/auth');
+      const current = window.location;
+      if (current.pathname.startsWith('/results/')) {
+        const variant = new URLSearchParams(current.search).get('variant') === 'B' ? 'B' : 'A';
+        current.replace(`/account?mode=login&variant=${variant}&returnTo=${encodeURIComponent(current.pathname + current.search)}`);
+      } else if (current.pathname !== '/auth' && current.pathname !== '/account') {
+        current.replace('/auth');
       }
     }
 

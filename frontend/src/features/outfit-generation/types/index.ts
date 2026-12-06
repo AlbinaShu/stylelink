@@ -29,6 +29,11 @@ export type GenerationStatus =
   | 'failed';
 
 export interface IGeneration {
+  user_id?: string;
+  height?: number | null;
+  chest?: number | null;
+  waist?: number | null;
+  hips?: number | null;
   city?: string | null;
   id: string;
   status: GenerationStatus;
@@ -93,6 +98,7 @@ export interface IOutfitItem {
 }
 
 export interface IOutfit {
+  ai_explanation?: string | null;
   id: string;
   title: string;
   occasion: string | null;

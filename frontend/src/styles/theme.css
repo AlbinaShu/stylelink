@@ -71,5 +71,28 @@
   --radius-lg: 18px;
   --radius-pill: 999px;
 
+  /* Shared foundations: also consumed by the Ant Design theme. */
+  --font-body: Inter, Arial, sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-size-body: 16px;
+  --line-height-body: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --content-width: 1248px;
+  --page-gutter: 24px;
+  --button-height-sm: 36px;
+  --button-height-md: 44px;
+  --button-height-lg: 56px;
+  --button-font-size: 13px;
+  --button-radius: var(--radius-md);
+  --button-disabled-bg: #caa7ad;
+  --focus-ring: var(--primary);
+
   --header-height: 51px;
 }

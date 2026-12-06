@@ -1,46 +1,40 @@
 .button {
-  height: 44px;
-
-  border: 0 !important;
-  border-radius: var(--radius-md) !important;
-
-  background: var(--primary) !important;
-  color: var(--on-primary) !important;
-
-  font-size: 13px !important;
+  height: var(--button-height-md);
+  padding-inline: var(--space-6);
+  border: 1px solid transparent !important;
+  border-radius: var(--button-radius) !important;
+  font-family: var(--font-body);
+  font-size: var(--button-font-size) !important;
   font-weight: 600;
-
   box-shadow: none !important;
-
-  transition:
-    background-color 0.2s ease,
-    transform 0.15s ease,
-    opacity 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-
-.button:hover:not(:disabled) {
-  background: var(--primary-hover) !important;
-  color: var(--on-primary) !important;
+.sm { height: var(--button-height-sm); padding-inline: var(--space-4); }
+.md { height: var(--button-height-md); }
+.lg { height: var(--button-height-lg); font-size: var(--font-size-body) !important; }
+.primary { background: var(--primary) !important; color: var(--on-primary) !important; }
+.primary:hover:not(:disabled) { background: var(--primary-hover) !important; }
+.primary:active:not(:disabled) { background: var(--primary-active) !important; }
+.secondary {
+  background: var(--surface) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text) !important;
 }
-
-.button:active:not(:disabled) {
-  background: var(--primary-active) !important;
-
-  transform: scale(0.995);
+.secondary:hover:not(:disabled) {
+  background: var(--surface-soft) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
 }
-
-.button:disabled,
-.button:global(.ant-btn-disabled) {
+.secondary:active:not(:disabled) { background: var(--surface-muted) !important; }
+.text { background: transparent !important; color: var(--primary) !important; }
+.text:hover:not(:disabled) { background: var(--surface-soft) !important; }
+.text:active:not(:disabled) { background: var(--surface-muted) !important; }
+.button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.button:disabled {
   opacity: 1;
-
-  border-color: transparent !important;
-
-  background: #caa7ad !important;
-  color: var(--on-primary) !important;
-
   cursor: not-allowed;
+  color: var(--muted) !important;
+  background: var(--surface-muted) !important;
 }
-
-.button :global(.anticon) {
-  font-size: 13px;
-}
+.primary:disabled { background: var(--button-disabled-bg) !important; color: var(--on-primary) !important; }
+.button :global(.anticon) { font-size: inherit; }

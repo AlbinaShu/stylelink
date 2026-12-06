@@ -14,6 +14,9 @@ interface IButtonProps {
   suffix?: ReactNode;
   className?: string;
   block?: boolean;
+  variant?: 'primary' | 'secondary' | 'text';
+  size?: 'sm' | 'md' | 'lg';
+  'aria-label'?: string;
 }
 
 function Button({
@@ -26,17 +29,21 @@ function Button({
   suffix,
   className = '',
   block = false,
+  variant = 'primary',
+  size = 'md',
+  'aria-label': ariaLabel,
 }: IButtonProps) {
   return (
     <AntButton
-      type="primary"
+      type={variant === 'primary' ? 'primary' : variant === 'text' ? 'text' : 'default'}
       htmlType={htmlType}
       onClick={onClick}
       disabled={isDisabled}
       loading={isLoading}
       icon={icon}
       block={block}
-      className={`${styles.button} ${className}`}
+      aria-label={ariaLabel}
+      className={`${styles.button} ${styles[variant]} ${styles[size]} ${className}`}
     >
       {title}
       {suffix}

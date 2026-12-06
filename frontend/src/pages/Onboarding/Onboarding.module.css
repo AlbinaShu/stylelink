@@ -1,0 +1,133 @@
+.main { padding-block: 36px 64px; }
+.recommendationsMain { padding-top: 42px; }
+.recommendationsMain .progress > .tag { min-width: 227px; }
+.back { display: flex; align-items: center; min-height: 44px; width: fit-content; margin-bottom: 32px; color: var(--primary) !important; font-size: 14px; font-weight: 600; }
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.tag { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 14px; background: var(--surface-soft); color: var(--primary); border-radius: 999px; font-size: 13px; line-height: 20px; }
+.breadcrumb { font-size: 13px; line-height: 19px; color: var(--muted); }
+.breadcrumbNav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.breadcrumbNav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumbNav a:hover { color: var(--primary-hover); }
+.breadcrumbNav [aria-current] { color: var(--text); font-weight: 700; }
+.heading { margin-top: 32px; }
+.eyebrow { display: block; color: var(--primary); font-size: 13px; line-height: 19px; font-weight: 700; }
+.heading h1 { margin-top: 16px; font-size: 40px; line-height: 58px; font-weight: 600; }
+.recommendationsMain .heading h1 { margin-top: 0; }
+.description { margin-top: 16px !important; max-width: 850px; min-height: 50px; font-size: 17px; line-height: 25px; }
+.measureTags { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.textLink { color: var(--primary) !important; font-size: 14px; font-weight: 600; }
+.recommendations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin-top: 32px; }
+.recommendation { min-height: 196px; padding: 24px; border-radius: 20px; background: white; }
+.recommendation > span { display: block; color: var(--primary); font-size: 14px; line-height: 20px; }
+.recommendation h2 { margin-top: 16px; font-size: 24px; line-height: 35px; font-weight: 400; }
+.recommendation p { margin-top: 8px; min-height: 69px; font-size: 16px; line-height: 23px; overflow-wrap: anywhere; }
+.recommendationsCta { margin-top: 32px; padding: 24px; border-radius: 20px; background: var(--surface-soft); display: grid; grid-template-columns: minmax(0, 820px) 320px; gap: 16px; align-items: center; min-height: 191px; }
+.recommendationsCta h2 { font-size: 28px; line-height: 41px; font-weight: 600; }
+.recommendationsCta p { margin-top: 16px; font-size: 17px; line-height: 25px; }
+.recommendationsCta small { display: block; margin-top: 16px; color: var(--primary); font-size: 14px; line-height: 20px; }
+.recommendationsMain .recommendationsCta small { font-weight: 600; }
+.recommendationsMain .recommendationsCta > button { font-weight: 400; }
+.note { margin-top: 32px !important; font-size: 14px; line-height: 20px; }
+.preferencesGrid { display: grid; grid-template-columns: minmax(0, 738px) minmax(0, 408px); gap: 80px; margin-top: 32px; align-items: start; }
+.preferencesGrid h1 { font-size: 44px; font-weight: 600; line-height: 64px; }
+.preferencesDescription { margin-top: 24px !important; font-size: 17px; line-height: 25px; }
+.form { padding: 24px; border-radius: 20px; background: white; margin-top: 24px; }
+.form h2 { font-size: 22px; line-height: 32px; font-weight: 600; }
+.field { display: block; min-width: 0; margin-top: 16px; font-size: 16px; line-height: 23px; color: #1e1e1e; }
+.field > span { display: block; margin-bottom: 7px; }
+.input { width: 100%; height: 40px; border: 1px solid #d9d9d9; border-radius: 8px; padding: 8px 16px; font-size: 16px; line-height: 23px; color: #1e1e1e; background: white; }
+.input[aria-invalid=true] { border-color: var(--danger); }
+.input::placeholder { color: var(--muted); opacity: .7; }
+.input:hover { border-color: var(--primary); }
+.chips { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.chip { border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+.chip[aria-pressed=true] { border-color: var(--primary); background: var(--primary); color: white; }
+.twoColumns { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; }
+.hint { margin-top: 16px !important; font-size: 13px; line-height: 19px; }
+.form .next { margin-top: 16px; font-weight: 400; }
+.form .extra { margin-top: 32px; }
+.summary { padding: 24px; border-radius: 20px; background: var(--sage); display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.summary h2 { font-size: 24px; line-height: 35px; font-weight: 600; }
+.summary strong { font-size: 20px; line-height: 29px; color: var(--primary); overflow-wrap: anywhere; }
+.summary p { font-size: 16px; line-height: 23px; }
+.summary h3 { font-size: 20px; line-height: 29px; font-weight: 600; }
+.summary small { font-size: 14px; line-height: 20px; color: var(--muted); }
+.error { margin-top: 12px !important; font-size: 14px; line-height: 21px; color: var(--danger) !important; }
+.missing { overflow-wrap: anywhere; }
+.accountScreen { display: grid; place-items: start center; padding: 40px 20px; }
+.account { width: min(512px, 100%); padding: 40px; border-radius: 20px; background: white; }
+.account .back { margin-bottom: 24px; }
+.accountBrand { display: block; font-size: 24px; font-weight: 700; line-height: 35px; }
+.account > .tag { margin-top: 24px; }
+.account h1 { margin-top: 24px; font-size: 32px; line-height: 46px; font-weight: 600; }
+.accountIntro { margin-top: 24px !important; font-size: 16px; line-height: 23px; }
+.accountForm { margin-top: 24px; }
+.accountForm > .field:first-child { margin-top: 0; }
+.accountForm .field + .field { margin-top: 24px; }
+.accountConsent { margin-top: 24px !important; min-height: 34px; font-size: 12px; line-height: 17px; }
+.accountForm .next { margin-top: 24px; font-weight: 400; }
+.modeButton { margin-top: 24px; padding: 0; border: 0; background: none; color: var(--primary); font-size: 14px; line-height: 20px; font-weight: 600; text-align: left; }
+.requestMain { padding-top: 42px; }
+.requestMainB { padding-top: 36px; }
+.requestForm { padding: 32px; border-radius: 24px; }
+.requestForm h2 { font-size: 24px; line-height: 35px; }
+.fasonSummary { min-height: 172px; margin-top: 20px; padding: 12px; border-radius: 12px; background: var(--sage); }
+.fasonSummary h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.fasonSummary p { margin-top: 12px; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.requestText { display: block; min-width: 0; min-height: 112px; margin-top: 20px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.fasonSummary + .requestText { margin-top: 12px; }
+.requestText > span { display: block; font-size: 14px; line-height: 20px; font-weight: 600; }
+.requestText textarea { display: block; width: 100%; min-height: 54px; margin-top: 12px; padding: 0; border: 0; resize: vertical; background: transparent; color: var(--text); font-family: inherit; font-size: 16px; line-height: 23px; }
+.requestText textarea::placeholder { color: var(--muted); }
+.optionGroup { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
+.optionGroup legend { padding: 0; margin-bottom: 16px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.optionChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.optionChip { min-height: 44px; min-width: 104px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--text); font-size: 14px; line-height: 22px; }
+.styleChips .optionChip:nth-child(-n+2) { width: 104px; }
+.styleChips .optionChip:nth-child(3) { width: 128px; }
+.styleChips .optionChip:nth-child(4), .styleChips .optionChip:nth-child(5) { width: 112px; }
+.styleChips .optionChip:nth-child(6) { width: 136px; }
+.styleHint { margin-top: 14px !important; font-size: 12px; line-height: 17px; }
+.optionChip[aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: white; }
+.optionChip:hover { border-color: var(--primary); }
+.seasonChip { min-width: 128px; }
+.requestForm .twoColumns { margin-top: 24px; column-gap: 16px; }
+.requestForm .field { margin-top: 24px; font-size: 14px; line-height: 20px; }
+.requestForm .field > span { margin-bottom: 4px; }
+.requestForm .twoColumns .field { margin-top: 0; }
+.requestForm .input { height: 49px; padding: 12px; border-color: var(--border); }
+.requestForm .hint { margin-top: 24px !important; font-size: 14px; line-height: 20px; }
+.requestForm .next { margin-top: 24px; height: 52px; min-height: 52px; font-weight: 600; }
+.requestFormA .next { margin-top: 16px; }
+.status { margin-top: 16px !important; padding: 12px; border-radius: 8px; background: var(--surface-soft); font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+@media (max-width: 1200px) {
+  .preferencesGrid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
+  .recommendations { gap: 24px; }
+  .recommendationsCta { grid-template-columns: 1fr 300px; }
+}
+@media (max-width: 760px) {
+  .main { padding-block: 24px 40px; }
+  .back { margin-bottom: 24px; }
+  .progress { gap: 12px; }
+  .heading h1, .preferencesGrid h1 { font-size: 32px; line-height: 44px; }
+  .description { min-height: 0; font-size: 16px; line-height: 24px; }
+  .recommendations, .preferencesGrid { grid-template-columns: 1fr; gap: 24px; }
+  .recommendationsCta { grid-template-columns: 1fr; gap: 24px; }
+  .recommendationsCta h2 { font-size: 25px; line-height: 36px; }
+  .recommendationsCta > button, .form .next { white-space: normal; height: auto; min-height: 56px; padding: 12px; }
+  .recommendationsCta > div, .recommendation, .summary { min-width: 0; overflow-wrap: anywhere; }
+  .twoColumns { grid-template-columns: 1fr; }
+  .field .input { height: 44px; }
+  .form { padding: 20px; }
+  .requestForm { padding: 20px; }
+  .requestForm .field > span { margin-bottom: 8px; }
+  .requestForm .twoColumns { row-gap: 20px; }
+  .requestForm .optionGroup legend { margin-bottom: 16px; }
+  .optionChip { min-width: 0; padding-inline: 16px; }
+  .seasonChip { flex: 1 0 40%; }
+  .summary strong { font-size: 18px; }
+  .accountScreen { padding: 20px 12px; }
+  .account { padding: 24px; }
+  .account h1 { font-size: 28px; line-height: 40px; }
+  .accountForm .next { white-space: normal; height: auto; min-height: 56px; padding: 12px; }
+}

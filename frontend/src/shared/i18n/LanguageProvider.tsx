@@ -3,6 +3,7 @@ import enUS from 'antd/locale/en_US';
 import ruRU from 'antd/locale/ru_RU';
 import { ConfigProvider } from 'antd';
 import { translate } from './translations';
+import { createAppTheme } from '../ui/theme';
 import { LanguageContext, type Language, type Params } from './LanguageContext';
 
 const STORAGE_KEY = 'stylelink-language';
@@ -17,6 +18,7 @@ function storedLanguage(): Language {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(storedLanguage);
+  const theme = useMemo(createAppTheme, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -36,7 +38,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     <LanguageContext.Provider value={value}>
       <ConfigProvider
         locale={language === 'en' ? enUS : ruRU}
-        theme={{ token: { colorPrimary: '#8B3045', borderRadius: 13, fontFamily: 'Inter, Arial, sans-serif' } }}
+        theme={theme}
       >
         {children}
       </ConfigProvider>

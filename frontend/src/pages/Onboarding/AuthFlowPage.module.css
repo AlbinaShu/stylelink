@@ -1,0 +1,26 @@
+.screen { --bg: #faf7f2; --text: #292720; --muted: #77716a; --border: #dcd4ca; display: flex; justify-content: center; align-items: flex-start; padding: 40px; font-weight: 600; }
+.card { width: 560px; max-width: 100%; padding: 32px; display: flex; flex-direction: column; gap: 20px; border-radius: 24px; background: white; }
+.textAction { display: flex; align-items: center; min-height: 44px; width: 100%; padding: 0; border: 0; background: none; color: var(--primary) !important; font-size: 14px; line-height: 20px; font-weight: 600; text-align: left; }
+.textAction:hover { text-decoration: underline; text-underline-offset: 3px; }
+.textAction:disabled { cursor: wait; }
+.brand { font-size: 24px; line-height: 35px; font-weight: 700; }
+.step { color: var(--primary); font-size: 13px; line-height: 19px; }
+.card h1 { font-size: 32px; line-height: 46px; font-weight: 700; overflow-wrap: anywhere; }
+.intro { font-size: 15px; line-height: 22px; }
+.form { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; }
+.field input { display: block; width: 100%; min-width: 0; height: 49px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: white; color: var(--text); font-size: 16px; line-height: 23px; font-weight: 600; }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.field input:hover { border-color: var(--primary); }
+.field .code { text-align: center; letter-spacing: 8px; }
+.consent { font-size: 12px; line-height: 17px; }
+.submit { height: 52px; min-height: 52px; border-radius: 10px !important; font-size: 15px !important; font-weight: 500; white-space: normal; padding: 10px 12px; }
+.resend { font-size: 13px; line-height: 19px; }
+.resendAction { min-height: 19px; font-size: 13px; line-height: 19px; }
+.error { padding: 12px; border-radius: 8px; background: var(--surface-soft); color: var(--danger) !important; font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .screen { padding: 16px; }
+  .card { width: 358px; padding: 24px; }
+  .brand { font-size: 22px; line-height: 32px; }
+  .card h1 { font-size: 28px; line-height: 41px; }
+}

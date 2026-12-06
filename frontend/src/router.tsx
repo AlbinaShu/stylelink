@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import LandingPage from './pages/LandingPage/LandingPage';
-import AuthPage from './pages/AuthPage/AuthPage';
+import MeasurementsPage from './pages/MeasurementsPage/MeasurementsPage';
+import RecommendationsPage from './pages/Onboarding/RecommendationsPage';
+import PreferencesPage from './pages/Onboarding/PreferencesPage';
+import AccountPage from './pages/Onboarding/AccountPage';
+import ResultsPage from './pages/ResultsPage/ResultsPage';
+import GenerationWaiting from './shared/ui/GenerationWaiting/GenerationWaiting';
+import AuthFlowPage from './pages/Onboarding/AuthFlowPage';
 import MainPage from './pages/MainPage/MainPage';
 import OutfitsPage from './pages/OutfitsPage/OutfitsPage';
 import PlansPage from './pages/PlansPage/PlansPage';
@@ -17,14 +23,6 @@ import { useSessionLifecycle } from './features/experiment-events/hooks/useSessi
 
 interface IRouteProps {
   children: ReactNode;
-}
-
-function GuestRoute({ children }: IRouteProps) {
-  const { isLoggedIn, isRegistrationInProgress } = useAuth();
-
-  return isLoggedIn && !isRegistrationInProgress
-    ? <Navigate to="/main" replace />
-    : children;
 }
 
 function ProtectedRoute({ children }: IRouteProps) {
@@ -44,23 +42,22 @@ export function AppRouter() {
     <Routes>
       <Route
         path="/"
-        element={
-          <GuestRoute>
-            <LandingPage />
-          </GuestRoute>
-        }
+        element={<LandingPage />}
       />
 
       <Route
         path="/auth"
-        element={
-          <GuestRoute>
-            <AuthPage />
-          </GuestRoute>
-        }
+        element={<AuthFlowPage />}
       />
 
       <Route path="/survey" element={<SurveyEmailPage />} />
+      <Route path="/measurements" element={<MeasurementsPage />} />
+      <Route path="/recommendations" element={<RecommendationsPage />} />
+      <Route path="/preferences" element={<PreferencesPage />} />
+      <Route path="/account" element={<AccountPage />} />
+      <Route path="/results" element={<ResultsPage />} />
+      <Route path="/results/:generationId" element={<ResultsPage />} />
+      <Route path="/waiting" element={<GenerationWaiting />} />
 
       <Route
         path="/main"
