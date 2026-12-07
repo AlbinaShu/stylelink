@@ -1,6 +1,7 @@
 
 import re
 from collections import Counter, deque
+from app.services.budget_feasibility import bounds
 from app.services.budget_allocator import BudgetAllocator, MIN_CANDIDATES
 from types import SimpleNamespace
 
@@ -211,7 +212,9 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     disabled = set()
 
     total = float(g.budget) if g.budget is not None else None
-    allocator = BudgetAllocator(total, categories, budget_strategy)
+    feasibility = budget_strategy == 'feasibility'
+    allocator = BudgetAllocator(total, categories, 'fixed' if feasibility else budget_strategy)
+    search_caps = {c: allocator.limit(c) for c in categories}
     queries_by_category = {}
     round_number = 0
     over_cap = {c: {} for c in categories}
@@ -253,6 +256,17 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                             for c in categories}
                 needy = [c for c in categories if counts[c] < MIN_CANDIDATES]
                 transfers = allocator.redistribute(accepted)
+                if feasibility:
+                    updated = bounds(total, accepted)
+                    for c in categories:
+                        if updated[c] != search_caps[c]:
+                            search_caps[c] = updated[c]
+                            plans[c] = deque((q, page, filtered, updated[c])
+                                             for filtered in (True, False)
+                                             for page in (1, 2)
+                                             for q in queries_by_category[c])
+                    diagnostic('wb_feasibility_decision', generation_id=g.id,
+                               counts=counts, caps=search_caps.copy(), calls=budget.used)
                 final_caps = {c: allocator.limit(c) for c in categories}
                 if budget_strategy == 'adaptive':
                     reserves = {c: round(max(0, initial_caps[c] - cheapest[c][-1]), 2)
@@ -318,7 +332,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             try:
                 if not queues[c] and plans[c]:
                     query, page, filtered, price = plans[c].popleft()
-                    price = allocator.limit(c)
+                    price = search_caps[c] if feasibility else allocator.limit(c)
 
                     filters = {}
                     if sizes[c] is not None:
@@ -403,7 +417,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
 
                     if candidate is None:
                         rejected[c][reason] += 1
-                    elif not allocator.allows(c, candidate["price"]):
+                    elif not feasibility and not allocator.allows(c, candidate["price"]):
                         rejected[c]["over_category_budget"] += 1
                         over_cap[c][sku] = candidate
                     else:
@@ -437,7 +451,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
         counts={c: len(v) for c, v in accepted.items()},
         rejected={c: dict(v) for c, v in rejected.items()},
         calls=budget.used,
-        category_caps={c: allocator.limit(c) for c in categories},
+        category_caps=search_caps if feasibility else {c: allocator.limit(c) for c in categories},
     )
 
     return {c: list(v.values()) for c, v in accepted.items()}
