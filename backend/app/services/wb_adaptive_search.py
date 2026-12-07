@@ -206,6 +206,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     seen = {c: set() for c in categories}
     rejected = {c: Counter() for c in categories}
     turns = Counter()
+    completed_turns = set()
     sizes = {c: target_size(g, c) for c in categories}
     disabled = set()
 
@@ -243,7 +244,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     try:
         while budget.used < ceiling:
             # One initial turn per category, then one conservative transfer.
-            if not redistributed and all(turns[c] > 0 or not plans[c] for c in categories):
+            if not redistributed and all(c in completed_turns or (not plans[c] and not queues[c]) for c in categories):
                 redistributed = True
                 initial_caps = {c: allocator.limit(c) for c in categories}
                 counts = {c: len(accepted[c]) for c in categories}
@@ -296,7 +297,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             c = min(
                 pending,
                 key=lambda x: (
-                    turns[x] > 0,
+                    (x in completed_turns) if budget_strategy == 'adaptive' else (turns[x] > 0),
                     len(accepted[x]) > 0,
                     len(accepted[x]),
                     turns[x],
@@ -410,6 +411,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             finally:
                 budget.temporary_limit = old_limit
 
+            completed_turns.add(c)
             diagnostic(
                 "wb_adaptive_round",
                 generation_id=g.id,
