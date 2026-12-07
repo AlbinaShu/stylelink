@@ -1,0 +1,162 @@
+"""Run only against a local research database. No review or Size Shift calls."""
+import argparse
+import asyncio
+import csv
+import json
+import logging
+import math
+import time
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+
+import app.models
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from app.core.config import settings
+from app.core.database import AsyncSessionLocal
+from app.models import User, Generation, GenerationSearchItem, Outfit
+from app.services.gigachat import GigaChatService
+from app.services.generation_pipeline import GenerationPipeline
+from app.services.marketplaces.providers import ProviderRegistry
+
+
+def scenarios():
+    for budget in (5000, 7500, 10000, 15000, 20000):
+        for gender in ("female", "male"):
+            female = gender == "female"
+            yield dict(gender=gender, budget=budget, city="Москва",
+                       occasion="work", style="business", season="spring",
+                       height=168 if female else 180, weight=60 if female else 78,
+                       chest=88 if female else 100, waist=70 if female else 84,
+                       hips=96 if female else 100, shoe_size=38 if female else 43,
+                       prompt=("Собери женский деловой образ: классическая блузка, прямые брюки и лоферы."
+                               if female else "Собери мужской деловой образ: классическая рубашка, прямые брюки и лоферы.")
+                              + " Ровно три предмета. Без аксессуаров и верхней одежды.")
+
+
+class Events(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.events = []
+
+    def emit(self, record):
+        try:
+            self.events.append(json.loads(record.getMessage()))
+        except (ValueError, TypeError):
+            pass
+
+
+async def run(args):
+    if settings.catalog_provider != "bhapi_wb":
+        raise RuntimeError("Pilot requires bhapi_wb catalog")
+    async with AsyncSessionLocal() as db:
+        source = await db.get(Generation, uuid.UUID(args.region_from))
+        if not source or not source.wb_pickup_point_id:
+            raise RuntimeError("Supply an existing Moscow generation with pickup point")
+        pickup = source.wb_pickup_point_id
+        city = source.city
+        if not city or city.casefold() not in {"москва", "moscow"}:
+            raise RuntimeError("Expected Moscow region")
+        user = User(email=f"g1-{uuid.uuid4().hex}@example.invalid",
+                    password_hash="!disabled-research-account", name="G1 research")
+        db.add(user)
+        await db.flush()
+        user_id = user.id
+        await db.commit()
+    handler = Events()
+    logger = logging.getLogger("app.services.generation_pipeline")
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    fields = ["scenario", "mode", "generation_id", "budget", "gender", "success",
+              "status", "error", "price", "score", "calls", "seconds", "counts",
+              "caps", "decision", "review_calls"]
+    rows = []
+    output = Path(args.output)
+    with output.open("x", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        for i, params in enumerate(scenarios(), 1):
+            if i > args.limit:
+                break
+            # One GigaChat plan shared by both arms.
+            plan = await asyncio.to_thread(GigaChatService().generate_search_items,
+                                           SimpleNamespace(**params))
+            queries = []
+            seen = set()
+            for item in plan.items[:settings.marketplace_max_searches]:
+                key = (item.category, item.search_query.strip().casefold())
+                if key not in seen:
+                    seen.add(key)
+                    queries.append(dict(category=item.category, item_type=item.item_type,
+                                        search_query=item.search_query))
+            if {q["category"] for q in queries} != {"top", "bottom", "shoes"}:
+                raise RuntimeError(f"Scenario {i}: unexpected shared plan; inspect before paid search")
+            for mode in (("fixed", "adaptive") if i % 2 else ("adaptive", "fixed")):
+                async with AsyncSessionLocal() as db:
+                    g = Generation(user_id=user_id, wb_pickup_point_id=pickup, **params)
+                    db.add(g)
+                    await db.flush()
+                    gid = g.id
+                    for query in queries:
+                        db.add(GenerationSearchItem(generation_id=gid, **query))
+                    await db.commit()
+                handler.events.clear()
+                start = time.monotonic()
+                error = ""
+                async with ProviderRegistry(settings, pickup_point_id=pickup) as providers:
+                    try:
+                        await GenerationPipeline()._run(gid, providers,
+                            budget_strategy=mode, experiment=True)
+                    except Exception as exc:
+                        error = f"{type(exc).__name__}: {exc}"
+                    calls = providers.catalog.transport.budget.used
+                elapsed = time.monotonic() - start
+                async with AsyncSessionLocal() as db:
+                    g = await db.get(Generation, gid)
+                    outfits = (await db.scalars(select(Outfit).options(
+                        selectinload(Outfit.items)).where(Outfit.generation_id == gid)
+                        .order_by(Outfit.rank))).all()
+                    valid = [o for o in outfits if o.total_price <= params["budget"]
+                             and len(o.items) == 3
+                             and {it.category for it in o.items} == {"top", "bottom", "shoes"}
+                             and all(it.recommended_size for it in o.items)]
+                    best = valid[0] if valid else None
+                    status = g.status
+                events = {e.get("event"): e for e in handler.events}
+                finish = events.get("wb_adaptive_finished", {})
+                row = dict(scenario=i, mode=mode, generation_id=str(gid),
+                           budget=params["budget"], gender=params["gender"],
+                           success=int(best is not None and status == "completed"),
+                           status=status, error=error, price=best.total_price if best else "",
+                           score=best.score if best else "", calls=calls,
+                           seconds=round(elapsed, 3), counts=json.dumps(finish.get("counts")),
+                           caps=json.dumps(finish.get("category_caps")),
+                           decision=json.dumps(events.get("wb_budget_decision")),
+                           review_calls=0)
+                writer.writerow(row)
+                f.flush()
+                rows.append(row)
+                print(row, flush=True)
+    pairs = [{r["mode"]: r["success"] for r in rows if r["scenario"] == i}
+             for i in range(1, args.limit + 1)]
+    wins = sum(p["adaptive"] > p["fixed"] for p in pairs)
+    losses = sum(p["adaptive"] < p["fixed"] for p in pairs)
+    discord = wins + losses
+    pvalue = min(1, 2 * sum(math.comb(discord, k) for k in range(min(wins, losses)+1))
+                 / 2**discord)
+    print(json.dumps(dict(pairs=len(pairs), hr_a=sum(p["fixed"] for p in pairs)/len(pairs),
+                          hr_b=sum(p["adaptive"] for p in pairs)/len(pairs),
+                          wins=wins, losses=losses, mcnemar_exact_p=pvalue), indent=2))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--region-from", required=True)
+    parser.add_argument("--output", default="g1_pilot.csv")
+    parser.add_argument("--limit", type=int, choices=range(1, 11), default=10)
+    parser.add_argument("--allow-paid-catalog", action="store_true")
+    args = parser.parse_args()
+    if not args.allow_paid_catalog:
+        parser.error("Explicit --allow-paid-catalog required")
+    asyncio.run(run(args))
