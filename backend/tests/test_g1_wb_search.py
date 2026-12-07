@@ -111,3 +111,41 @@ def test_catalog_ceiling(monkeypatch):
     assert market.transport.budget.used == 54
     assert not any(result.values())
     assert market.transport.budget.temporary_limit == 60
+
+
+def test_adaptive_waits_for_completed_round_after_preset_failure(monkeypatch):
+    monkeypatch.setattr(wb, "target_size", lambda g, c: "44")
+    monkeypatch.setattr(wb, "query_variants", lambda q, c, g: [q])
+    monkeypatch.setattr(wb, "prepare", lambda product, *args: (product, None))
+    market = FakeMarketplace()
+    original_search = market.search_ids
+    failed = set()
+
+    class PresetFailure(wb.ProviderError):
+        def __init__(self):
+            Exception.__init__(self, "preset failure")
+            self.status = 400
+
+    async def search(query, *, fallback_category, price_to, **kwargs):
+        if fallback_category in {"top", "bottom"} and fallback_category not in failed:
+            failed.add(fallback_category)
+            market.charge()
+            raise PresetFailure()
+        return await original_search(query, fallback_category=fallback_category,
+                                     price_to=price_to, **kwargs)
+
+    market.search_ids = search
+    g = SimpleNamespace(id="fallback", budget=15000, gender="female")
+    items = [SimpleNamespace(category=c, search_query=c) for c in market.catalog]
+    events = []
+    result = asyncio.run(wb.adaptive_search(
+        market, g, items, lambda event, **data: events.append((event, data)),
+        lambda p: False, budget_strategy="adaptive",
+    ))
+    decisions = [data for event, data in events if event == "wb_budget_decision"]
+    assert len(decisions) == 1
+    assert decisions[0]["counts"] == {"top": 4, "bottom": 3, "shoes": 0}
+    assert decisions[0]["reason"] == "transferred"
+    assert [p["price"] for p in result["shoes"]] == [6500]
+    assert market.transport.budget.used <= 54
+    assert market.transport.budget.temporary_limit == 60
