@@ -328,6 +328,7 @@ class GenerationPipeline:
                         search_items,
                         diagnostic,
                         lambda product: _stylelink_is_inappropriate(product, context),
+                        budget_strategy=settings.wb_budget_strategy,
                     )
 
                     saved_categories = set()
