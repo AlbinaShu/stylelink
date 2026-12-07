@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     apify_reviews_timeout_seconds: float = Field(default=90, gt=0, le=180)
     apify_allow_group_reviews: bool = False
     wb_pickup_point_id: int | None = Field(default=None, gt=0)
+    wb_budget_strategy: Literal["fixed", "adaptive"] = "fixed"
     marketplace_search_limit: int = Field(default=20, ge=1, le=30)
     marketplace_max_calls: int = Field(default=150, ge=1, le=500)
     marketplace_max_searches: int = Field(default=6, ge=1, le=6)
