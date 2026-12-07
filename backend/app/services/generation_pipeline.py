@@ -265,7 +265,7 @@ class GenerationPipeline:
                 gigachat = GigaChatService()
 
                 existing = await db.execute(select(GenerationSearchItem).where(
-                    GenerationSearchItem.generation_id == generation.id))
+                    GenerationSearchItem.generation_id == generation.id).order_by(GenerationSearchItem.category, GenerationSearchItem.search_query))
                 search_items = list(existing.scalars().all())
                 if not search_items:
                     generated_items = await asyncio.to_thread(
