@@ -7,6 +7,8 @@ import logging
 import math
 import time
 import uuid
+from urllib.parse import urlsplit
+from unittest.mock import AsyncMock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -77,6 +79,8 @@ async def run(args):
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for i, params in enumerate(scenarios(), 1):
+            if i < args.start_from:
+                continue
             if i > args.limit:
                 break
             # One GigaChat plan shared by both arms.
@@ -105,12 +109,35 @@ async def run(args):
                 start = time.monotonic()
                 error = ""
                 async with ProviderRegistry(settings, pickup_point_id=pickup) as providers:
+                    # Fail closed: the experiment must never reach the real reviews provider.
+                    review_mock = AsyncMock(side_effect=RuntimeError("Unexpected review invocation"))
+                    providers.reviews.get_reviews = review_mock
+                    transport = providers.catalog.transport
+                    original_request = transport.request
+                    async def recorded_request(method, url, **kwargs):
+                        entry = dict(scenario=i, mode=mode, generation_id=str(gid),
+                                     method=method, path=urlsplit(str(url)).path,
+                                     params={k: v for k, v in (kwargs.get("params") or {}).items()
+                                             if k.lower() not in {"token", "api_key", "apikey", "key", "authorization", "access_token"}})
+                        try:
+                            body = await original_request(method, url, **kwargs)
+                            entry["body"] = body
+                            return body
+                        except Exception as exc:
+                            entry["error"] = type(exc).__name__
+                            entry["status"] = getattr(exc, "status", None)
+                            raise
+                        finally:
+                            with open(args.record, "a", encoding="utf-8") as capture:
+                                capture.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+                    transport.request = recorded_request
                     try:
                         await GenerationPipeline()._run(gid, providers,
                             budget_strategy=mode, experiment=True)
                     except Exception as exc:
                         error = f"{type(exc).__name__}: {exc}"
                     calls = providers.catalog.transport.budget.used
+                    review_calls = review_mock.await_count
                 elapsed = time.monotonic() - start
                 async with AsyncSessionLocal() as db:
                     g = await db.get(Generation, gid)
@@ -133,13 +160,15 @@ async def run(args):
                            seconds=round(elapsed, 3), counts=json.dumps(finish.get("counts")),
                            caps=json.dumps(finish.get("category_caps")),
                            decision=json.dumps(events.get("wb_budget_decision")),
-                           review_calls=0)
+                           review_calls=review_calls)
                 writer.writerow(row)
                 f.flush()
                 rows.append(row)
                 print(row, flush=True)
+                if review_calls:
+                    raise RuntimeError("Unexpected review invocation; pilot stopped")
     pairs = [{r["mode"]: r["success"] for r in rows if r["scenario"] == i}
-             for i in range(1, args.limit + 1)]
+             for i in range(args.start_from, args.limit + 1)]
     wins = sum(p["adaptive"] > p["fixed"] for p in pairs)
     losses = sum(p["adaptive"] < p["fixed"] for p in pairs)
     discord = wins + losses
@@ -155,8 +184,12 @@ if __name__ == "__main__":
     parser.add_argument("--region-from", required=True)
     parser.add_argument("--output", default="g1_pilot.csv")
     parser.add_argument("--limit", type=int, choices=range(1, 11), default=10)
+    parser.add_argument("--start-from", type=int, choices=range(1, 11), default=1)
+    parser.add_argument("--record", default="g1_catalog.jsonl")
     parser.add_argument("--allow-paid-catalog", action="store_true")
     args = parser.parse_args()
     if not args.allow_paid_catalog:
         parser.error("Explicit --allow-paid-catalog required")
+    if args.start_from > args.limit:
+        parser.error("--start-from must not exceed --limit")
     asyncio.run(run(args))
