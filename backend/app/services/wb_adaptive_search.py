@@ -297,7 +297,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             c = min(
                 pending,
                 key=lambda x: (
-                    (x in completed_turns) if budget_strategy == 'adaptive' else (turns[x] > 0),
+                    (x in completed_turns),
                     len(accepted[x]) > 0,
                     len(accepted[x]),
                     turns[x],
