@@ -213,6 +213,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     allocator = BudgetAllocator(total, categories, budget_strategy)
     queries_by_category = {}
     redistributed = False
+    over_cap = {c: {} for c in categories}
 
     for c in categories:
         queries = list(dict.fromkeys(
@@ -253,6 +254,10 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                             if allocator.allows(category, p["price"])
                         }
                         if category in recipients:
+                            for sku, candidate in list(over_cap[category].items()):
+                                if allocator.allows(category, candidate['price']) and len(accepted[category]) < TARGET:
+                                    accepted[category][sku] = candidate
+                                    del over_cap[category][sku]
                             # Requery at the new cap; previously inspected IDs stay deduplicated.
                             plans[category] = deque(
                                 (query, page, filtered, allocator.limit(category))
@@ -378,6 +383,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                         rejected[c][reason] += 1
                     elif not allocator.allows(c, candidate["price"]):
                         rejected[c]["over_category_budget"] += 1
+                        over_cap[c][sku] = candidate
                     else:
                         accepted[c][sku] = candidate
 
@@ -408,6 +414,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
         counts={c: len(v) for c, v in accepted.items()},
         rejected={c: dict(v) for c, v in rejected.items()},
         calls=budget.used,
+        category_caps={c: allocator.limit(c) for c in categories},
     )
 
     return {c: list(v.values()) for c, v in accepted.items()}
