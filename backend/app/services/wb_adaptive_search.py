@@ -244,10 +244,15 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
 
     old_limit = getattr(budget, "temporary_limit", budget.limit)
 
+    def needs_more(c):
+        if len(accepted[c]) < TARGET:
+            return True
+        return feasibility and total is not None and all(accepted.values()) and sum(min(p['price'] for p in v.values()) for v in accepted.values()) > total
+
     try:
         while True:
             # Reassess after each completed round, including the final round.
-            if completed_turns and all(c in completed_turns or len(accepted[c]) >= TARGET or (not plans[c] and not queues[c]) for c in categories):
+            if completed_turns and all(c in completed_turns or not needs_more(c) or (not plans[c] and not queues[c]) for c in categories):
                 round_number += 1
                 completed_turns.clear()
                 initial_caps = {c: allocator.limit(c) for c in categories}
@@ -306,7 +311,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                 break
             pending = [
                 c for c in categories
-                if len(accepted[c]) < TARGET
+                if needs_more(c)
                 and (queues[c] or plans[c])
             ]
 
@@ -392,7 +397,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                     if (
                         not queues[c]
                         or budget.used >= budget.temporary_limit
-                        or len(accepted[c]) >= TARGET
+                        or not needs_more(c)
                     ):
                         break
 
