@@ -229,7 +229,7 @@ class GenerationPipeline:
                     await db.commit()
             raise
 
-    async def _run(self, generation_id: UUID, providers) -> None:
+    async def _run(self, generation_id: UUID, providers, *, budget_strategy=None, experiment=False) -> None:
         async with AsyncSessionLocal() as db:
             try:
                 # -------------------------------------------------
@@ -328,7 +328,7 @@ class GenerationPipeline:
                         search_items,
                         diagnostic,
                         lambda product: _stylelink_is_inappropriate(product, context),
-                        budget_strategy=settings.wb_budget_strategy,
+                        budget_strategy=budget_strategy or settings.wb_budget_strategy,
                     )
 
                     saved_categories = set()
@@ -898,6 +898,14 @@ class GenerationPipeline:
 
                 generation.status = "collecting_fit_data"
                 await db.commit()
+
+                if experiment:
+                    mocked_reviews = {str(pid): [] for pid in selected_product_ids}
+                    diagnostic("g1_reviews_mocked", generation_id=generation.id,
+                               products=len(mocked_reviews), review_calls=0)
+                    generation.status = "completed"
+                    await db.commit()
+                    return
 
                 size_shift_products: list[dict] = []
 
