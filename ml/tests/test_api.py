@@ -15,6 +15,7 @@ class FakeOutfitModels:
                 "bottom": [0.8, 0.6],
                 "dress": [0.9, 0.4],
                 "shoes": [0.6, 0.8],
+                "accessory": [1.0, 0.0],
             }.get(product.category, [0.7, 0.7])
             for product in products
         }

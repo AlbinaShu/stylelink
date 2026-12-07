@@ -61,7 +61,7 @@ class CallBudget:
     used: int = 0
 
     def reserve(self):
-        if self.used >= self.limit:
+        if self.used >= min(self.limit, getattr(self, "temporary_limit", self.limit)):
             raise ProviderError("provider_call_budget_exhausted")
         self.used += 1
 
@@ -137,12 +137,104 @@ def unwrap_bhapi(body: dict) -> dict:
     return data
 
 
+
+# STYLELINK_WB_CARD_NORMALIZATION_V2
+def wb_category(title, fallback=None):
+    title = str(title or "").casefold().replace("ё", "е")
+
+    excluded = (
+        r"\b(?:трус\w*|боксер\w*|бюстгальтер\w*|"
+        r"лифчик\w*|пижам\w*|термобель\w*|"
+        r"купальник\w*|носк\w*|колгот\w*|"
+        r"детск\w*|подростков\w*|"
+        r"мальчик\w*|девочк\w*|"
+        r"новорожден\w*|малыш\w*|"
+        r"кукл\w*|барби|пупс\w*|"
+        r"игруш\w*|аппликаци\w*|"
+        r"провод\w*|запчаст\w*|"
+        r"инструмент\w*|наклейк\w*)\b"
+    )
+
+    if not title.strip() or re.search(excluded, title):
+        return None
+
+    patterns = {
+        "shoes": (
+            r"\b(?:туфл\w*|кроссов\w*|ботин\w*|"
+            r"сапог\w*|лофер\w*|босонож\w*|"
+            r"кед\w*|балетк\w*|сандали\w*|"
+            r"мокасин\w*|ботильон\w*|челси|"
+            r"слипон\w*)\b"
+        ),
+        "dress": r"\b(?:плать\w*|сарафан\w*)\b",
+        "outerwear": (
+            r"\b(?:пальто|пуховик\w*|куртк\w*|"
+            r"плащ\w*|тренч\w*|ветровк\w*|"
+            r"дубленк\w*|шуб\w*|парка)\b"
+        ),
+        "bottom": (
+            r"\b(?:брюк\w*|джинс\w*|юбк\w*|"
+            r"шорт\w*|легин\w*|лосин\w*|"
+            r"джоггер\w*)\b"
+        ),
+        "top": (
+            r"\b(?:блуз\w*|свитер\w*|рубаш\w*|"
+            r"футбол\w*|топ|топы|джемпер\w*|"
+            r"водолаз\w*|пиджак\w*|жакет\w*|"
+            r"кардиган\w*|майк\w*|толстовк\w*|"
+            r"худи|свитшот\w*|лонгслив\w*|"
+            r"жилет\w*|поло)\b"
+        ),
+        "accessory": (
+            r"\b(?:сумк\w*|ремень|ремни|"
+            r"серьг\w*|браслет\w*|колье|"
+            r"клатч\w*|шарф\w*|платок|"
+            r"рюкзак\w*)\b"
+        ),
+    }
+
+    matches = {
+        category
+        for category, pattern in patterns.items()
+        if re.search(pattern, title)
+    }
+
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
+def wb_size_variant(variant, category):
+    result = dict(variant)
+
+    if category == "shoes":
+        name = str(result.get("name") or "").strip()
+        original = str(
+            result.get("orig_name")
+            or result.get("origName")
+            or ""
+        ).strip()
+
+        if not re.fullmatch(r"(?:RU\s*)?\d{2}", name, re.I):
+            if re.fullmatch(r"\d{2}", original):
+                if 30 <= int(original) <= 50:
+                    result["name"] = original
+
+    return result
+
+
 def normalize_wb_card(card: dict, external_id: int, category: str | None,
                       pickup_point_id: int | None) -> dict | None:
     """Only explicitly available variants enter available_sizes. Unknown is not zero."""
     if str(card.get("item_id")) != str(external_id):
         raise ProviderError("bhapi_product_id_mismatch")
-    variants = [v for v in card.get("sizes", []) if isinstance(v, dict)]
+    category = wb_category(card.get("title"), category)
+    if category is None:
+        return None
+
+    variants = [
+        wb_size_variant(v, category)
+        for v in card.get("sizes", [])
+        if isinstance(v, dict)
+    ]
     available = [v for v in variants if v.get("availability_status") == "in_stock"
                  and number(v.get("availability")) not in (None, 0)]
     if category != "accessory" and not available:
@@ -208,6 +300,36 @@ class BhapiWbCatalog:
                 "GET", "https://bhapi.ru/wb/api/v1/item/by-url",
                 headers={"X-API-Token": self.token}, params=params))
         return normalize_wb_card(self.cards[external_id], external_id, category, self.pickup_point_id)
+
+    async def search_ids(self, search_query, page=1, price_from=None,
+                         price_to=None, fallback_category=None,
+                         preset=None, preset_filters=None):
+        payload = {"query": search_query, "page": page, "max_links": self.limit,
+                   "sort": "rate"}
+        if price_from is not None:
+            payload["min_price"] = math.ceil(price_from)
+        if price_to is not None:
+            payload["max_price"] = math.floor(price_to)
+        if self.pickup_point_id is not None:
+            payload["pickup_point_id"] = self.pickup_point_id
+        if preset and preset_filters:
+            payload["preset"] = preset
+            payload["preset_filters"] = preset_filters
+        log.info("bhapi_search category=%s payload=%s", fallback_category, payload)
+        data = unwrap_bhapi(await self._request(
+            "POST", "https://bhapi.ru/wb/api/v1/search",
+            headers={"X-API-Token": self.token}, json=payload))
+        if not isinstance(data.get("products"), list) and not isinstance(data.get("links"), list):
+            raise ProviderError("bhapi_invalid_search_schema")
+        ids = []
+        for item in data.get("products", []):
+            if isinstance(item, dict) and str(item.get("id", "")).isdigit():
+                ids.append(int(item["id"]))
+        for link in data.get("links", []):
+            match = re.fullmatch(r"https://www\.wildberries\.ru/catalog/(\d+)/detail\.aspx", str(link))
+            if match:
+                ids.append(int(match[1]))
+        return list(dict.fromkeys(ids))[:self.limit]
 
     async def search_products(self, search_query, page=1, price_from=None,
                               price_to=None, fallback_category=None):
@@ -327,14 +449,19 @@ class NoReviews:
 
 class ProviderRegistry:
     """One registry per generation: shared bounded call budget and HTTP session."""
-    def __init__(self, settings):
+    def __init__(self, settings, pickup_point_id: int | None = None):
         self.settings = settings
+        self.pickup_point_id = pickup_point_id
 
     async def __aenter__(self):
         s = self.settings
         self.client = httpx.AsyncClient(timeout=s.marketplace_timeout_seconds,
                                         follow_redirects=False)
-        self.budget = CallBudget(s.marketplace_max_calls)
+        self.budget = CallBudget(
+            min(60, s.marketplace_max_calls)
+            if s.catalog_provider == "bhapi_wb"
+            else s.marketplace_max_calls
+        )
         transport = PaidTransport(self.client, self.budget)
         try:
             # Lazy import keeps standalone provider probes independent of DB/GigaChat.
@@ -342,7 +469,11 @@ class ProviderRegistry:
             legacy = YandexMarketMarketplace()
             self.catalog = legacy if s.catalog_provider == "yandex_market" else BhapiWbCatalog(
                 transport, s.bhapi_wb_token.get_secret_value(),
-                limit=s.marketplace_search_limit, pickup_point_id=s.wb_pickup_point_id)
+                limit=s.marketplace_search_limit, pickup_point_id=(
+                    self.pickup_point_id
+                    if self.pickup_point_id is not None
+                    else s.wb_pickup_point_id
+                ))
             if s.reviews_provider == "mpdown":
                 self.reviews = MpdownReviews(transport, s.mpdown_api_key.get_secret_value(),
                     limit=s.marketplace_review_limit, max_pages=s.marketplace_review_max_pages)
@@ -370,3 +501,26 @@ class ProviderRegistry:
     async def __aexit__(self, *exc):
         log.info("provider_generation_calls=%s limit=%s", self.budget.used, self.budget.limit)
         await self.client.aclose()
+
+
+def wb_gender_allowed(title, gender):
+    title = str(title or "").casefold().replace("ё", "е")
+    gender = str(gender or "").casefold()
+
+    male = bool(re.search(
+        r"\bмужск\w*\b|\bдля мужчин\b", title
+    ))
+    female = bool(re.search(
+        r"\bженск\w*\b|\bдля женщин\b", title
+    ))
+
+    if re.search(r"\bунисекс\b", title):
+        return True
+
+    if gender in {"female", "woman", "женский"}:
+        return not male or female
+
+    if gender in {"male", "man", "мужской"}:
+        return not female or male
+
+    return True

@@ -11,6 +11,7 @@ class GenerationUsageResponse(BaseModel):
 
 
 class GenerationRequest(BaseModel):
+    city: str | None = Field(default=None, max_length=150)
     occasion: str | None = None
     style: str | None = None
     season: str | None = None
@@ -28,6 +29,7 @@ class GenerationRequest(BaseModel):
 
 
 class GenerationResponse(BaseModel):
+    city: str | None = None
     id: UUID
     user_id: UUID
 

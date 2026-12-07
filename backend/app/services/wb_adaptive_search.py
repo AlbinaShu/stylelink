@@ -1,0 +1,382 @@
+
+import re
+from collections import Counter, deque
+from types import SimpleNamespace
+
+from app.services.marketplaces.providers import (
+    ProviderError, wb_category, wb_gender_allowed, number
+)
+from app.services.size_recommendation_service import (
+    SizeRecommendationService as Sizes
+)
+
+TARGET = 10
+RESERVE = 6
+
+def target_size(g, category):
+    if category == "accessory":
+        return None
+    if category == "shoes":
+        return (
+            str(g.shoe_size).removesuffix(".0")
+            if g.shoe_size is not None else None
+        )
+    return Sizes.recommend_size(
+        available_sizes=[str(n) for n in range(36, 72, 2)],
+        category=category,
+        gender=g.gender,
+        chest=g.chest,
+        waist=g.waist,
+        hips=g.hips,
+    )
+
+def gender_value(g):
+    value = str(g.gender or "").casefold()
+    if value in {"female", "woman", "женский"}:
+        return "женский"
+    if value in {"male", "man", "мужской"}:
+        return "мужской"
+    return None
+
+
+def query_variants(query, category, g):
+    query = " ".join(str(query).split())
+
+    words = re.findall(
+        r"[а-яёa-z0-9-]+", query.lower()
+    )
+
+    nouns = [
+        word for word in words
+        if wb_category(word) == category
+    ]
+
+    gender_words = [
+        word for word in words
+        if word.startswith(("женск", "мужск"))
+    ]
+
+    gender_phrase = " ".join(gender_words)
+
+    if not gender_phrase:
+        gender_phrase = {
+            "female": "для женщин",
+            "male": "для мужчин",
+        }.get(g.gender, "")
+
+    specific = query
+
+    if not gender_words and gender_phrase:
+        if gender_phrase not in specific.lower():
+            specific = f"{specific} {gender_phrase}"
+
+    if not nouns:
+        return [specific]
+
+    noun = nouns[0]
+
+    style_words = [
+        word for word in words
+        if word.startswith((
+            "офис", "делов", "классич",
+            "спортив", "вечерн",
+            "повседнев", "летн", "зимн",
+            "демисезон", "нарядн", "базов",
+        ))
+    ]
+
+    relaxed = " ".join(
+        part for part in [
+            noun, gender_phrase, *style_words
+        ] if part
+    )
+
+    broad = " ".join(
+        part for part in [
+            noun, gender_phrase
+        ] if part
+    )
+
+    return list(dict.fromkeys(
+        [specific, relaxed, broad]
+    ))
+
+
+def prepare(product, g, category, size, region, inappropriate):
+    if not product:
+        return None, "invalid_card"
+
+    if product.get("category") != category:
+        return None, "wrong_category"
+
+    if wb_category(product.get("name")) != category:
+        return None, "wrong_category"
+
+    if not wb_gender_allowed(product.get("name"), g.gender):
+        return None, "wrong_gender"
+
+    if not product.get("image_url"):
+        return None, "missing_image"
+
+    raw = product.get("raw_data") or {}
+
+    if raw.get("pickup_point_id") != region:
+        return None, "wrong_region"
+
+    if inappropriate(SimpleNamespace(**product)):
+        return None, "wrong_style"
+
+    variants = [
+        v for v in product.get("sizes", [])
+        if isinstance(v, dict)
+        and v.get("availability_status") == "in_stock"
+        and number(v.get("availability")) not in (None, 0)
+    ]
+
+    if category != "accessory" and size is not None:
+        variants = [
+            v for v in variants
+            if Sizes.select_available_size(
+                size,
+                Sizes.normalize_available_sizes([v], category)
+            ) is not None
+        ]
+
+    if not variants:
+        return None, "size_or_stock_unavailable"
+
+    prices = [
+        number((v.get("price_info") or {}).get("pre_sale_price"))
+        for v in variants
+    ]
+
+    prices = [v for v in prices if v is not None and v > 0]
+
+    if not prices:
+        return None, "missing_price"
+
+    result = dict(product)
+    result["price"] = min(prices)
+
+    if g.budget is not None and result["price"] > float(g.budget):
+        return None, "over_budget"
+
+    return result, None
+
+def preflight(products, categories, budget):
+    groups = {c: [] for c in categories}
+
+    for product in products:
+        if product.category in groups:
+            groups[product.category].append(float(product.price))
+
+    missing = [c for c, values in groups.items() if not values]
+
+    minimum = (
+        None if missing
+        else sum(min(values) for values in groups.values())
+    )
+
+    reason = None
+    if missing:
+        reason = "missing_required_categories"
+    elif budget is not None and minimum > float(budget):
+        reason = "minimum_outfit_over_budget"
+
+    return {
+        "counts": {c: len(v) for c, v in groups.items()},
+        "missing": missing,
+        "minimum_outfit_price": minimum,
+        "budget": budget,
+        "reason": reason,
+    }
+
+async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
+    budget = marketplace.transport.budget
+    ceiling = max(0, min(60, budget.limit) - RESERVE)
+
+    if marketplace.pickup_point_id is None:
+        raise ProviderError("wb_region_required")
+
+    categories = list(dict.fromkeys(i.category for i in items))
+    accepted = {c: {} for c in categories}
+    queues = {c: deque() for c in categories}
+    plans = {c: deque() for c in categories}
+    seen = {c: set() for c in categories}
+    rejected = {c: Counter() for c in categories}
+    turns = Counter()
+    sizes = {c: target_size(g, c) for c in categories}
+    disabled = set()
+
+    total = float(g.budget) if g.budget is not None else None
+    upper = total / len(categories) * 1.2 if total is not None else None
+
+    for c in categories:
+        queries = list(dict.fromkeys(
+            q
+            for item in items if item.category == c
+            for q in query_variants(item.search_query, c, g)
+        ))
+
+        for filtered, price in [(True, upper), (False, total)]:
+            for page in (1, 2):
+                for query in queries:
+                    plans[c].append((query, page, filtered, price))
+
+    diagnostic(
+        "wb_adaptive_start",
+        generation_id=g.id,
+        sizes=sizes,
+        target=TARGET,
+        catalog_ceiling=ceiling,
+    )
+
+    old_limit = getattr(budget, "temporary_limit", budget.limit)
+
+    try:
+        while budget.used < ceiling:
+            pending = [
+                c for c in categories
+                if len(accepted[c]) < TARGET
+                and (queues[c] or plans[c])
+            ]
+
+            if not pending:
+                break
+
+            c = min(
+                pending,
+                key=lambda x: (
+                    turns[x] > 0,
+                    len(accepted[x]) > 0,
+                    len(accepted[x]),
+                    turns[x],
+                ),
+            )
+
+            turns[c] += 1
+            before = budget.used
+
+            # Не более 6 платных вызовов за один проход.
+            budget.temporary_limit = min(ceiling, before + 6)
+
+            try:
+                if not queues[c] and plans[c]:
+                    query, page, filtered, price = plans[c].popleft()
+
+                    filters = {}
+                    if sizes[c] is not None:
+                        filters["size"] = [str(sizes[c])]
+                    if gender_value(g):
+                        filters["gender"] = [gender_value(g)]
+
+                    filtered = (
+                        filtered and c not in disabled
+                        and c != "accessory" and bool(filters)
+                    )
+
+                    preset = "footwear" if c == "shoes" else "clothing"
+
+                    try:
+                        ids = await marketplace.search_ids(
+                            query,
+                            page=page,
+                            price_from=0,
+                            price_to=price,
+                            fallback_category=c,
+                            preset=preset if filtered else None,
+                            preset_filters=filters if filtered else None,
+                        )
+                    except ProviderError as exc:
+                        if filtered and exc.status in {400, 422}:
+                            short_query = query_variants(query, c, g)[-1]
+                            if short_query != query:
+                                retry = (short_query, page, True, price)
+                                plans[c] = deque(
+                                    p for p in plans[c] if p != retry
+                                )
+                                plans[c].appendleft(retry)
+                            else:
+                                fallback_query = short_query
+                                if c == "shoes" and sizes[c] is not None:
+                                    fallback_query += f" размер {sizes[c]}"
+                                plans[c].appendleft(
+                                    (fallback_query, page, False, price)
+                                )
+                            diagnostic(
+                                "wb_preset_fallback",
+                                generation_id=g.id,
+                                category=c,
+                                status=exc.status,
+                            )
+                            continue
+                        raise
+
+                    for sku in ids:
+                        if sku not in seen[c]:
+                            seen[c].add(sku)
+                            queues[c].append(sku)
+
+                # Очередь сохраняется между проходами.
+                for _ in range(5):
+                    if (
+                        not queues[c]
+                        or budget.used >= budget.temporary_limit
+                        or len(accepted[c]) >= TARGET
+                    ):
+                        break
+
+                    sku = queues[c].popleft()
+
+                    try:
+                        product = await marketplace.get_product(sku, c)
+                    except ProviderError as exc:
+                        if exc.status == 404:
+                            rejected[c]["not_found"] += 1
+                            continue
+                        if str(exc) == "provider_call_budget_exhausted":
+                            queues[c].appendleft(sku)
+                            break
+                        raise
+
+                    candidate, reason = prepare(
+                        product, g, c, sizes[c],
+                        marketplace.pickup_point_id,
+                        inappropriate,
+                    )
+
+                    if candidate is None:
+                        rejected[c][reason] += 1
+                    else:
+                        accepted[c][sku] = candidate
+
+            except ProviderError as exc:
+                if str(exc) != "provider_call_budget_exhausted":
+                    raise
+
+            finally:
+                budget.temporary_limit = old_limit
+
+            diagnostic(
+                "wb_adaptive_round",
+                generation_id=g.id,
+                category=c,
+                calls_spent=budget.used - before,
+                calls_total=budget.used,
+                counts={k: len(v) for k, v in accepted.items()},
+                queued={k: len(v) for k, v in queues.items()},
+                rejected=dict(rejected[c]),
+            )
+
+    finally:
+        budget.temporary_limit = old_limit
+
+    diagnostic(
+        "wb_adaptive_finished",
+        generation_id=g.id,
+        counts={c: len(v) for c, v in accepted.items()},
+        rejected={c: dict(v) for c, v in rejected.items()},
+        calls=budget.used,
+    )
+
+    return {c: list(v.values()) for c, v in accepted.items()}

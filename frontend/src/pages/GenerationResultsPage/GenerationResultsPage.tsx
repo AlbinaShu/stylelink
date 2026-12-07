@@ -109,7 +109,9 @@ function GenerationResultsPage() {
                 title={
                     isLoading
                         ? t('Результаты подбора')
-                        : readyTitle
+                        : generation?.city
+                            ? `${readyTitle} · ${generation.city}`
+                            : readyTitle
                 }
                 showBack
             />

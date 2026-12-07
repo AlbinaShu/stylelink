@@ -1,3 +1,4 @@
+import cityDirectory from '../../data/cities.json';
 import {
     ArrowRightOutlined,
     StarOutlined,
@@ -5,6 +6,7 @@ import {
 } from '@ant-design/icons';
 import {
     Alert,
+    Select,
     Button,
     Modal,
     Typography,
@@ -14,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 
 import {
     createGeneration,
+    detectCity,
     isGenerationLimitError,
 } from '../../api/generation.api';
 
@@ -92,6 +95,7 @@ const seasonOptions: IGenerationOption[] = [
 ];
 
 const initialValues: IGenerationForm = {
+    city: '',
     occasion: null,
     style: null,
     season: null,
@@ -123,6 +127,29 @@ function GenerationForm() {
     const profileAppliedRef = useRef(false);
 
     useEffect(() => {
+        let active = true;
+
+        detectCity()
+            .then((city) => {
+                if (active && city) {
+                    setValues((current) => ({
+                        ...current,
+                        city: current.city || city,
+                    }));
+                }
+            })
+            .catch(() => {});
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+
+
+    const cities = cityDirectory;
+
+    useEffect(() => {
         if (!profile) {
             void loadProfile();
         }
@@ -135,6 +162,7 @@ function GenerationForm() {
 
         setValues((current) => ({
             ...current,
+            city: current.city || profile.city || '',
             gender: profile.gender ?? current.gender,
             height: profile.height ?? current.height,
             weight: profile.weight ?? current.weight,
@@ -175,7 +203,10 @@ function GenerationForm() {
     );
 
     const requestIsValid = promptIsValid || optionsAreValid;
-    const canGenerate = requestIsValid && bodyValuesAreComplete;
+    const canGenerate =
+        requestIsValid &&
+        bodyValuesAreComplete &&
+        values.city.trim().length >= 2;
 
     const profileBodyIsComplete = Boolean(
         profile?.gender &&
@@ -272,6 +303,29 @@ function GenerationForm() {
 
     return (
         <div className={styles.form}>
+            <div style={{ display: 'grid', gap: 8 }}>
+                <Text strong>{t('Город')} *</Text>
+                <Select
+                    size="large"
+                    style={{ width: '100%' }}
+                    value={values.city || undefined}
+                    options={Array.from(
+                        new Set([
+                            ...cities,
+                            ...(values.city ? [values.city] : []),
+                        ])
+                    ).map((city) => ({
+                        value: city,
+                        label: city,
+                    }))}
+                    onChange={(value) => setField('city', value)}
+                    placeholder={t('Выберите город')}
+                />
+                <Text type="secondary">
+                    {t('Цены и наличие Wildberries учитываются для выбранного города')}
+                </Text>
+            </div>
+
             <OptionSelector
                 label={t('Повод')}
                 required
