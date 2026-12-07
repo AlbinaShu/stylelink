@@ -1,6 +1,7 @@
 
 import re
 from collections import Counter, deque
+from app.services.budget_allocator import BudgetAllocator
 from types import SimpleNamespace
 
 from app.services.marketplaces.providers import (
@@ -191,7 +192,7 @@ def preflight(products, categories, budget):
         "reason": reason,
     }
 
-async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
+async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budget_strategy="fixed"):
     budget = marketplace.transport.budget
     ceiling = max(0, min(60, budget.limit) - RESERVE)
 
@@ -209,7 +210,9 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
     disabled = set()
 
     total = float(g.budget) if g.budget is not None else None
-    upper = total / len(categories) * 1.2 if total is not None else None
+    allocator = BudgetAllocator(total, categories, budget_strategy)
+    queries_by_category = {}
+    redistributed = False
 
     for c in categories:
         queries = list(dict.fromkeys(
@@ -218,7 +221,8 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
             for q in query_variants(item.search_query, c, g)
         ))
 
-        for filtered, price in [(True, upper), (False, total)]:
+        queries_by_category[c] = queries
+        for filtered, price in [(True, allocator.limit(c)), (False, allocator.limit(c))]:
             for page in (1, 2):
                 for query in queries:
                     plans[c].append((query, page, filtered, price))
@@ -228,6 +232,8 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
         generation_id=g.id,
         sizes=sizes,
         target=TARGET,
+        budget_strategy=budget_strategy,
+        category_caps={c: allocator.limit(c) for c in categories},
         catalog_ceiling=ceiling,
     )
 
@@ -235,6 +241,28 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
 
     try:
         while budget.used < ceiling:
+            # One initial turn per category, then one conservative transfer.
+            if not redistributed and all(turns[c] > 0 or not plans[c] for c in categories):
+                redistributed = True
+                transfers = allocator.redistribute(accepted)
+                if transfers:
+                    recipients = {recipient for _, recipient, _ in transfers}
+                    for category in categories:
+                        accepted[category] = {
+                            sku: p for sku, p in accepted[category].items()
+                            if allocator.allows(category, p["price"])
+                        }
+                        if category in recipients:
+                            # Requery at the new cap; previously inspected IDs stay deduplicated.
+                            plans[category] = deque(
+                                (query, page, filtered, allocator.limit(category))
+                                for filtered in (True, False)
+                                for page in (1, 2)
+                                for query in queries_by_category[category]
+                            )
+                    diagnostic("wb_budget_redistributed", generation_id=g.id,
+                               transfers=transfers,
+                               caps={c: allocator.limit(c) for c in categories})
             pending = [
                 c for c in categories
                 if len(accepted[c]) < TARGET
@@ -263,6 +291,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
             try:
                 if not queues[c] and plans[c]:
                     query, page, filtered, price = plans[c].popleft()
+                    price = allocator.limit(c)
 
                     filters = {}
                     if sizes[c] is not None:
@@ -347,6 +376,8 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
 
                     if candidate is None:
                         rejected[c][reason] += 1
+                    elif not allocator.allows(c, candidate["price"]):
+                        rejected[c]["over_category_budget"] += 1
                     else:
                         accepted[c][sku] = candidate
 
