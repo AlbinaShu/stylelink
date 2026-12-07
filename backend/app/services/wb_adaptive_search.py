@@ -213,7 +213,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     total = float(g.budget) if g.budget is not None else None
     allocator = BudgetAllocator(total, categories, budget_strategy)
     queries_by_category = {}
-    redistributed = False
+    round_number = 0
     over_cap = {c: {} for c in categories}
 
     for c in categories:
@@ -242,10 +242,11 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     old_limit = getattr(budget, "temporary_limit", budget.limit)
 
     try:
-        while budget.used < ceiling:
-            # One initial turn per category, then one conservative transfer.
-            if not redistributed and all(c in completed_turns or (not plans[c] and not queues[c]) for c in categories):
-                redistributed = True
+        while True:
+            # Reassess after each completed round, including the final round.
+            if completed_turns and all(c in completed_turns or len(accepted[c]) >= TARGET or (not plans[c] and not queues[c]) for c in categories):
+                round_number += 1
+                completed_turns.clear()
                 initial_caps = {c: allocator.limit(c) for c in categories}
                 counts = {c: len(accepted[c]) for c in categories}
                 cheapest = {c: sorted(p['price'] for p in accepted[c].values())[:MIN_CANDIDATES]
@@ -260,12 +261,14 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                     reason = ('transferred' if transfers else 'unlimited_budget' if total is None
                               else 'no_deficit' if not needy else 'no_donor_reserve')
                     diagnostic('wb_budget_decision', generation_id=g.id,
-                               counts=counts, cheapest_prices=cheapest, needy=needy,
+                               round_number=round_number, counts=counts, cheapest_prices=cheapest, needy=needy,
                                donor_reserves=reserves, initial_caps=initial_caps,
                                final_caps=final_caps, reason=reason, calls=budget.used)
                 if transfers:
                     recipients = {recipient for _, recipient, _ in transfers}
                     for category in categories:
+                        over_cap[category].update({sku: p for sku, p in accepted[category].items()
+                                                   if not allocator.allows(category, p['price'])})
                         accepted[category] = {
                             sku: p for sku, p in accepted[category].items()
                             if allocator.allows(category, p["price"])
@@ -285,6 +288,8 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                     diagnostic("wb_budget_redistributed", generation_id=g.id,
                                transfers=transfers,
                                caps={c: allocator.limit(c) for c in categories})
+            if budget.used >= ceiling:
+                break
             pending = [
                 c for c in categories
                 if len(accepted[c]) < TARGET
