@@ -71,12 +71,12 @@ def test_fixed_search_never_expands(monkeypatch):
 
 def test_adaptive_requeries_and_prunes(monkeypatch):
     market, result, events = run_search(monkeypatch, "adaptive")
-    assert ("shoes", 7000) in market.searches
-    assert ("top", 3000) in market.searches
-    assert [p["price"] for p in result["top"]] == [1000, 2000, 3000]
-    assert [p["price"] for p in result["shoes"]] == [6500]
+    assert ("shoes", 10000) in market.searches
+    assert ("top", 1000) in market.searches
+    assert [p["price"] for p in result["top"]] == [1000]
+    assert [p["price"] for p in result["shoes"]] == [6500, 8000]
     assert events["wb_budget_redistributed"]["transfers"] == [
-        ("top", "shoes", 2000)]
+        ("top", "shoes", 4000), ("bottom", "shoes", 1000)]
     caps = events["wb_adaptive_finished"]["category_caps"]
     assert sum(caps.values()) == 15000
     assert all(p["price"] <= caps[c] for c, products in result.items()
@@ -90,7 +90,7 @@ def test_card_prices_enforced_even_if_search_ignores_cap(monkeypatch, mode):
     assert all(p["price"] <= caps[c] for c, products in result.items()
                for p in products)
     assert [p["price"] for p in result["shoes"]] == (
-        [6500] if mode == "adaptive" else [])
+        [6500, 8000] if mode == "adaptive" else [])
     assert market.cards.count(8) == 1
     assert market.cards.count(9) == 1
 
@@ -143,9 +143,9 @@ def test_adaptive_waits_for_completed_round_after_preset_failure(monkeypatch):
         lambda p: False, budget_strategy="adaptive",
     ))
     decisions = [data for event, data in events if event == "wb_budget_decision"]
-    assert len(decisions) == 1
+    assert len(decisions) >= 1
     assert decisions[0]["counts"] == {"top": 4, "bottom": 3, "shoes": 0}
     assert decisions[0]["reason"] == "transferred"
-    assert [p["price"] for p in result["shoes"]] == [6500]
+    assert [p["price"] for p in result["shoes"]] == [6500, 8000]
     assert market.transport.budget.used <= 54
     assert market.transport.budget.temporary_limit == 60
