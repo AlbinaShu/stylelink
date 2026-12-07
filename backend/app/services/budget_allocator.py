@@ -1,6 +1,6 @@
 from decimal import Decimal, ROUND_FLOOR, ROUND_CEILING
 
-MIN_CANDIDATES = 3
+MIN_CANDIDATES = 1
 
 
 class BudgetAllocator:
