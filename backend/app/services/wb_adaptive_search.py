@@ -1,7 +1,7 @@
 
 import re
 from collections import Counter, deque
-from app.services.budget_allocator import BudgetAllocator
+from app.services.budget_allocator import BudgetAllocator, MIN_CANDIDATES
 from types import SimpleNamespace
 
 from app.services.marketplaces.providers import (
@@ -245,7 +245,23 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             # One initial turn per category, then one conservative transfer.
             if not redistributed and all(turns[c] > 0 or not plans[c] for c in categories):
                 redistributed = True
+                initial_caps = {c: allocator.limit(c) for c in categories}
+                counts = {c: len(accepted[c]) for c in categories}
+                cheapest = {c: sorted(p['price'] for p in accepted[c].values())[:MIN_CANDIDATES]
+                            for c in categories}
+                needy = [c for c in categories if counts[c] < MIN_CANDIDATES]
                 transfers = allocator.redistribute(accepted)
+                final_caps = {c: allocator.limit(c) for c in categories}
+                if budget_strategy == 'adaptive':
+                    reserves = {c: round(max(0, initial_caps[c] - cheapest[c][-1]), 2)
+                                if initial_caps[c] is not None and counts[c] >= MIN_CANDIDATES else 0
+                                for c in categories}
+                    reason = ('transferred' if transfers else 'unlimited_budget' if total is None
+                              else 'no_deficit' if not needy else 'no_donor_reserve')
+                    diagnostic('wb_budget_decision', generation_id=g.id,
+                               counts=counts, cheapest_prices=cheapest, needy=needy,
+                               donor_reserves=reserves, initial_caps=initial_caps,
+                               final_caps=final_caps, reason=reason, calls=budget.used)
                 if transfers:
                     recipients = {recipient for _, recipient, _ in transfers}
                     for category in categories:
