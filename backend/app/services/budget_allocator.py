@@ -52,3 +52,44 @@ class BudgetAllocator:
                     self.caps[recipient] += amount
                     transfers.append((donor, recipient, amount / 100))
         return transfers
+
+
+    @staticmethod
+    def _cents(price):
+        return int((Decimal(str(price)) * 100).to_integral_value(rounding=ROUND_CEILING))
+
+    def donor_reserves(self, accepted):
+        return {
+            c: max(0, self.caps[c] - min(self._cents(p["price"]) for p in accepted[c].values()))
+            for c in self.caps if accepted[c]
+        }
+
+    def probe_limit(self, category, accepted):
+        if self.mode != "adaptive" or category not in self.caps or accepted[category]:
+            return None
+        reserve = sum(self.donor_reserves(accepted).values())
+        return (self.caps[category] + reserve) / 100 if reserve else None
+
+    def redistribute_targeted(self, accepted, over_cap):
+        """Fund observed, fully coverable deficits; keep a verified item per donor."""
+        if self.mode != "adaptive" or not self.caps:
+            return []
+        deficits = sorted(
+            (min(self._cents(p["price"]) for p in over_cap[c].values()) - self.caps[c], i, c)
+            for i, c in enumerate(self.categories) if not accepted[c] and over_cap[c]
+        )
+        transfers = []
+        for need, _, recipient in deficits:
+            reserves = self.donor_reserves(accepted)
+            if need <= 0 or sum(reserves.values()) < need:
+                continue
+            for donor, available in reserves.items():
+                amount = min(need, available)
+                if amount:
+                    self.caps[donor] -= amount
+                    self.caps[recipient] += amount
+                    transfers.append((donor, recipient, amount / 100))
+                    need -= amount
+                if not need:
+                    break
+        return transfers
