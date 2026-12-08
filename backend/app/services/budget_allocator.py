@@ -25,15 +25,17 @@ class BudgetAllocator:
         limit = self.limit(category)
         return limit is None or Decimal(str(price)) <= Decimal(str(limit))
 
-    def redistribute(self, accepted):
+    def redistribute(self, accepted, eligible=None):
         if self.mode != "adaptive" or not self.caps:
             return []
         needy = [c for c in self.categories if len(accepted[c]) < MIN_CANDIDATES]
+        if eligible is not None:
+            needy = [c for c in needy if c in eligible]
         if not needy:
             return []
         transfers = []
         for donor in self.categories:
-            if donor in needy:
+            if len(accepted[donor]) < MIN_CANDIDATES:
                 continue
             prices = sorted(int((Decimal(str(p["price"])) * 100)
                                 .to_integral_value(rounding=ROUND_CEILING))
