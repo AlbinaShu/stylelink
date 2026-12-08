@@ -7,7 +7,7 @@ from app.services.budget_allocator import BudgetAllocator, MIN_CANDIDATES
 from types import SimpleNamespace
 
 from app.services.marketplaces.providers import (
-    ProviderError, wb_category, wb_gender_allowed, number
+    ProviderError, wb_category, wb_card_category, wb_card_gender_allowed, number
 )
 from app.services.size_recommendation_service import (
     SizeRecommendationService as Sizes
@@ -112,16 +112,16 @@ def prepare(product, g, category, size, region, inappropriate):
     if product.get("category") != category:
         return None, "wrong_category"
 
-    if wb_category(product.get("name")) != category:
+    raw = product.get("raw_data") or {}
+    card = raw.get("card") or {}
+    if wb_card_category(card, product.get("name")) != category:
         return None, "wrong_category"
 
-    if not wb_gender_allowed(product.get("name"), g.gender):
+    if not wb_card_gender_allowed(card, g.gender, product.get("name")):
         return None, "wrong_gender"
 
     if not product.get("image_url"):
         return None, "missing_image"
-
-    raw = product.get("raw_data") or {}
 
     if raw.get("pickup_point_id") != region:
         return None, "wrong_region"
