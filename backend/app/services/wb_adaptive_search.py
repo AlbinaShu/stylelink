@@ -212,8 +212,9 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     disabled = set()
 
     total = float(g.budget) if g.budget is not None else None
+    priority = budget_strategy == 'priority'
     feasibility = budget_strategy == 'feasibility'
-    allocator = BudgetAllocator(total, categories, 'fixed' if feasibility else budget_strategy)
+    allocator = BudgetAllocator(total, categories, 'fixed' if feasibility or priority else budget_strategy)
     search_caps = {c: allocator.limit(c) for c in categories}
     queries_by_category = {}
     round_number = 0
@@ -313,9 +314,19 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
             if not pending:
                 break
 
+            if priority and any(not accepted[x] and not queues[x] and not plans[x] for x in categories):
+                break
+
+            def probability(x):
+                # Beta-smoothed observed card acceptance; no unseen catalog access.
+                hits = len(accepted[x])
+                failures = sum(rejected[x].values())
+                p = (1 + hits) / (2 + hits + failures)
+                return 1 - (1 - p) ** max(1, min(5, ceiling - budget.used))
+
             c = min(
                 pending,
-                key=lambda x: (
+                key=lambda x: (len(accepted[x]) > 0, probability(x), turns[x]) if priority else (
                     (x in completed_turns),
                     len(accepted[x]) > 0,
                     len(accepted[x]),
