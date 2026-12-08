@@ -203,6 +203,73 @@ def wb_category(title, fallback=None):
     return next(iter(matches)) if len(matches) == 1 else None
 
 
+
+# The marketplace's leaf category identifies the actual item; title words can
+# describe styling suggestions (e.g. "пиджак под брюки") rather than its type.
+_WB_LEAF_CATEGORIES = {
+    "top": {"блузки", "свитеры", "рубашки", "футболки", "топы", "джемперы",
+            "водолазки", "кардиганы", "майки", "толстовки", "худи", "свитшоты",
+            "лонгсливы", "жилеты", "поло"},
+    "bottom": {"брюки", "брюки спортивные", "джинсы", "юбки", "шорты",
+               "легинсы", "лосины", "джоггеры", "велосипедки", "кюлоты"},
+    "outerwear": {"пальто", "пуховики", "куртки", "плащи", "тренчи",
+                  "ветровки", "дубленки", "шубы", "парки", "пиджаки",
+                  "жакеты", "бомберы"},
+    "dress": {"платья", "сарафаны", "комбинезоны"},
+    "shoes": {"туфли", "кроссовки", "ботинки", "сапоги", "лоферы",
+              "босоножки", "кеды", "балетки", "сандалии", "мокасины",
+              "ботильоны", "челси", "слипоны", "шлепанцы", "сланцы",
+              "тапочки", "мюли", "сабо", "вьетнамки", "дерби", "оксфорды",
+              "полуботинки"},
+    "accessory": {"сумки", "ремни", "серьги", "браслеты", "колье", "клатчи",
+                  "шарфы", "платки", "рюкзаки", "галстуки", "броши"},
+}
+
+def _wb_text(value):
+    return " ".join(str(value or "").casefold().replace("ё", "е").split())
+
+def _wb_card_sex(card):
+    props = card.get("product_props") or {}
+    return _wb_text(props.get("Пол")) if isinstance(props, dict) else ""
+
+def wb_card_category(card, title=None):
+    """Prefer a recognized leaf, never the requested search category."""
+    card = card if isinstance(card, dict) else {}
+    title = title or card.get("title")
+    leaf = _wb_text(card.get("category_name"))
+    path = _wb_text(card.get("category_path"))
+    sex = _wb_card_sex(card)
+    child = r"\b(?:детск\w*|подростков\w*|мальчик\w*|девочк\w*|малыш\w*|новорожден\w*|кукл\w*)\b"
+    if re.search(child, " ".join((leaf, path, sex, _wb_text(title)))):
+        return None
+    # A complete suit is not an individual top/bottom/outerwear item.
+    # Technical footwear and underwear are outside the current outfit taxonomy.
+    if re.search(r"\b(?:костюм\w*|пижам\w*|белье|боди|гетр\w*|носк\w*|колгот\w*|купальник\w*|дайвинг\w*|аквашуз\w*)\b", leaf + " " + path):
+        return None
+    for category, names in _WB_LEAF_CATEGORIES.items():
+        if leaf in names:
+            return category
+    return wb_category(title)
+
+def wb_card_gender_allowed(card, gender, title=None):
+    card = card if isinstance(card, dict) else {}
+    sex = _wb_card_sex(card)
+    if re.search(r"\b(?:детск\w*|подростков\w*|мальчик\w*|девочк\w*|малыш\w*)\b", sex):
+        return False
+    if "унисекс" in sex:
+        return True
+    male = bool(re.search(r"\bмужск\w*\b|\bмужчин\w*\b", sex))
+    female = bool(re.search(r"\bженск\w*\b|\bженщин\w*\b", sex))
+    if male or female:
+        g = _wb_text(gender)
+        if g in {"female", "woman", "женский"}:
+            return female
+        if g in {"male", "man", "мужской"}:
+            return male
+        return True
+    return wb_gender_allowed(title or card.get("title"), gender)
+
+
 def wb_size_variant(variant, category):
     result = dict(variant)
 
@@ -227,7 +294,7 @@ def normalize_wb_card(card: dict, external_id: int, category: str | None,
     """Only explicitly available variants enter available_sizes. Unknown is not zero."""
     if str(card.get("item_id")) != str(external_id):
         raise ProviderError("bhapi_product_id_mismatch")
-    category = wb_category(card.get("title"), category)
+    category = wb_card_category(card)
     if category is None:
         return None
 
