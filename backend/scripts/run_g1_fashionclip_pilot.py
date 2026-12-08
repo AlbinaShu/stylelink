@@ -14,7 +14,6 @@ import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import httpx
 import app.models
@@ -189,15 +188,13 @@ async def evaluate(args, cards, *, planned=None, inventories=None):
                 error = ""
                 infra = 0
                 catalog = Replay(scenario_cards, args.pickup)
-                review_mock = AsyncMock(side_effect=RuntimeError("Unexpected review invocation"))
-                providers = SimpleNamespace(catalog=catalog, reviews=SimpleNamespace(get_reviews=review_mock))
+                # Experiment stops before reviews and SizeShift. No review provider or mock.
+                providers = SimpleNamespace(catalog=catalog)
                 try:
                     await GenerationPipeline()._run(gid, providers, budget_strategy=mode, experiment=True)
                 except Exception as exc:
                     error = f"{type(exc).__name__}: {exc}"
                     infra = int(not (isinstance(exc, ProviderError) and str(exc) in EXPECTED_FAILURES))
-                if review_mock.await_count:
-                    infra = 1
                 async with AsyncSessionLocal() as db:
                     g = await db.get(Generation, gid)
                     outfits = (await db.scalars(select(Outfit).options(
@@ -224,13 +221,11 @@ async def evaluate(args, cards, *, planned=None, inventories=None):
                            transfers=sum(e.get("event") == "wb_budget_redistributed" for e in events),
                            counts=json.dumps(finish.get("counts")), caps=json.dumps(finish.get("category_caps")),
                            decision=json.dumps([e for e in events if e.get("event") == "wb_budget_decision"]),
-                           review_calls=review_mock.await_count)
+                           review_calls=0)
                 writer.writerow(row)
                 out.flush()
                 rows.append(row)
                 print("RESULT", i, mode, "success", row["success"], "calls", row["calls"], "error", error, flush=True)
-                if review_mock.await_count:
-                    raise RuntimeError("Review invoked; stopped")
             if any(r["infra_error"] for r in rows[-2:]):
                 print("Infrastructure error: stopped after pair. Inspect output before continuing.", flush=True)
                 break
