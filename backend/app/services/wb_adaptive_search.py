@@ -255,7 +255,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     try:
         while True:
             # Reassess after each completed round, including the final round.
-            if completed_turns and all(c in completed_turns or not needs_more(c) or (not plans[c] and not queues[c]) for c in categories):
+            if completed_turns and (budget.used >= ceiling or all(c in completed_turns or not needs_more(c) or (not plans[c] and not queues[c]) for c in categories)):
                 round_number += 1
                 completed_turns.clear()
                 initial_caps = {c: allocator.limit(c) for c in categories}
@@ -283,7 +283,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                                 if initial_caps[c] is not None and counts[c] >= MIN_CANDIDATES else 0
                                 for c in categories}
                     reason = ('transferred' if transfers else 'unlimited_budget' if total is None
-                              else 'no_deficit' if not needy else 'no_donor_reserve')
+                              else 'no_deficit' if not needy else 'deficit_not_funded' if any(over_cap[c] for c in needy) else 'no_price_evidence')
                     diagnostic('wb_budget_decision', generation_id=g.id,
                                round_number=round_number, counts=counts, cheapest_prices=cheapest, needy=needy,
                                donor_reserves=reserves, initial_caps=initial_caps,
