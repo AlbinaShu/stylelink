@@ -527,8 +527,8 @@ class GenerationPipeline:
                 # STYLELINK_WB_CATEGORY_GUARD_V3
                 if settings.catalog_provider == "bhapi_wb":
                     from app.services.marketplaces.providers import (
-                        wb_category,
-                        wb_gender_allowed,
+                        wb_card_category,
+                        wb_card_gender_allowed,
                     )
 
                     before_category_guard = len(unique_products)
@@ -536,8 +536,8 @@ class GenerationPipeline:
                     unique_products = [
                         product
                         for product in unique_products
-                        if wb_category(product.name) == product.category
-                        and wb_gender_allowed(product.name, generation.gender)
+                        if wb_card_category((product.raw_data or {}).get("card"), product.name) == product.category
+                        and wb_card_gender_allowed((product.raw_data or {}).get("card"), generation.gender, product.name)
                     ]
 
                     diagnostic(
