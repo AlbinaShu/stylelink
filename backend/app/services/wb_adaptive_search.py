@@ -1,5 +1,6 @@
 
 import re
+import math
 from collections import Counter, deque
 from app.services.budget_feasibility import bounds
 from app.services.budget_allocator import BudgetAllocator, MIN_CANDIDATES
@@ -219,6 +220,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
     queries_by_category = {}
     round_number = 0
     over_cap = {c: {} for c in categories}
+    probes = {c: set() for c in categories}
 
     for c in categories:
         queries = list(dict.fromkeys(
@@ -263,8 +265,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                 needy = [c for c in categories if counts[c] < MIN_CANDIDATES]
                 # Only transfer to a missing category with observed price rejection.
                 # Other missing categories are not evidence of a budget deficit.
-                eligible = [c for c in needy if over_cap[c]]
-                transfers = allocator.redistribute(accepted, eligible=eligible) if budget_strategy == 'adaptive' else allocator.redistribute(accepted)
+                transfers = allocator.redistribute_targeted(accepted, over_cap) if budget_strategy == 'adaptive' else allocator.redistribute(accepted)
                 if feasibility:
                     updated = bounds(total, accepted)
                     for c in categories:
@@ -309,6 +310,22 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                     diagnostic("wb_budget_redistributed", generation_id=g.id,
                                transfers=transfers,
                                caps={c: allocator.limit(c) for c in categories})
+                if budget_strategy == 'adaptive' and budget.used < ceiling:
+                    for category in categories:
+                        upper = allocator.probe_limit(category, accepted)
+                        if upper is None or queues[category] or any(len(p) == 5 for p in plans[category]):
+                            continue
+                        lower = allocator.limit(category) + 0.01
+                        if math.ceil(lower) > math.floor(upper):
+                            continue
+                        plan = next(((q, page, filtered, upper, lower)
+                                     for filtered in (True, False)
+                                     for page in (1, 2)
+                                     for q in queries_by_category[category]
+                                     if (q, page, filtered, upper, lower) not in probes[category]), None)
+                        if plan is not None:
+                            probes[category].add(plan)
+                            plans[category].appendleft(plan)
             if budget.used >= ceiling:
                 break
             pending = [
@@ -348,8 +365,21 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
 
             try:
                 if not queues[c] and plans[c]:
-                    query, page, filtered, price = plans[c].popleft()
-                    price = search_caps[c] if feasibility else allocator.limit(c)
+                    plan = plans[c].popleft()
+                    query, page, filtered, price = plan[:4]
+                    probe = len(plan) == 5
+                    lower = 0
+                    if probe:
+                        upper = allocator.probe_limit(c, accepted)
+                        lower = max(plan[4], allocator.limit(c) + 0.01)
+                        if upper is None or math.ceil(lower) > math.floor(min(price, upper)):
+                            completed_turns.add(c)
+                            continue
+                        price = min(price, upper)
+                        diagnostic("wb_budget_probe", generation_id=g.id, category=c,
+                                   price_from=lower, price_to=price, calls=budget.used)
+                    else:
+                        price = search_caps[c] if feasibility else allocator.limit(c)
 
                     filters = {}
                     if sizes[c] is not None:
@@ -368,7 +398,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                         ids = await marketplace.search_ids(
                             query,
                             page=page,
-                            price_from=0,
+                            price_from=lower,
                             price_to=price,
                             fallback_category=c,
                             preset=preset if filtered else None,
@@ -378,7 +408,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                         if filtered and exc.status in {400, 422}:
                             short_query = query_variants(query, c, g)[-1]
                             if short_query != query:
-                                retry = (short_query, page, True, price)
+                                retry = (short_query, page, True, price) + ((lower,) if probe else ())
                                 plans[c] = deque(
                                     p for p in plans[c] if p != retry
                                 )
@@ -388,7 +418,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                                 if c == "shoes" and sizes[c] is not None:
                                     fallback_query += f" размер {sizes[c]}"
                                 plans[c].appendleft(
-                                    (fallback_query, page, False, price)
+                                    (fallback_query, page, False, price) + ((lower,) if probe else ())
                                 )
                             diagnostic(
                                 "wb_preset_fallback",
