@@ -67,8 +67,8 @@ class FrozenCatalog:
 
 
 def scenarios():
-    for budget in (2500, 3500, 5000, 7500, 10000):
-        for gender, offset in (("female", 0), ("male", 0), ("female", 4), ("male", 4), ("female", 8), ("male", 8), ("female", 12), ("male", 12), ("female", 16), ("male", 16), ("female", 20), ("male", 20)):
+    for offset in (0, 4, 8, 12, 16, 20):
+        for budget, gender in ((b, g) for b in (5000, 7500, 10000, 15000, 20000) for g in ("female", "male")):
             female = gender == "female"
             yield dict(gender=gender, budget=budget, city="Москва",
                        occasion="work", style="business", season="spring",
