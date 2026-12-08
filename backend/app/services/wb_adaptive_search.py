@@ -286,12 +286,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                 if transfers:
                     recipients = {recipient for _, recipient, _ in transfers}
                     for category in categories:
-                        over_cap[category].update({sku: p for sku, p in accepted[category].items()
-                                                   if not allocator.allows(category, p['price'])})
-                        accepted[category] = {
-                            sku: p for sku, p in accepted[category].items()
-                            if allocator.allows(category, p["price"])
-                        }
+                        # Retain accepted candidates; outfit assembly enforces total budget.
                         if category in recipients:
                             for sku, candidate in list(over_cap[category].items()):
                                 if allocator.allows(category, candidate['price']) and len(accepted[category]) < TARGET:
