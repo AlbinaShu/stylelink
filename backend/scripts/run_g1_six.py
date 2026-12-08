@@ -1,4 +1,4 @@
-"""Six-pair G1 pilot; real GigaChat and FashionCLIP, frozen WB inventory.
+"""G1 sensitivity pilot: six saved GigaChat plans, 48 paired variations, real FashionCLIP.
 Local research stack only. Paid stages are explicit and capped.
 """
 import argparse
@@ -19,7 +19,41 @@ from app.services.wb_adaptive_search import adaptive_search
 from scripts.run_g1_independent_mini import Recorder, SingleAttemptCatalog
 from scripts.run_g1_fashionclip_pilot import evaluate, oracle
 
+SEARCH_LIMIT = 20
+CARDS_PER_QUERY = 6
+BUDGETS = (5000, 10000, 20000, 100000)
+
+def pick_ids(ids):
+    """Sample across the returned rank range, independently of price and budget."""
+    ids = list(dict.fromkeys(ids))
+    n = len(ids)
+    if n <= CARDS_PER_QUERY:
+        return ids
+    return [ids[i * (n - 1) // (CARDS_PER_QUERY - 1)] for i in range(CARDS_PER_QUERY)]
+
+def expand_plans(planned, inventories):
+    expanded, expanded_inventories, manifest = [], {}, []
+    for source, (params, queries) in enumerate(planned, 1):
+        for offset in (0, 8):
+            for budget in BUDGETS:
+                p = dict(params, budget=budget)
+                for key in ("chest", "waist", "hips"):
+                    p[key] += offset
+                p["weight"] += offset
+                p["shoe_size"] += offset // 8
+                expanded.append((p, queries))
+                i = len(expanded)
+                expanded_inventories[i] = inventories[source]
+                manifest.append(dict(scenario=i, source_plan=source, params=p, queries=queries))
+    return expanded, expanded_inventories, manifest
+
 def self_test():
+    assert pick_ids(list(range(20))) == [0, 3, 7, 11, 15, 19]
+    assert pick_ids([1,1,2]) == [1,2]
+    base = [(p, []) for p in scenarios(50167541)]
+    expanded, _, manifest = expand_plans(base, {i: {} for i in range(1,7)})
+    assert len(expanded) == len(manifest) == 48
+    assert len({(m["source_plan"], m["params"]["budget"], m["params"]["shoe_size"]) for m in manifest}) == 48
     for title in ("Шлепки резиновые", "Сланцы мужские", "Домашние тапочки",
                   "Кроссовки", "Ботинки", "Мюли", "Сабо", "Дерби", "Оксфорды"):
         assert wb_category(title) == "shoes", title
@@ -105,7 +139,7 @@ def search_ids_from_row(row):
         m = re.search(r"/catalog/(\d+)/detail\.aspx", str(link))
         if m:
             ids.append(int(m[1]))
-    return list(dict.fromkeys(ids))[:3]
+    return pick_ids(ids[:SEARCH_LIMIT])
 
 def index_capture(path, pickup):
     searches, cards, attempted = {}, {}, set()
@@ -113,7 +147,7 @@ def index_capture(path, pickup):
     for r in rows:
         if r["method"] == "POST":
             p = r.get("json") or {}
-            if "min_price" in p or "max_price" in p or p.get("pickup_point_id") != pickup:
+            if "min_price" in p or "max_price" in p or p.get("pickup_point_id") != pickup or p.get("max_links") != SEARCH_LIMIT:
                 raise RuntimeError("Unexpected capture filters or region")
             if "body" in r:
                 searches[(r["category"], p["query"])] = search_ids_from_row(r)
@@ -137,7 +171,7 @@ async def collect(path, pickup, planned, max_calls):
     rows, searches, cards, attempted = index_capture(path, pickup)
     queries = unique_queries(planned)
     pending_ids = {sku for key in queries if key in searches for sku in searches[key] if sku not in attempted}
-    remaining = 4*sum(key not in searches for key in queries) + len(pending_ids)
+    remaining = (1 + CARDS_PER_QUERY)*sum(key not in searches for key in queries) + len(pending_ids)
     print("Unique queries",len(queries),"remaining HTTP upper bound",remaining,"previous attempts",len(rows),flush=True)
     if len(rows)+remaining > max_calls:
         raise RuntimeError("Approved cumulative call cap insufficient; no new calls")
@@ -145,14 +179,14 @@ async def collect(path, pickup, planned, max_calls):
     with path.open("a", encoding="utf-8") as out:
         async with httpx.AsyncClient(timeout=settings.marketplace_timeout_seconds, follow_redirects=False) as client:
             transport = Recorder(client,budget,out)
-            catalog = SingleAttemptCatalog(transport,settings.bhapi_wb_token.get_secret_value(),limit=3,pickup_point_id=pickup)
+            catalog = SingleAttemptCatalog(transport,settings.bhapi_wb_token.get_secret_value(),limit=SEARCH_LIMIT,pickup_point_id=pickup)
             for category, query in queries:
                 key = (category,query)
                 transport.context = dict(category=category,query=query)
                 ids = searches.get(key)
                 if ids is None:
-                    ids = await catalog.search_ids(query,page=1,fallback_category=category)
-                for sku in ids[:3]:
+                    ids = pick_ids(await catalog.search_ids(query,page=1,fallback_category=category))
+                for sku in ids:
                     if sku in attempted:
                         continue
                     try:
@@ -180,11 +214,13 @@ def inventory(path,pickup,planned):
 
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage",choices=["test","plan","collect","evaluate"],required=True)
+    parser.add_argument("--stage",choices=["test","plan","collect","coverage","evaluate"],required=True)
     parser.add_argument("--dir",default="/tmp/g1_six")
     parser.add_argument("--pickup",type=int,default=50167541)
     parser.add_argument("--max-calls",type=int,default=0)
-    parser.add_argument("--output",default="results.csv")
+    parser.add_argument("--output",default="results_wide.csv")
+    parser.add_argument("--start-from",type=int,default=1)
+    parser.add_argument("--limit",type=int,default=48)
     args = parser.parse_args()
     self_test()
     if args.stage == "test":
@@ -195,20 +231,25 @@ async def main():
     root.mkdir(parents=True,exist_ok=True)
     planned = await plans(root/"plans.jsonl",args.pickup,args.stage=="plan")
     queries = unique_queries(planned)
-    print("WB maximum for fresh capture:",4*len(queries),flush=True)
+    print("WB maximum for fresh capture:",(1 + CARDS_PER_QUERY)*len(queries),flush=True)
     if args.stage == "plan":
         return
     if args.stage == "collect":
-        if not 1 <= args.max_calls <= 144:
-            parser.error("Explicit cumulative --max-calls between 1 and 144 required")
-        await collect(root/"catalog.jsonl",args.pickup,planned,args.max_calls)
-    inventories = inventory(root/"catalog.jsonl",args.pickup,planned)
+        if not 1 <= args.max_calls <= 252:
+            parser.error("Explicit cumulative --max-calls between 1 and 252 required")
+        await collect(root/"catalog_wide.jsonl",args.pickup,planned,args.max_calls)
+    inventories = inventory(root/"catalog_wide.jsonl",args.pickup,planned)
+    expanded, expanded_inventories, manifest = expand_plans(planned, inventories)
+    (root/"manifest_wide.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),encoding="utf-8")
+    coverage = [oracle(expanded_inventories[i],p,q)[0] for i,(p,q) in enumerate(expanded,1)]
+    print("EXPANDED COVERAGE",sum(coverage),"/",len(coverage),flush=True)
     if args.stage == "evaluate":
-        if not any(oracle(inventories[i],p,q)[0] for i,(p,q) in enumerate(planned,1)):
+        if not 1 <= args.start_from <= args.limit <= len(expanded):
+            parser.error("Invalid evaluation scenario range")
+        if not any(coverage):
             raise RuntimeError("No feasible scenarios; inspect coverage before FashionCLIP")
         args.output = str(root/args.output)
-        args.start_from,args.limit = 1,6
-        await evaluate(args,{},planned=planned,inventories=inventories)
+        await evaluate(args,{},planned=expanded,inventories=expanded_inventories)
 
 if __name__ == "__main__":
     asyncio.run(main())
