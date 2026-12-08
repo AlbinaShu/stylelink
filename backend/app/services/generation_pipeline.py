@@ -93,7 +93,7 @@ def _stylelink_quality_score(product):
 def _stylelink_context_text(generation):
     return " ".join(
         str(getattr(generation, field, "") or "")
-        for field in ("occasion", "style", "prompt")
+        for field in ("occasion", "style", "season", "prompt")
     ).lower()
 
 
@@ -129,9 +129,22 @@ def _stylelink_is_inappropriate(product, context):
     if outdoor and any(word in text for word in home_words):
         return True
 
+    # Inspect the title for explicit conflicts. Marketing descriptions often
+    # mention unrelated seasons and occasions, so do not infer subtype from them.
+    shoe_name = name.replace("ё", "е")
+    home_shoes = bool(re.search(r"\b(?:домашн\w*|комнатн\w*)\b", shoe_name)
+                      and re.search(r"\b(?:тапоч\w*|тапк\w*|шлеп\w*)\b", shoe_name))
+    open_beach_shoes = bool(re.search(r"\b(?:шлеп\w*|сланц\w*|вьетнамк\w*)\b", shoe_name))
+    cold_season = bool(re.search(r"\b(?:winter|зим\w*)\b", context))
+    if (outdoor and home_shoes) or (cold_season and open_beach_shoes):
+        return True
+
     office = any(word in context for word in (
         "офис", "делов", "business", "office"
     ))
+
+    if office and open_beach_shoes:
+        return True
 
     if office and any(word in text for word in (
         "пляжные шлепанцы",
