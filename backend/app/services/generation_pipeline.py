@@ -913,9 +913,8 @@ class GenerationPipeline:
                 await db.commit()
 
                 if experiment:
-                    mocked_reviews = {str(pid): [] for pid in selected_product_ids}
-                    diagnostic("g1_reviews_mocked", generation_id=generation.id,
-                               products=len(mocked_reviews), review_calls=0)
+                    diagnostic("g1_postprocessing_skipped", generation_id=generation.id,
+                               products=len(selected_product_ids), review_calls=0)
                     generation.status = "completed"
                     await db.commit()
                     return
