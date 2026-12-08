@@ -146,12 +146,12 @@ def oracle(cards, params, queries):
     feasible = all(v is not None for v in minima.values()) and sum(minima.values()) <= g.budget
     return feasible, minima
 
-async def evaluate(args, cards):
+async def evaluate(args, cards, *, planned=None, inventories=None):
     if settings.catalog_provider != "bhapi_wb":
         raise RuntimeError("Requires bhapi_wb backend")
     async with AsyncSessionLocal() as db:
         user = User(email=f"g1-{uuid.uuid4().hex}@example.invalid",
-                    password_hash="!disabled-research-account", name="G1 pilot 42")
+                    password_hash="!disabled-research-account", name="G1 FashionCLIP pilot")
         db.add(user)
         await db.flush()
         user_id = user.id
@@ -169,11 +169,12 @@ async def evaluate(args, cards):
     with Path(args.output).open("x", encoding="utf-8", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=fields)
         writer.writeheader()
-        for i, (params, queries) in enumerate(scenarios(args.pickup), 1):
+        for i, (params, queries) in enumerate(planned if planned is not None else scenarios(args.pickup), 1):
             if i < args.start_from or i > args.limit:
                 continue
+            scenario_cards = inventories[i] if inventories is not None else cards
             required = {q["category"] for q in queries}
-            feasible, minima = oracle(cards, params, queries)
+            feasible, minima = oracle(scenario_cards, params, queries)
             for mode in (("fixed", "adaptive") if i % 2 else ("adaptive", "fixed")):
                 async with AsyncSessionLocal() as db:
                     g = Generation(user_id=user_id, **params)
@@ -187,7 +188,7 @@ async def evaluate(args, cards):
                 start = time.monotonic()
                 error = ""
                 infra = 0
-                catalog = Replay(cards, args.pickup)
+                catalog = Replay(scenario_cards, args.pickup)
                 review_mock = AsyncMock(side_effect=RuntimeError("Unexpected review invocation"))
                 providers = SimpleNamespace(catalog=catalog, reviews=SimpleNamespace(get_reviews=review_mock))
                 try:
