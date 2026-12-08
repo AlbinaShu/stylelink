@@ -73,6 +73,7 @@ def scenarios():
         ("autumn", "casual", "walk", ("top", "bottom", "shoes", "outerwear"), ("свитер", "джинсы", "ботинки", "куртка")),
         ("winter", "casual", "walk", ("top", "bottom", "shoes", "outerwear"), ("свитер", "брюки", "ботинки", "пуховик")),
         ("summer", "evening", "party", ("dress", "shoes"), ("платье", "туфли")),
+        ("autumn", "casual", "walk", ("top", "bottom", "shoes", "outerwear", "accessory"), ("свитер", "джинсы", "ботинки", "куртка", "сумка")),
     ]
     for offset in (0, 8, 16):
         for season, style, occasion, categories, terms in templates:
@@ -126,6 +127,8 @@ async def run(args):
         if p:
             coverage.setdefault(p["category"], []).append(float(p["price"]))
     print(json.dumps({c: dict(count=len(v), min=min(v), max=max(v)) for c,v in coverage.items()}, ensure_ascii=False), flush=True)
+    if args.coverage_only:
+        return
     handler = Events()
     logger = logging.getLogger("app.services.generation_pipeline")
     logger.addHandler(handler)
@@ -144,6 +147,9 @@ async def run(args):
             if i > args.limit:
                 break
             required = {q["category"] for q in queries}
+            if not required.issubset(coverage):
+                print(f"Skipping scenario {i}: missing catalog categories {required - coverage.keys()}", flush=True)
+                continue
             for mode in (("fixed", "adaptive") if i % 2 else ("adaptive", "fixed")):
                 async with AsyncSessionLocal() as db:
                     g = Generation(user_id=user_id, wb_pickup_point_id=pickup, **params)
@@ -174,7 +180,7 @@ async def run(args):
                     valid = [o for o in outfits if o.total_price <= params["budget"]
                              and len(o.items) == len(required)
                              and {it.category for it in o.items} == required
-                             and all(it.recommended_size for it in o.items)]
+                             and all(it.category == "accessory" or it.recommended_size for it in o.items)]
                     best = valid[0] if valid else None
                     status = g.status
                 events = {e.get("event"): e for e in handler.events}
@@ -196,6 +202,10 @@ async def run(args):
                     raise RuntimeError("Unexpected review invocation; pilot stopped")
     pairs = [{r["mode"]: r["success"] for r in rows if r["scenario"] == i}
              for i in range(args.start_from, args.limit + 1)]
+    pairs = [p for p in pairs if set(p) == {"fixed", "adaptive"}]
+    if not pairs:
+        print("No covered pairs")
+        return
     wins = sum(p["adaptive"] > p["fixed"] for p in pairs)
     losses = sum(p["adaptive"] < p["fixed"] for p in pairs)
     discord = wins + losses
@@ -210,9 +220,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--region-from", required=True)
     parser.add_argument("--output", default="g1_adaptive_pilot.csv")
-    parser.add_argument("--limit", type=int, choices=range(1, 244), default=243)
-    parser.add_argument("--start-from", type=int, choices=range(1, 244), default=1)
+    parser.add_argument("--limit", type=int, choices=range(1, 298), default=297)
+    parser.add_argument("--start-from", type=int, choices=range(1, 298), default=1)
     parser.add_argument("--catalog", required=True)
+    parser.add_argument("--coverage-only", action="store_true")
     args = parser.parse_args()
     if args.start_from > args.limit:
         parser.error("--start-from must not exceed --limit")
