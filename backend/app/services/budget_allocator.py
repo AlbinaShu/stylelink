@@ -42,7 +42,7 @@ class BudgetAllocator:
             if len(prices) < MIN_CANDIDATES:
                 continue
             reserve = max(0, self.caps[donor] - prices[MIN_CANDIDATES - 1])
-            share, remainder = divmod(reserve, len(needy))
+            share, remainder = divmod((reserve + 1) // 2, len(needy))
             for i, recipient in enumerate(needy):
                 amount = share + int(i < remainder)
                 if amount:
