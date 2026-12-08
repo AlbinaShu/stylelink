@@ -261,7 +261,10 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                 cheapest = {c: sorted(p['price'] for p in accepted[c].values())[:MIN_CANDIDATES]
                             for c in categories}
                 needy = [c for c in categories if counts[c] < MIN_CANDIDATES]
-                transfers = allocator.redistribute(accepted)
+                # Only transfer to a missing category with observed price rejection.
+                # Other missing categories are not evidence of a budget deficit.
+                eligible = [c for c in needy if over_cap[c]]
+                transfers = allocator.redistribute(accepted, eligible=eligible) if budget_strategy == 'adaptive' else allocator.redistribute(accepted)
                 if feasibility:
                     updated = bounds(total, accepted)
                     for c in categories:
@@ -294,12 +297,15 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, budg
                                     accepted[category][sku] = candidate
                                     del over_cap[category][sku]
                             # Requery at the new cap; previously inspected IDs stay deduplicated.
-                            plans[category] = deque(
-                                (query, page, filtered, allocator.limit(category))
-                                for filtered in (True, False)
-                                for page in (1, 2)
-                                for query in queries_by_category[category]
-                            )
+                            # Preserve pending plans and queues. Only revisit filtered
+                            # searches after existing work is exhausted, and only if
+                            # the category still lacks an affordable candidate.
+                            if not plans[category] and not queues[category] and not accepted[category]:
+                                plans[category].extend(
+                                    (query, page, True, allocator.limit(category))
+                                    for page in (1, 2)
+                                    for query in queries_by_category[category]
+                                )
                     diagnostic("wb_budget_redistributed", generation_id=g.id,
                                transfers=transfers,
                                caps={c: allocator.limit(c) for c in categories})
