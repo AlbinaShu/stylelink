@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.services.gigachat import GigaChatService
 from app.services.marketplaces.providers import (
     CallBudget, ProviderError, unwrap_bhapi, normalize_wb_card, wb_category,
+    wb_card_category, wb_card_gender_allowed,
 )
 from app.services.generation_pipeline import _stylelink_is_inappropriate
 from app.services.wb_adaptive_search import adaptive_search
@@ -48,6 +49,24 @@ def expand_plans(planned, inventories):
     return expanded, expanded_inventories, manifest
 
 def self_test():
+    jacket = {"title": "Пиджак деловой прямой под брюки и джинсы",
+              "category_name": "Пиджаки", "category_path": "Одежда",
+              "product_props": {"Пол": "Мужской"}}
+    assert wb_card_category(jacket) == "outerwear"
+    assert wb_card_gender_allowed(jacket, "male")
+    assert not wb_card_gender_allowed(jacket, "female")
+    assert wb_card_category({"title": "Кроссовки Naturehike",
+                            "category_name": "Боты для дайвинга",
+                            "category_path": "Спортивная обувь"}) is None
+    assert wb_card_category({"title": "Джинсы", "category_name": "Джинсы",
+                            "product_props": {"Пол": "Мальчики"}}) is None
+    assert wb_card_category({"title": "Пиджак и брюки",
+                            "category_name": "Костюмы"}) is None
+    assert wb_card_category({"title": "Рубашка"}) == "top"
+    assert not wb_card_gender_allowed({"title": "Кроссовки",
+                                     "product_props": {"Пол": "Мужской"}}, "female")
+    assert wb_card_gender_allowed({"title": "Кроссовки",
+                                 "product_props": {"Пол": "Унисекс"}}, "female")
     assert pick_ids(list(range(20))) == [0, 3, 7, 11, 15, 19]
     assert pick_ids([1,1,2]) == [1,2]
     base = [(p, []) for p in scenarios(50167541)]
@@ -218,7 +237,7 @@ async def main():
     parser.add_argument("--dir",default="/tmp/g1_six")
     parser.add_argument("--pickup",type=int,default=50167541)
     parser.add_argument("--max-calls",type=int,default=0)
-    parser.add_argument("--output",default="results_wide.csv")
+    parser.add_argument("--output",default="results_quality_v2.csv")
     parser.add_argument("--start-from",type=int,default=1)
     parser.add_argument("--limit",type=int,default=48)
     args = parser.parse_args()
