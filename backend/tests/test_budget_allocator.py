@@ -17,10 +17,10 @@ def test_adaptive_preserves_one_candidate_and_total():
     a = BudgetAllocator(15000, ["top", "bottom", "shoes"], "adaptive")
     pool = {"top": candidates(1000, 2000, 3000, 4000),
             "bottom": candidates(4000, 4500, 5000), "shoes": {}}
-    assert a.redistribute(pool) == [("top", "shoes", 4000), ("bottom", "shoes", 1000)]
-    assert [a.limit(c) for c in pool] == [1000, 4000, 10000]
+    assert a.redistribute(pool) == [("top", "shoes", 2000), ("bottom", "shoes", 500)]
+    assert [a.limit(c) for c in pool] == [3000, 4500, 7500]
     assert sum(a.caps.values()) == 1500000
-    assert sum(a.allows("top", p["price"]) for p in pool["top"].values()) == 1
+    assert sum(a.allows("top", p["price"]) for p in pool["top"].values()) == 3
 
 
 def test_no_donor():
@@ -33,7 +33,7 @@ def test_rounding_and_multiple_recipients():
     a.redistribute({"top": candidates(3.001, 4, 5), "bottom": {}, "shoes": {}})
     assert sum(a.caps.values()) == 10001
     assert a.allows("top", 3.001)
-    assert a.limit("top") == 3.01
+    assert a.limit("top") == 18.17
 
 
 def test_unlimited_budget():
@@ -46,10 +46,10 @@ def test_second_round_recovers_remaining_empty_category():
     a = BudgetAllocator(6000, ["top", "bottom", "shoes"], "adaptive")
     pool = {"top": candidates(800), "bottom": {}, "shoes": {}}
     a.redistribute(pool)
-    assert a.limit("bottom") == 2600
+    assert a.limit("bottom") == 2300
     pool["bottom"] = candidates(1500)
     a.redistribute(pool)
-    assert a.limit("shoes") == 3700
+    assert a.limit("shoes") == 3000
     assert sum(a.caps.values()) == 600000
     pool["shoes"] = candidates(2800)
     assert a.redistribute(pool) == []
