@@ -30,6 +30,7 @@ export type GenerationStatus =
 
 export interface IGeneration {
   city?: string | null;
+  height?: number | null;
   id: string;
   status: GenerationStatus;
   occasion: string | null;
@@ -98,5 +99,13 @@ export interface IOutfit {
   occasion: string | null;
   style: string | null;
   total_price: number;
+  ai_explanation?: string | null;
   items: IOutfitItem[];
+}
+
+export type OutfitResultsLayout = 'collage' | 'cards';
+
+export interface IResultOutfit {
+  outfit: IOutfit;
+  shoeSize: number | null;
 }

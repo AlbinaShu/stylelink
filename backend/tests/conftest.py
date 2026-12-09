@@ -6,6 +6,7 @@ os.environ.update(
     DEBUG="false", DATABASE_URL="sqlite+aiosqlite:///:memory:", JWT_SECRET="test-secret",
     SMTP_USER="test", SMTP_PASSWORD="test", SMTP_FROM="test@example.org",
     GIGACHAT_CREDENTIALS="test", GIGACHAT_MODEL="test",
+    POLZA_API_KEY="",
 )
 import pytest_asyncio
 from sqlalchemy import DateTime

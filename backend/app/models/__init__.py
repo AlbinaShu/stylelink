@@ -1,6 +1,8 @@
 from app.models.base import Base
 from app.models.user import User
 from app.models.outfit import Outfit
+from app.models.collage_image import CollageImage, OutfitCollage
+from app.models.favorite_outfit import FavoriteOutfit
 from app.models.outfit_item import OutfitItem
 from app.models.email_verification import EmailVerification
 from app.models.profile import Profile

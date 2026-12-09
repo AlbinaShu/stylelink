@@ -31,6 +31,8 @@ from app.schemas.size_shift import (
     SizeShiftResponse,
 )
 from app.services.gigachat import GigaChatService
+from app.services.ab.outfit_presentation import get_layout
+from app.services.collage_images import queue_collage
 from app.services.ml.fashion_clip_client import FashionClipClient
 from app.services.ml.size_shift_client import SizeShiftClient, SizeShiftError
 from app.services.product_service import ProductService
@@ -783,6 +785,7 @@ class GenerationPipeline:
                     ) > generation.budget:
                         raise RuntimeError("ML returned an outfit over budget")
 
+                collage_items: list[list[OutfitItem]] = []
                 for ml_outfit in fashion_clip_response.outfits:
                     valid_items: list[
                         tuple[object, Product]
@@ -827,6 +830,7 @@ class GenerationPipeline:
                     db.add(outfit)
                     await db.flush()
 
+                    outfit_items: list[OutfitItem] = []
                     for ml_item, product in valid_items:
                         available_sizes = (
                             SizeRecommendationService.normalize_available_sizes(
@@ -870,6 +874,18 @@ class GenerationPipeline:
                         )
 
                         db.add(outfit_item)
+                        outfit_items.append(outfit_item)
+                    collage_items.append(outfit_items)
+
+                # Start picture processing alongside fit analysis. A collage error must not fail the outfit.
+                if settings.polza_api_key.get_secret_value().strip() and settings.outfit_results_layout != "cards":
+                    try:
+                        async with db.begin_nested():
+                            if await get_layout(db, generation.user_id) == "collage":
+                                for items in collage_items:
+                                    await queue_collage(db, items)
+                    except Exception:
+                        logger.exception("Could not queue collages for generation %s", generation.id)
 
                 # -------------------------------------------------
                 # 10. Собираем уникальные товары из выбранных outfits

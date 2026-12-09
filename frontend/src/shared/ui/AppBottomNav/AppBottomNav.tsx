@@ -5,7 +5,7 @@ import {
   SkinOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { Button, message } from 'antd';
+import { Button } from 'antd';
 import type { ReactNode } from 'react';
 import {
   useLocation,
@@ -64,16 +64,6 @@ function AppBottomNav() {
   const { t } = useLanguage();
 
   const handleItemClick = (item: IAppBottomNavItem) => {
-    if (item.key === 'favorites') {
-      void message.open({
-        type: 'info',
-        content: t('Избранное скоро появится. Мы уже работаем над этой функцией.'),
-        duration: 3,
-        icon: <HeartOutlined style={{ color: 'var(--primary)' }} />,
-      });
-      return;
-    }
-
     navigate(item.path);
   };
 
@@ -94,6 +84,7 @@ function AppBottomNav() {
             <Button
               key={item.key}
               type="text"
+              aria-label={t(item.label)}
               className={[
                 styles.item,
                 active ? styles.active : '',

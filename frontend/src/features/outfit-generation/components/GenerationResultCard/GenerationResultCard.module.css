@@ -1,129 +1,113 @@
 .card {
-    overflow: hidden;
-    border: 1px solid #eadfd9;
-    border-radius: 14px;
-    background: #fff;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.header {
-    min-height: 60px;
-    padding: 13px 14px;
-    border-bottom: 1px solid #eee5e0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
+/* Both experimental variants use identical preview dimensions (352 × 400). */
+.preview {
+  width: 100%;
+  aspect-ratio: 352 / 400;
+  min-width: 0;
+  display: grid;
+  background: #fff;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
-.heading {
-    min-width: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
 }
 
-.number {
-    min-width: 26px;
-    height: 21px;
-    padding: 0 7px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #f5ebe3;
-    color: #a88877;
-    font-size: 9px;
-    line-height: 1;
+.item img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.item:hover { border-color: var(--border-strong); }
+.item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.selected { border-color: var(--primary); }
+
+.hotspot {
+  position: absolute;
+  right: 12%; bottom: 12%;
+  width: 20px; height: 20px;
+  background: #fff;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #33221f1a;
+  pointer-events: none;
+}
+.selected .hotspot { background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
+.placeholder { color: var(--muted-2); font-size: 34px; }
+
+.collage { position: relative; }
+.collagePhoto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.collagePhoto.visible { opacity: 1; }
+.collageStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.collageStatus > :first-child { color: var(--primary); font-size: 22px; }
+.collageSlot {
+  position: absolute;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.collageSlot:hover { border-color: var(--border-strong); }
+.collageSlot.selected { border-color: var(--primary); }
+.collageSlot:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.productLinks { display: grid; gap: 4px; }
+.productLinks button {
+  background: transparent;
+  color: var(--primary);
+  text-align: left;
+  min-height: 36px;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
-.titleBlock {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
+/* Control: regular cards on the same canvas, revealing exactly the same data. */
+.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 9px; }
+.cards > .item { border-color: var(--border); padding: 4px; background: var(--surface); }
+.cards > .item.selected { border-color: var(--primary); }
+.cards[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+.cards[data-count='7'] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(0, 1fr); gap: 6px; }
 
-.title {
-    overflow: hidden;
-    color: #17100d !important;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 18px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.meta {
-    min-height: 18px;
-    margin-top: 2px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.occasion {
-    color: #b28d7d !important;
-    font-size: 11px;
-    line-height: 16px;
-}
-
-.separator {
-    color: #c9ada1;
-    font-size: 11px;
-    line-height: 16px;
-}
-
-.styleTag {
-    height: 17px;
-    margin: 0 !important;
-    padding: 0 7px !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    display: inline-flex !important;
-    align-items: center;
-    background: #f7e9ed !important;
-    color: #96344d !important;
-    font-size: 11px !important;
-    font-weight: 500;
-    line-height: 17px !important;
-}
-
-.summary {
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
-.totalPrice {
-    color: #17100d !important;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 18px;
-    white-space: nowrap;
-}
-
-.itemsCount {
-    margin-top: 1px;
-    color: #b28d7d !important;
-    font-size: 11px;
-    line-height: 13px;
-    white-space: nowrap;
-}
-
-.products {
-    padding: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
+.summary { display: flex; flex-direction: column; flex: 1; gap: 8px; }
+.title { color: var(--text-strong); font-size: 20px; font-weight: 600; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.totalPrice { color: var(--primary); font-weight: 650; font-size: 20px; margin: 0; }
+.meta, .description { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0; overflow-wrap: anywhere; }
+.description { color: var(--text-soft); }
+.save { margin-top: auto; min-height: 46px; }
+.saved { background: var(--surface-soft) !important; color: var(--primary) !important; }
+.saved:hover:not(:disabled) { background: var(--surface-muted) !important; color: var(--primary-hover) !important; }
 
 @media (max-width: 640px) {
-    .header {
-        padding: 12px;
-    }
-
-    .products {
-        padding: 10px;
-    }
+  .card { padding: 12px; gap: 12px; }
+  .title, .totalPrice { font-size: 18px; }
+  .hotspot { width: 18px; height: 18px; }
 }

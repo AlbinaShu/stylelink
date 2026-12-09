@@ -9,12 +9,14 @@ interface IAppHeaderProps {
   title?: string;
   showBack?: boolean;
   showProfile?: boolean;
+  wide?: boolean;
 }
 
 function AppHeader({
   title,
   showBack = false,
   showProfile = false,
+  wide = false,
 }: IAppHeaderProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -22,7 +24,7 @@ function AppHeader({
   if (showBack) {
     return (
       <header className={styles.header}>
-        <div className={styles.inner}>
+        <div className={`${styles.inner} ${wide ? styles.wide : ''}`}>
           <button
             type="button"
             className={styles.back}
@@ -41,7 +43,7 @@ function AppHeader({
 
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
+      <div className={`${styles.inner} ${wide ? styles.wide : ''}`}>
         <Link to="/main" className={styles.brand}>
           <Brand />
         </Link>

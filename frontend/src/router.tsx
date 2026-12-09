@@ -10,6 +10,7 @@ import SupportPage from './pages/SupportPage/SupportPage';
 import OutfitGenerationPage from './pages/OutfitGenerationPage/OutfitGenerationPage';
 import GenerationLoadingPage from './pages/GenerationLoadingPage/GenerationLoadingPage';
 import GenerationResultsPage from './pages/GenerationResultsPage/GenerationResultsPage';
+import FavoritesPage from './pages/FavoritesPage/FavoritesPage';
 import { useAuth } from './features/auth/hooks/useAuth';
 import SurveyPopup from './features/survey/components/SurveyPopup/SurveyPopup';
 import SurveyEmailPage from './pages/SurveyEmailPage/SurveyEmailPage';
@@ -76,6 +77,15 @@ export function AppRouter() {
         element={
           <ProtectedRoute>
             <OutfitsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/favorites"
+        element={
+          <ProtectedRoute>
+            <FavoritesPage />
           </ProtectedRoute>
         }
       />
