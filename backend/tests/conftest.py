@@ -9,7 +9,7 @@ os.environ.update(
     POLZA_API_KEY="",
 )
 import pytest_asyncio
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, event
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -44,6 +44,11 @@ for table in Base.metadata.tables.values():
 @pytest_asyncio.fixture
 async def db():
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    @event.listens_for(engine.sync_engine, "connect")
+    def postgres_translate(connection, _):
+        # Match PostgreSQL's translate() for locale-independent Cyrillic searches.
+        connection.create_function("translate", 3, lambda value, source, target:
+            value.translate(str.maketrans(source, target)) if value is not None else None)
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:

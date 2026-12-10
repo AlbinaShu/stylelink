@@ -10,6 +10,7 @@ interface IAppHeaderProps {
   showBack?: boolean;
   showProfile?: boolean;
   wide?: boolean;
+  backTo?: string;
 }
 
 function AppHeader({
@@ -17,6 +18,7 @@ function AppHeader({
   showBack = false,
   showProfile = false,
   wide = false,
+  backTo = '/main',
 }: IAppHeaderProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -28,7 +30,7 @@ function AppHeader({
           <button
             type="button"
             className={styles.back}
-            onClick={() => navigate('/main')}
+            onClick={() => navigate(backTo)}
             aria-label={t('Назад')}
           >
             <ArrowLeftOutlined />

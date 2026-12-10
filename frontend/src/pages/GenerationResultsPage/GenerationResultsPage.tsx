@@ -22,7 +22,8 @@ import type {
 } from '../../features/outfit-generation/types';
 import GenerationFeedback from '../../features/feedback/components/GenerationFeedback/GenerationFeedback';
 import GenerationResults from '../../features/outfit-generation/components/GenerationResults/GenerationResults';
-import { getFavoriteIds, getPresentation, recordPresentationView, type IPresentation } from '../../features/outfit-generation/api/presentation.api';
+import GenerationFailure from '../../features/outfit-generation/components/GenerationFailure/GenerationFailure';
+import { getPresentation, recordPresentationView, type IPresentation } from '../../features/outfit-generation/api/presentation.api';
 import AppBottomNav from '../../shared/ui/AppBottomNav/AppBottomNav';
 import AppHeader from '../../shared/ui/AppHeader/AppHeader';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
@@ -41,7 +42,6 @@ function GenerationResultsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [presentation, setPresentation] = useState<IPresentation | null>(null);
-    const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
     const [retry, setRetry] = useState(0);
 
     const count = outfits.length;
@@ -78,11 +78,13 @@ function GenerationResultsPage() {
                 setIsLoading(true);
                 setError(null);
 
-                const [data, generationData, presentationData, savedIds] = await Promise.all([
+                const generationData = await getGeneration(generationId);
+                if (cancelled) return;
+                setGeneration(generationData);
+                if (generationData.status === 'failed') return;
+                const [data, presentationData] = await Promise.all([
                     getGenerationOutfits(generationId),
-                    getGeneration(generationId),
                     getPresentation(),
-                    getFavoriteIds(),
                 ]);
 
                 if (cancelled) {
@@ -92,7 +94,6 @@ function GenerationResultsPage() {
                 setOutfits(data);
                 setGeneration(generationData);
                 setPresentation(presentationData);
-                setFavoriteIds(new Set(savedIds));
 
             } catch {
                 if (cancelled) {
@@ -131,7 +132,7 @@ function GenerationResultsPage() {
                 title={
                     isLoading
                         ? t('Результаты подбора')
-                        : generation?.city
+                        : generation?.status === 'failed' ? t('Подбор не завершён') : generation?.city
                             ? `${readyTitle} · ${generation.city}`
                             : readyTitle
                 }
@@ -155,8 +156,11 @@ function GenerationResultsPage() {
                     />
                 )}
 
+                {!isLoading && !error && generation?.status === 'failed' && <GenerationFailure generation={generation} />}
+
                 {!isLoading &&
                     !error &&
+                    generation?.status !== 'failed' &&
                     outfits.length === 0 && (
                         <Empty
                             description={t('Подходящих образов не найдено')}
@@ -165,6 +169,7 @@ function GenerationResultsPage() {
 
                 {!isLoading &&
                     !error &&
+                    generation?.status !== 'failed' &&
                     outfits.length > 0 && presentation && (
                         <GenerationFeedback key={generationId} generationId={generationId}>
                             <div className={styles.intro} ref={resultsViewRef}>
@@ -181,12 +186,6 @@ function GenerationResultsPage() {
                             <GenerationResults
                                 entries={outfits.map(outfit => ({ outfit, shoeSize: generation?.shoe_size ?? null }))}
                                 layout={presentation.layout}
-                                favoriteIds={favoriteIds}
-                                onFavoriteChange={(id, saved) => setFavoriteIds(previous => {
-                                    const next = new Set(previous);
-                                    if (saved) next.add(id); else next.delete(id);
-                                    return next;
-                                })}
                             />
                         </GenerationFeedback>
                     )}

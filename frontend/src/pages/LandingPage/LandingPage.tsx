@@ -128,6 +128,9 @@ function LandingPage() {
                 suffix={<ArrowRightOutlined />}
                 className={styles.cta}
               />
+              <button type="button" className={styles.adviceLink} onClick={() => navigate('/body-advice')}>
+                {t('Советы по фигуре')}
+              </button>
 
               <div className={styles.stats}>
                 {stats.map((stat) => (

@@ -31,6 +31,7 @@ from app.schemas.size_shift import (
     SizeShiftResponse,
 )
 from app.services.gigachat import GigaChatService
+from app.services.generation_failures import failure_for_exception, safe_details
 from app.services.ab.outfit_presentation import get_layout
 from app.services.collage_images import queue_collage
 from app.services.ml.fashion_clip_client import FashionClipClient
@@ -222,17 +223,28 @@ class GenerationPipeline:
                 settings, pickup_point_id=pickup_point_id
             ) as providers:
                 await self._run(generation_id, providers)
-        except Exception:
+        except Exception as error:
             # Includes configuration failures before the main pipeline starts.
             async with AsyncSessionLocal() as db:
                 generation = await db.get(Generation, generation_id)
                 if generation is not None and generation.status != "completed":
+                    if generation.error_code is None:
+                        generation.error_code = failure_for_exception(error, generation.status)
                     generation.status = "failed"
                     await db.commit()
             raise
 
     async def _run(self, generation_id: UUID, providers) -> None:
         async with AsyncSessionLocal() as db:
+            generation = None
+            failure_context = {}
+            search_statistics = {}
+
+            def record_search(event, **fields):
+                diagnostic(event, **fields)
+                if event == "wb_adaptive_finished":
+                    search_statistics.update(fields)
+
             try:
                 # -------------------------------------------------
                 # 0. Получаем Generation
@@ -248,6 +260,9 @@ class GenerationPipeline:
 
                 if generation is None or generation.status == "completed":
                     return
+
+                generation.error_code = None
+                generation.error_details = None
 
                 # Профиль пользователя нужен Backend для рекомендации размера.
                 profile_result = await db.execute(
@@ -328,7 +343,7 @@ class GenerationPipeline:
                         marketplace,
                         generation,
                         search_items,
-                        diagnostic,
+                        record_search,
                         lambda product: _stylelink_is_inappropriate(product, context),
                     )
 
@@ -502,6 +517,11 @@ class GenerationPipeline:
                         generation_id=generation_id,
                         reason="no_usable_products",
                     )
+                    failure_context["missing"] = list(dict.fromkeys(item.category for item in search_items))
+                    rejected = search_statistics.get("rejected", {})
+                    reasons = {key for counts in rejected.values() for key, count in counts.items() if count}
+                    if reasons == {"size_or_stock_unavailable"}:
+                        raise ProviderError("size_or_stock_unavailable")
                     raise ProviderError("no_usable_products")
 
                 # -------------------------------------------------
@@ -588,6 +608,17 @@ class GenerationPipeline:
                         )
 
                     if target is None:
+                        if is_shoes:
+                            has_measurements = generation.shoe_size is not None
+                        elif category == "bottom":
+                            has_measurements = generation.waist is not None or generation.hips is not None
+                        else:
+                            has_measurements = generation.chest is not None
+                        if has_measurements:
+                            # A supplied measurement outside the supported size grid
+                            # cannot confirm any seller size.
+                            size_excluded_count += 1
+                            continue
                         # Без данных анкеты не угадываем размер.
                         size_checked_products.append(product)
                         continue
@@ -614,6 +645,7 @@ class GenerationPipeline:
                 )
 
                 if not size_checked_products:
+                    failure_context["missing"] = list(dict.fromkeys(product.category for product in unique_products))
                     raise ProviderError(
                         "no_products_with_compatible_sizes"
                     )
@@ -658,6 +690,7 @@ class GenerationPipeline:
                     )
 
                     if report["reason"]:
+                        failure_context = report
                         raise ProviderError(report["reason"])
 
                 fashion_clip_products = [
@@ -1066,7 +1099,9 @@ class GenerationPipeline:
                     generation_id=generation_id,
                 )
 
-            except Exception:
+            except Exception as error:
+                stage = generation.__dict__.get("status") if generation is not None else None
+                error_code = failure_for_exception(error, stage)
                 logger.exception(
                     "generation_failed generation_id=%s",
                     generation_id,
@@ -1083,6 +1118,8 @@ class GenerationPipeline:
 
                 if generation is not None:
                     generation.status = "failed"
+                    generation.error_code = error_code
+                    generation.error_details = safe_details(failure_context)
                     await db.commit()
 
                 raise

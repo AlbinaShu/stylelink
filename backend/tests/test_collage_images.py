@@ -103,8 +103,8 @@ async def test_three_items_use_one_paid_collage_and_reuse_it_for_the_same_outfit
     first_result = await outfit_collage_images(first.id, owner, db)
     second_result = await outfit_collage_images(second.id, second_owner, db)
     assert first_result.image == second_result.image == job.id
-    assert first_result.slots == dict(zip(first_items, collage_cells(3), strict=True))
-    assert second_result.slots == dict(zip(second_items, collage_cells(3), strict=True))
+    assert first_result.slots == dict(zip(first_items, collage_cells(["top", "bottom", "shoes"]), strict=True))
+    assert second_result.slots == dict(zip(second_items, collage_cells(["top", "bottom", "shoes"]), strict=True))
     assert not first_result.pending and not second_result.pending
     assert [request.method for request in requests] == ["POST", "GET", "GET"]
     assert await collage_images.claim_jobs() == []
@@ -114,7 +114,7 @@ async def test_three_items_use_one_paid_collage_and_reuse_it_for_the_same_outfit
     assert image.size == (880, 1000)
     assert min(image.getpixel((0, 0))) >= 250
     colors = [image.getpixel((round((x1 + x2) * 4.4), (y1 + y2) * 5))
-              for x1, y1, x2, y2 in collage_cells(3)]
+              for x1, y1, x2, y2 in collage_cells(["top", "bottom", "shoes"])]
     assert colors[0][0] > colors[0][2] and colors[1][2] > colors[1][0] and colors[2][2] > colors[2][1]
 
 
@@ -135,3 +135,60 @@ async def test_expired_unconfirmed_job_and_previous_version_queue_never_submit(d
     assert await collage_images.claim_jobs() == []
     result = await outfit_collage_images(outfit.id, owner, db)
     assert not result.pending and result.image is None and not result.slots
+
+
+@pytest.mark.asyncio
+async def test_cached_previous_collage_is_rearranged_without_another_paid_job(db, monkeypatch):
+    from hashlib import sha256
+    from app.services.polza_collage import previous_collage_cells, pixel_box
+
+    monkeypatch.setattr(settings, 'outfit_results_layout', 'collage')
+    monkeypatch.setattr(settings, 'polza_api_key', SecretStr('test-key'))
+    monkeypatch.setattr(collage_images, 'AsyncSessionLocal', async_sessionmaker(db.bind, expire_on_commit=False))
+    owner, _, outfit = await setup_outfit(db, 'cached-vertical@example.org')
+    ids = await set_photos(db, outfit)
+    categories = ['top','bottom','shoes']
+    references = [{'url':url, 'category':category} for url,category in zip(SOURCES,categories,strict=True)]
+    legacy_key = sha256(json.dumps([MODEL,'1k-outfit-v2',references]).encode()).hexdigest()
+    photo = Image.new('RGB',(880,1000),'white')
+    draw = ImageDraw.Draw(photo)
+    for box, color in zip(previous_collage_cells(3), ['#764832','#325d76','#592976'], strict=True):
+        x1,y1,x2,y2 = pixel_box(box, photo.size)
+        draw.rectangle((x1+25,y1+25,x2-25,y2-25),fill=color)
+    stream = BytesIO()
+    photo.save(stream, format='WEBP')
+    previous = OutfitCollage(cache_key=legacy_key,references=references,status='ready',image=stream.getvalue())
+    db.add(previous)
+    await db.commit()
+    result = await outfit_collage_images(outfit.id, owner, db)
+    assert result.image != previous.id and result.image is not None and not result.pending
+    assert result.slots == dict(zip(ids,collage_cells(categories),strict=True))
+    assert await collage_images.claim_jobs() == []
+    response = await collage_image(result.image, db)
+    rendered = Image.open(BytesIO(response.body))
+    top = rendered.getpixel((440,180))
+    bottom = rendered.getpixel((440,580))
+    shoes = rendered.getpixel((440,920))
+    assert top[0] > top[2] and bottom[2] > bottom[0] and shoes[2] > shoes[1]
+
+
+def test_broad_skirt_uses_the_same_visual_scale_as_a_tall_top():
+    from app.services.polza_collage import render_collage, reference_cells, pixel_box
+    source=Image.new('RGB',(800,1000),'white')
+    draw=ImageDraw.Draw(source)
+    # A portrait blouse and a landscape skirt previously filled unrelated cells.
+    draw.rectangle((115,35,285,455),fill='#b04040')
+    draw.rectangle((425,155,775,345),fill='#405bb0')
+    draw.rectangle((285,640,515,820),fill='#3a9040')
+    output=BytesIO()
+    source.save(output,format='PNG')
+    result=Image.open(BytesIO(render_collage(output.getvalue(),['top','bottom','shoes'])))
+    widths=[]
+    for box in collage_cells(['top','bottom','shoes']):
+        from PIL import ImageChops
+        product=result.crop(pixel_box(box,result.size))
+        mask=ImageChops.invert(product).convert('L').point(lambda value:255 if value>50 else 0)
+        bounds=mask.getbbox()
+        widths.append(bounds[2]-bounds[0])
+    assert widths[1] <= widths[0]*1.05
+    assert widths[2] <= widths[0]*.85

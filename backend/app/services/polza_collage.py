@@ -7,7 +7,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 API_URL = "https://polza.ai/api/v1/media"
 MODEL = "google/gemini-nano-banana-2.1"
-RENDER_VERSION = "1k-outfit-v2"
+RENDER_VERSION = "1k-outfit-proportions-v4"
 IMAGE_LIMIT = 6 * 1024 * 1024
 MAX_REFERENCES = 10
 CANVAS_SIZE = (880, 1000)
@@ -50,12 +50,47 @@ def reference_cells(count: int) -> list[tuple[int, int, int, int]]:
     return cells
 
 
-def collage_cells(count: int) -> list[tuple[int, int, int, int]]:
+def previous_collage_cells(count: int) -> list[tuple[int, int, int, int]]:
     if count == 3:
         return [(0, 0, 57, 59), (57, 0, 100, 54), (17, 59, 83, 100)]
     if count == 2:
         return [(0, 0, 57, 78), (57, 22, 100, 100)]
     return reference_cells(count)
+
+
+def collage_cells(categories: list[str]) -> list[tuple[int, int, int, int]]:
+    """Place garments in wearing order, with layering and accessories at the side."""
+    if len(categories) == 1:
+        return [(4, 2, 96, 98)]
+    if not any(category in CATEGORIES for category in categories):
+        return reference_cells(len(categories))
+    has_side = ("accessory" in categories or "" in categories
+                or ("outerwear" in categories and "top" in categories))
+    left, right = (3, 70) if has_side else (12, 88)
+    has_lower = "bottom" in categories
+    cells = []
+    counts = {category: categories.count(category) for category in categories}
+    occurrences: dict[str, int] = {}
+    for category in categories:
+        if category == "shoes":
+            cell = (left, 84, right, 100)
+        elif category == "bottom":
+            cell = (left + 5, 37, right - 5, 84)
+        elif category == "dress":
+            cell = (left, 0, right, 84)
+        elif category in {"accessory", ""}:
+            cell = (72, 48, 100, 82)
+        elif category == "outerwear" and "top" in categories:
+            cell = (71, 2, 100, 46)
+        else:
+            cell = (left, 0, right, 37 if has_lower else 80)
+        # Split repeated categories into separate click targets within their band.
+        index = occurrences.get(category, 0)
+        occurrences[category] = index + 1
+        x1, y1, x2, y2 = cell
+        width = (x2 - x1) / counts[category]
+        cells.append((round(x1 + index * width), y1, round(x1 + (index + 1) * width), y2))
+    return cells
 
 
 def pixel_box(cell: tuple[int, int, int, int], size: tuple[int, int]) -> tuple[int, int, int, int]:
@@ -64,7 +99,8 @@ def pixel_box(cell: tuple[int, int, int, int], size: tuple[int, int]) -> tuple[i
     return round(left * width / 100), round(top * height / 100), round(right * width / 100), round(bottom * height / 100)
 
 
-def render_collage(data: bytes, count: int) -> bytes:
+def render_collage(data: bytes, categories: list[str], previous_layout: bool = False,
+                   cached_vertical: bool = False) -> bytes:
     try:
         with Image.open(BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as source:
             if source.width * source.height > 4_000_000 or min(source.size) < 128:
@@ -75,8 +111,11 @@ def render_collage(data: bytes, count: int) -> bytes:
 
     background = Image.new("RGB", photo.size, "white")
     background.paste(photo, mask=photo.getchannel("A"))
-    canvas = Image.new("RGB", CANVAS_SIZE, "white")
-    for source_cell, target_cell in zip(reference_cells(count), collage_cells(count), strict=True):
+    source_cells = previous_collage_cells(len(categories)) if previous_layout else reference_cells(len(categories))
+    if cached_vertical:
+        source_cells = collage_cells(categories)
+    products = []
+    for source_cell in source_cells:
         product = background.crop(pixel_box(source_cell, background.size))
         mask = ImageChops.invert(product).convert("L").point(lambda value: 255 if value > 12 else 0)
         # Ignore thin divider lines the model occasionally adds around its cells.
@@ -87,9 +126,26 @@ def render_collage(data: bytes, count: int) -> bytes:
         x1, y1, x2, y2 = bounds
         product = product.crop((max(0, x1 - margin), max(0, y1 - margin),
                                 min(product.width, x2 + margin), min(product.height, y2 + margin)))
-        left, top, right, bottom = pixel_box(target_cell, CANVAS_SIZE)
+        products.append(product)
+
+    cells = [pixel_box(cell, CANVAS_SIZE) for cell in collage_cells(categories)]
+    # One common visual scale is anchored to the upper garment. Filling every
+    # category's slot separately makes wide skirts dwarf a narrow blouse.
+    anchors = []
+    for product, category, (left, top, right, bottom) in zip(products, categories, cells, strict=True):
+        if category == "top" or (category == "outerwear" and "top" not in categories):
+            fitted = ImageOps.contain(product, (round((right - left) * .94), round((bottom - top) * .96)))
+            anchors.append(fitted.width)
+    common_width = min(anchors) if anchors else CANVAS_SIZE[0] * (.39 if "accessory" in categories else .48)
+    width_ratios = {"top": 1., "outerwear": 1.05, "bottom": .9, "dress": 1., "shoes": .72, "accessory": .55}
+    canvas = Image.new("RGB", CANVAS_SIZE, "white")
+    for product, category, target_cell in zip(products, categories, cells, strict=True):
+        left, top, right, bottom = target_cell
         width, height = right - left, bottom - top
-        product = ImageOps.contain(product, (round(width * 0.9), round(height * 0.87)), Image.Resampling.LANCZOS)
+        target_width = min(width * .94, common_width * width_ratios.get(category, .8))
+        if len(categories) == 1:
+            target_width = width * .94
+        product = ImageOps.contain(product, (max(1, round(target_width)), round(height * .96)), Image.Resampling.LANCZOS)
         canvas.paste(product, (left + (width - product.width) // 2, top + (height - product.height) // 2))
     output = BytesIO()
     canvas.save(output, format="WEBP", quality=91, method=4)
@@ -144,7 +200,7 @@ class PolzaCollage:
         response.raise_for_status()
         return response.json()
 
-    async def download(self, report: dict, count: int) -> bytes:
+    async def download(self, report: dict, categories: list[str]) -> bytes:
         data = report.get("data")
         if isinstance(data, list):
             data = next(iter(data), None)
@@ -159,4 +215,4 @@ class PolzaCollage:
                 if len(payload) + len(chunk) > IMAGE_LIMIT:
                     raise ValueError("Polza image exceeds download limit")
                 payload.extend(chunk)
-        return await asyncio.to_thread(render_collage, bytes(payload), count)
+        return await asyncio.to_thread(render_collage, bytes(payload), categories)

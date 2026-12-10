@@ -11,6 +11,8 @@ import OutfitGenerationPage from './pages/OutfitGenerationPage/OutfitGenerationP
 import GenerationLoadingPage from './pages/GenerationLoadingPage/GenerationLoadingPage';
 import GenerationResultsPage from './pages/GenerationResultsPage/GenerationResultsPage';
 import FavoritesPage from './pages/FavoritesPage/FavoritesPage';
+import FavoriteDetailPage from './pages/FavoritesPage/FavoriteDetailPage';
+import BodyAdvicePage from './pages/BodyAdvicePage/BodyAdvicePage';
 import { useAuth } from './features/auth/hooks/useAuth';
 import SurveyPopup from './features/survey/components/SurveyPopup/SurveyPopup';
 import SurveyEmailPage from './pages/SurveyEmailPage/SurveyEmailPage';
@@ -41,6 +43,7 @@ function ProtectedRoute({ children }: IRouteProps) {
 }
 
 export function AppRouter() {
+  const { accessToken } = useAuth();
   return (
     <Routes>
       <Route
@@ -62,6 +65,7 @@ export function AppRouter() {
       />
 
       <Route path="/survey" element={<SurveyEmailPage />} />
+      <Route path="/body-advice" element={<BodyAdvicePage />} />
 
       <Route
         path="/main"
@@ -85,9 +89,14 @@ export function AppRouter() {
         path="/favorites"
         element={
           <ProtectedRoute>
-            <FavoritesPage />
+            <FavoritesPage key={accessToken} />
           </ProtectedRoute>
         }
+      />
+
+      <Route
+        path="/favorites/:outfitId"
+        element={<ProtectedRoute><FavoriteDetailPage key={accessToken} /></ProtectedRoute>}
       />
 
       <Route

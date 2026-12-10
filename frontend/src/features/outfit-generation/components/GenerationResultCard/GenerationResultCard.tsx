@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckOutlined, HeartOutlined, LoadingOutlined, PictureOutlined } from '@ant-design/icons';
+import { CheckOutlined, HeartFilled, HeartOutlined, LoadingOutlined, PictureOutlined } from '@ant-design/icons';
 import Button from '../../../../shared/ui/Button/Button';
 import { useLanguage } from '../../../../shared/i18n/LanguageContext';
 import { getOutfitCollage, type IOutfitCollage } from '../../api/presentation.api';
@@ -13,6 +13,9 @@ interface IGenerationResultCardProps {
   selectedItemId: string | null;
   saved: boolean;
   saving: boolean;
+  favoriteReady: boolean;
+  onOpenOutfit?: () => void;
+  savedAt?: string | null;
   onSelectItem: (id: string) => void;
   onToggleFavorite: () => void;
 }
@@ -44,8 +47,8 @@ function PreviewItem({ item, selected, onSelect }: {
   );
 }
 
-function CollagePreview({ outfit, selectedItemId, onSelectItem }:
-  Pick<IGenerationResultCardProps, 'outfit' | 'selectedItemId' | 'onSelectItem'>) {
+function CollagePreview({ outfit, selectedItemId, onSelectItem, onOpenOutfit }:
+  Pick<IGenerationResultCardProps, 'outfit' | 'selectedItemId' | 'onSelectItem' | 'onOpenOutfit'>) {
   const { t } = useLanguage();
   const previewRef = useRef<HTMLDivElement>(null);
   const [collage, setCollage] = useState<IOutfitCollage | null>(null);
@@ -101,7 +104,9 @@ function CollagePreview({ outfit, selectedItemId, onSelectItem }:
           {unavailable ? <PictureOutlined aria-hidden="true" /> : <LoadingOutlined aria-hidden="true" />}
           {unavailable ? t('Коллаж недоступен') : t('Готовим коллаж…')}
         </div>}
-        {visible && outfit.items.map(item => {
+        {onOpenOutfit && <button type="button" className={styles.openPreview}
+          aria-label={t('Посмотреть образ: {title}', { title: outfit.title })} onClick={onOpenOutfit} />}
+        {visible && !onOpenOutfit && outfit.items.map(item => {
           const slot = collage?.slots[item.id];
           if (!slot) return null;
           const [left, top, right, bottom] = slot;
@@ -116,7 +121,7 @@ function CollagePreview({ outfit, selectedItemId, onSelectItem }:
           </button>;
         })}
       </div>
-      {unplaced.length > 0 && <div className={styles.productLinks}>
+      {!onOpenOutfit && unplaced.length > 0 && <div className={styles.productLinks}>
         {unplaced.map(item => <button type="button" key={item.id} id={`preview-${item.id}`}
           aria-expanded={selectedItemId === item.id}
           aria-controls={selectedItemId === item.id ? `detail-${item.id}` : undefined}
@@ -127,7 +132,7 @@ function CollagePreview({ outfit, selectedItemId, onSelectItem }:
 }
 
 export default function GenerationResultCard({
-  outfit, number, layout, selectedItemId, saved, saving, onSelectItem, onToggleFavorite,
+  outfit, number, layout, selectedItemId, saved, saving, favoriteReady, onSelectItem, onToggleFavorite, onOpenOutfit, savedAt,
 }: IGenerationResultCardProps) {
   const { language, t } = useLanguage();
   const titleNumber = /^Образ (\d+)$/.exec(outfit.title)?.[1];
@@ -137,23 +142,30 @@ export default function GenerationResultCard({
 
   return (
     <article className={styles.card}>
-      {layout === 'collage' ? <CollagePreview outfit={outfit} selectedItemId={selectedItemId} onSelectItem={onSelectItem} />
+      {layout === 'collage' ? <CollagePreview outfit={outfit} selectedItemId={selectedItemId} onSelectItem={onSelectItem} onOpenOutfit={onOpenOutfit} />
         : <div className={`${styles.preview} ${styles.cards}`}
         data-count={Math.min(outfit.items.length, 7)}>
         {outfit.items.map(item => (
           <PreviewItem key={item.id} item={item} selected={selectedItemId === item.id}
-            onSelect={() => onSelectItem(item.id)} />
+            onSelect={() => onOpenOutfit ? onOpenOutfit() : onSelectItem(item.id)} />
         ))}
       </div>}
       <div className={styles.summary}>
         <h2 className={styles.title}>{titleNumber ? title : `${number}. ${title}`}</h2>
         <p className={styles.totalPrice}>{Math.round(outfit.total_price).toLocaleString(language === 'en' ? 'en-US' : 'ru-RU')} ₽</p>
         {meta && <p className={styles.meta}>{meta}</p>}
-        {outfit.ai_explanation && <p className={styles.description}>{outfit.ai_explanation}</p>}
-        <Button block className={`${styles.save} ${saved ? styles.saved : ''}`}
+        {savedAt && <p className={styles.meta}>{t('Сохранён {date}', { date: new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(savedAt)) })}</p>}
+        {!onOpenOutfit && outfit.ai_explanation && <p className={styles.description}>{outfit.ai_explanation}</p>}
+        {onOpenOutfit ? <div className={styles.collectionActions}>
+          <Button title={t('Посмотреть образ')} onClick={onOpenOutfit} block />
+          <button type="button" className={styles.remove} onClick={onToggleFavorite} disabled={saving || !favoriteReady}
+            aria-label={t(saved ? 'Удалить образ из избранного' : 'Сохранить образ')} aria-pressed={saved}>
+            {saving ? <LoadingOutlined /> : saved ? <HeartFilled /> : <HeartOutlined />}
+          </button>
+        </div> : <Button block className={`${styles.save} ${saved ? styles.saved : ''}`}
           title={saved ? t('В избранном · Удалить') : t('Сохранить образ')}
           icon={saved ? <CheckOutlined /> : <HeartOutlined />}
-          onClick={onToggleFavorite} isLoading={saving} isDisabled={saving} />
+          onClick={onToggleFavorite} isLoading={saving} isDisabled={saving || !favoriteReady} ariaPressed={saved} />}
       </div>
     </article>
   );

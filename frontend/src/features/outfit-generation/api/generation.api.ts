@@ -20,6 +20,14 @@ export function isGenerationLimitError(error: unknown): boolean {
     && error.response?.data?.detail?.code === 'generation_limit_exhausted';
 }
 
+export function generationRequestError(error: unknown, fallback: string): string {
+  if (!isAxiosError(error)) return fallback;
+  const detail = error.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (detail && typeof detail.message === 'string') return detail.message;
+  return fallback;
+}
+
 export async function createGeneration(values: IGenerationForm): Promise<IGeneration> {
   const { data } = await http.post<IGeneration>('/api/v1/generations', {
     ...values,

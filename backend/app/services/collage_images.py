@@ -17,7 +17,7 @@ from app.models.collage_image import OutfitCollage
 from app.models.outfit_item import OutfitItem
 from app.services.polza_collage import (
     CATEGORIES, MAX_REFERENCES, MODEL, RENDER_VERSION, SOURCE_DOMAINS, PolzaCollage,
-    collage_cells, image_url,
+    collage_cells, image_url, render_collage,
 )
 
 logger = logging.getLogger(__name__)
@@ -50,13 +50,32 @@ async def queue_collage(
     lookup = select(OutfitCollage.id, OutfitCollage.status, OutfitCollage.run_at).where(OutfitCollage.cache_key == key)
     row = (await session.execute(lookup)).one_or_none()
     if row is None:
+        previous_keys = [sha256(json.dumps([MODEL, version, references]).encode()).hexdigest()
+                         for version in ("1k-outfit-vertical-v3", "1k-outfit-v2")]
+        previous = await session.scalar(select(OutfitCollage).where(
+            OutfitCollage.cache_key.in_(previous_keys)).order_by(
+                (OutfitCollage.cache_key == previous_keys[0]).desc()).limit(1).with_for_update())
+        if previous is not None:
+            if previous.status == "ready":
+                data = await session.scalar(select(OutfitCollage.image).where(OutfitCollage.id == previous.id))
+                image = await asyncio.to_thread(render_collage, data,
+                    [ref["category"] for ref in references],
+                    previous.cache_key == previous_keys[1], previous.cache_key == previous_keys[0])
+                # Keep the previous URL immutable for clients which already cached it.
+                await session.execute(insert(OutfitCollage).values(cache_key=key, references=references,
+                    status="ready", image=image).on_conflict_do_nothing(index_elements=["cache_key"]))
+            else:
+                previous.cache_key = key
+            await session.flush()
+            row = (await session.execute(lookup)).one()
+    if row is None:
         await session.execute(insert(OutfitCollage).values(
             cache_key=key, references=references, status="queued", run_at=now,
         ).on_conflict_do_nothing(index_elements=["cache_key"]))
         row = (await session.execute(lookup)).one()
 
     if row.status == "ready":
-        return row.id, dict(zip(item_ids, collage_cells(len(item_ids)), strict=True)), False
+        return row.id, dict(zip(item_ids, collage_cells([ref["category"] for ref in references]), strict=True)), False
     pending = row.status in {"submitting", "processing"} or (
         row.status == "queued" and row.run_at <= now + timedelta(minutes=1)
     )
@@ -97,7 +116,8 @@ async def advance_job(polza: PolzaCollage, job: OutfitCollage) -> None:
                     raise ValueError("Missing Polza media ID for submitted job")
                 report = await polza.status(job.provider_id)
                 if report["status"] == "completed":
-                    result.update(status="ready", image=await polza.download(report, len(job.references)))
+                    result.update(status="ready", image=await polza.download(report,
+                        [ref["category"] for ref in job.references]))
                 elif report["status"] in {"pending", "processing"}:
                     result.update(status="processing", run_at=datetime.now(timezone.utc) + CHECK_INTERVAL)
                 else:

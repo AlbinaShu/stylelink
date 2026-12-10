@@ -54,7 +54,7 @@
 .placeholder { color: var(--muted-2); font-size: 34px; }
 
 .collage { position: relative; }
-.collagePhoto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.collagePhoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }
 .collagePhoto.visible { opacity: 1; }
 .collageStatus {
   display: flex;
@@ -105,6 +105,13 @@
 .save { margin-top: auto; min-height: 46px; }
 .saved { background: var(--surface-soft) !important; color: var(--primary) !important; }
 .saved:hover:not(:disabled) { background: var(--surface-muted) !important; color: var(--primary-hover) !important; }
+.openPreview { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; border-radius: 12px; }
+.openPreview:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+.collectionActions { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
+.collectionActions > :first-child { flex: 1; min-width: 0; }
+.remove { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 46px; height: 46px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); color: var(--primary); cursor: pointer; font-size: 20px; }
+.remove:disabled { opacity: .5; cursor: wait; }
+.remove:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 @media (max-width: 640px) {
   .card { padding: 12px; gap: 12px; }

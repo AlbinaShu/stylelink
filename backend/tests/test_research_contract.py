@@ -236,7 +236,7 @@ def test_migration_has_one_head():
     from alembic.script import ScriptDirectory
     config = Config()
     config.set_main_option("script_location", "alembic")
-    assert ScriptDirectory.from_config(config).get_heads() == ["f28ab051e3cd"]
+    assert ScriptDirectory.from_config(config).get_heads() == ["f310d6a928bc"]
 
 def test_recommended_size_not_ordered_is_not_a_fit_failure():
     value = answer(sizes_ordered="2", fit_result="not_ordered", action="returned")
