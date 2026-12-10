@@ -22,9 +22,12 @@ import type {
 } from '../../features/outfit-generation/types';
 import GenerationFeedback from '../../features/feedback/components/GenerationFeedback/GenerationFeedback';
 import GenerationResults from '../../features/outfit-generation/components/GenerationResults/GenerationResults';
+import GenerationFailure from '../../features/outfit-generation/components/GenerationFailure/GenerationFailure';
+import { getPresentation, recordPresentationView, type IPresentation } from '../../features/outfit-generation/api/presentation.api';
 import AppBottomNav from '../../shared/ui/AppBottomNav/AppBottomNav';
 import AppHeader from '../../shared/ui/AppHeader/AppHeader';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
+import { useVisibleOnce } from '../../shared/hooks/useVisibleOnce';
 
 import styles from './GenerationResultsPage.module.css';
 
@@ -38,6 +41,8 @@ function GenerationResultsPage() {
     const [generation, setGeneration] = useState<IGeneration | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [presentation, setPresentation] = useState<IPresentation | null>(null);
+    const [retry, setRetry] = useState(0);
 
     const count = outfits.length;
     const mod10 = count % 10;
@@ -47,6 +52,19 @@ function GenerationResultsPage() {
         : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
             ? t('{count} образа готово', { count })
             : t('{count} образов готово', { count });
+    const resultsTitle = mod10 === 1 && mod100 !== 11
+        ? t('{count} образ под ваш запрос', { count })
+        : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+            ? t('{count} образа под ваш запрос', { count })
+            : t('{count} образов под ваш запрос', { count });
+
+    const resultsViewRef = useVisibleOnce<HTMLDivElement>(generationId ?? '', () => {
+        if (generationId && presentation?.experiment) void recordPresentationView(generationId).catch(() => undefined);
+    });
+
+    const marketplaces = Array.from(new Set(outfits.flatMap(outfit => outfit.items.map(item => item.marketplace))));
+    const marketplaceLabel = (marketplace: string) => marketplace === 'wildberries' ? 'Wildberries'
+        : marketplace === 'yandex_market' ? t('Яндекс Маркет') : marketplace === 'ozon' ? 'Ozon' : marketplace;
 
     useEffect(() => {
         if (!generationId) {
@@ -60,9 +78,13 @@ function GenerationResultsPage() {
                 setIsLoading(true);
                 setError(null);
 
-                const [data, generationData] = await Promise.all([
+                const generationData = await getGeneration(generationId);
+                if (cancelled) return;
+                setGeneration(generationData);
+                if (generationData.status === 'failed') return;
+                const [data, presentationData] = await Promise.all([
                     getGenerationOutfits(generationId),
-                    getGeneration(generationId),
+                    getPresentation(),
                 ]);
 
                 if (cancelled) {
@@ -71,6 +93,7 @@ function GenerationResultsPage() {
 
                 setOutfits(data);
                 setGeneration(generationData);
+                setPresentation(presentationData);
 
             } catch {
                 if (cancelled) {
@@ -92,7 +115,7 @@ function GenerationResultsPage() {
         return () => {
             cancelled = true;
         };
-    }, [generationId]);
+    }, [generationId, retry]);
 
     if (!generationId) {
         return (
@@ -109,11 +132,12 @@ function GenerationResultsPage() {
                 title={
                     isLoading
                         ? t('Результаты подбора')
-                        : generation?.city
+                        : generation?.status === 'failed' ? t('Подбор не завершён') : generation?.city
                             ? `${readyTitle} · ${generation.city}`
                             : readyTitle
                 }
                 showBack
+                wide
             />
 
             <main className={styles.content}>
@@ -128,11 +152,15 @@ function GenerationResultsPage() {
                         type="error"
                         showIcon
                         message={t(error)}
+                        action={<button type="button" className={styles.retry} onClick={() => setRetry(value => value + 1)}>{t('Повторить')}</button>}
                     />
                 )}
 
+                {!isLoading && !error && generation?.status === 'failed' && <GenerationFailure generation={generation} />}
+
                 {!isLoading &&
                     !error &&
+                    generation?.status !== 'failed' &&
                     outfits.length === 0 && (
                         <Empty
                             description={t('Подходящих образов не найдено')}
@@ -141,11 +169,23 @@ function GenerationResultsPage() {
 
                 {!isLoading &&
                     !error &&
-                    outfits.length > 0 && (
+                    generation?.status !== 'failed' &&
+                    outfits.length > 0 && presentation && (
                         <GenerationFeedback key={generationId} generationId={generationId}>
+                            <div className={styles.intro} ref={resultsViewRef}>
+                                <span className={styles.step}>{t('Шаг 3/3. Ваша подборка')}</span>
+                                <h1>{resultsTitle}</h1>
+                                <p>{t('Нажмите на вещь, чтобы узнать цену, размер и рекомендации ИИ.')}</p>
+                                <div className={styles.chips}>
+                                    {generation?.budget != null && <span>{t('До {budget} ₽', { budget: Math.round(generation.budget).toLocaleString('ru-RU') })}</span>}
+                                    {generation?.height != null && <span>{t('{height} см', { height: generation.height })}</span>}
+                                    {generation?.city && <span>{generation.city}</span>}
+                                    {marketplaces.map(marketplace => <span key={marketplace}>{marketplaceLabel(marketplace)}</span>)}
+                                </div>
+                            </div>
                             <GenerationResults
-                                outfits={outfits}
-                                shoeSize={generation?.shoe_size ?? null}
+                                entries={outfits.map(outfit => ({ outfit, shoeSize: generation?.shoe_size ?? null }))}
+                                layout={presentation.layout}
                             />
                         </GenerationFeedback>
                     )}

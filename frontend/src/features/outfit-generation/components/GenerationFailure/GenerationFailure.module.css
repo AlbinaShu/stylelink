@@ -1,0 +1,7 @@
+.root { width: 100%; text-align: left; }
+.message p { margin: 0 0 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.message p:last-child { margin: 0; }
+.refund { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 16px 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions button { white-space: normal; height: auto; min-height: 42px; }
+.reference { color: var(--muted-2); font-size: 11px; margin: 20px 0 0; overflow-wrap: anywhere; }

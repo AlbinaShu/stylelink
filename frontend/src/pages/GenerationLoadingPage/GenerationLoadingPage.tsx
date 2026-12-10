@@ -27,15 +27,6 @@ function GenerationLoadingPage() {
         );
     }, [generationId, navigate]);
 
-    const handleFailed = useCallback(() => {
-        navigate('/outfit-generation', {
-            replace: true,
-            state: {
-                generationError: true,
-            },
-        });
-    }, [navigate]);
-
     const handleCancel = useCallback(() => {
         navigate('/outfit-generation');
     }, [navigate]);
@@ -53,7 +44,6 @@ function GenerationLoadingPage() {
         <GenerationLoading
             generationId={generationId}
             onCompleted={handleCompleted}
-            onFailed={handleFailed}
             onCancel={handleCancel}
         />
     );

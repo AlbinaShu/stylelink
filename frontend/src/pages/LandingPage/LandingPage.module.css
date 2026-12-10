@@ -5,6 +5,18 @@
   color: var(--text);
 }
 
+.adviceLink {
+  display: block;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Header */
 
 .header {

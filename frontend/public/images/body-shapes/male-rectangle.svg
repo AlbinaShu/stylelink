@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="410" viewBox="0 0 240 410">
+<title>Прямоугольник</title>
+<ellipse cx="120" cy="390" rx="58" ry="5" fill="#edf1f4"/>
+<g stroke="#8a99a4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#f5f7f8">
+<ellipse cx="120" cy="52" rx="23" ry="29"/>
+<path d="M80 108 Q62.0 120 64 161 L48 222 Q45 231 51 234 Q57 236 60 226 L80 175 L88 143 M160 108 Q178.0 120 176 161 L192 222 Q195 231 189 234 Q183 236 180 226 L160 175 L152 143"/>
+<path d="M84 214 Q83 250 91 291 L94 373 L83 383 Q81 389 91 389 L111 386 L118 299 L120 241 L122 299 L129 386 L149 389 Q159 389 157 383 L146 373 L149 291 Q157 250 156 214"/>
+<path d="M 106 75 L 106 91 Q 92 96 80 108 Q 83 140 87 166 Q 84 192 84 214 Q 120 227 156 214 Q 156 192 153 166 Q 157 140 160 108 Q 148 96 134 91 L 134 75"/>
+</g>
+<g fill="#76b5e3" fill-opacity=".30" stroke="#3f87b8" stroke-width="1.5" stroke-linejoin="round"><path d="M80 108 H160 L153 166 L156 217 H84 L87 166 Z"/></g>
+<g fill="none" stroke="#b2bec7" stroke-width="1.2" stroke-linecap="round"><path d="M107 74 Q120 79 133 74 M111 219 Q120 223 129 219"/></g>
+</svg>

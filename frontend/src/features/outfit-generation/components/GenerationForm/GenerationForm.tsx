@@ -12,12 +12,13 @@ import {
     Typography,
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
     createGeneration,
     detectCity,
     isGenerationLimitError,
+    generationRequestError,
 } from '../../api/generation.api';
 
 import { useProfile } from '../../../profile/hooks/useProfile';
@@ -110,8 +111,22 @@ const initialValues: IGenerationForm = {
     prompt: '',
 };
 
+function readBodyHandoff(): Partial<IGenerationForm> {
+    try {
+        const value = JSON.parse(sessionStorage.getItem('stylelink-body-handoff') || 'null');
+        if (!value || !['female', 'male'].includes(value.gender)) return {};
+        const fields = ['height', 'chest', 'waist', 'hips', 'shoe_size'] as const;
+        const result: Partial<IGenerationForm> = { gender: value.gender };
+        for (const field of fields) {
+            if (typeof value[field] === 'number' && Number.isFinite(value[field])) result[field] = value[field];
+        }
+        return result;
+    } catch { return {}; }
+}
+
 function GenerationForm() {
     const navigate = useNavigate();
+    const location = useLocation();
     const { t } = useLanguage();
 
     const {
@@ -120,7 +135,15 @@ function GenerationForm() {
         updateProfile,
     } = useProfile();
 
-    const [values, setValues] = useState<IGenerationForm>(initialValues);
+    const [bodyHandoff] = useState(() => {
+        const retry = location.state?.generationDraft;
+        if (!retry) return readBodyHandoff();
+        return Object.fromEntries(Object.keys(initialValues).map(key => [key, retry[key] ?? initialValues[key as keyof IGenerationForm]])) as IGenerationForm;
+    });
+    const [values, setValues] = useState<IGenerationForm>(() => ({ ...initialValues, ...bodyHandoff }));
+    useEffect(() => {
+        try { sessionStorage.removeItem('stylelink-body-handoff'); } catch { /* Continue with captured values. */ }
+    }, []);
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -170,10 +193,11 @@ function GenerationForm() {
             chest: profile.chest ?? current.chest,
             waist: profile.waist ?? current.waist,
             hips: profile.hips ?? current.hips,
+            ...bodyHandoff,
         }));
 
         profileAppliedRef.current = true;
-    }, [profile]);
+    }, [profile, bodyHandoff]);
 
     const setField = <K extends keyof IGenerationForm>(
         field: K,
@@ -231,7 +255,7 @@ function GenerationForm() {
                 navigate('/plans', { replace: true });
                 return;
             }
-            setError(t('Не удалось запустить подбор. Проверьте соединение с сервером.'));
+            setError(t(generationRequestError(error, 'Не удалось запустить подбор. Проверьте соединение с сервером.')));
             setIsSubmitting(false);
         }
     };
@@ -260,7 +284,7 @@ function GenerationForm() {
                 return;
             }
             setError(
-                t('Не удалось сохранить параметры или запустить подбор. Проверьте соединение с сервером.'),
+                t(generationRequestError(error, 'Не удалось сохранить параметры или запустить подбор. Проверьте соединение с сервером.')),
             );
             setIsSubmitting(false);
         }

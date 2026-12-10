@@ -1,0 +1,22 @@
+.page { min-height: 100vh; background: var(--bg); }
+.content { width: 1248px; max-width: calc(100% - 48px); margin: 0 auto; padding: 32px 0 110px; }
+.intro { margin-bottom: 24px; }
+.heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.heading h1 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 650; color: var(--text-strong); line-height: 1.25; margin: 8px 0; }
+.intro p { color: var(--text-soft); font-size: 14px; line-height: 1.6; margin: 8px 0; max-width: 700px; }
+.count { font-size: 13px; color: var(--primary); background: var(--primary-soft); border-radius: 30px; padding: 6px 12px; }
+.toolbar { display: grid; grid-template-columns: minmax(0, 420px) 210px; justify-content: space-between; gap: 14px; margin-bottom: 28px; }
+.state, .empty { display: flex; min-height: 320px; align-items: center; justify-content: center; }
+.empty { padding: 32px 0; }
+.empty p { max-width: 360px; color: var(--muted); line-height: 1.6; margin: 0 auto 20px; }
+.retry { border: 0; background: transparent; color: var(--primary); cursor: pointer; }
+.pagination { display: flex; justify-content: center; margin-top: 32px; }
+.note { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 24px; }
+.context { padding: 18px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; }
+.context p { margin: 0; color: var(--text-soft); line-height: 1.6; overflow-wrap: anywhere; }
+.context a { display: inline-block; margin-top: 10px; color: var(--primary); }
+@media (max-width: 640px) {
+  .content { width: calc(100% - 28px); max-width: none; padding-top: 18px; }
+  .toolbar { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 20px; }
+  .context { padding: 16px; }
+}

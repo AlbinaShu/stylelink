@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+from app.services.generation_failures import describe_failure
 
 
 class GenerationUsageResponse(BaseModel):
@@ -48,6 +49,13 @@ class GenerationResponse(BaseModel):
 
     prompt: str | None = None
     status: str
+    error_code: str | None = Field(default=None, exclude=True)
+    error_details: dict | None = Field(default=None, exclude=True)
+
+    @computed_field
+    @property
+    def failure(self) -> dict | None:
+        return describe_failure(self.error_code, self.error_details) if self.status == "failed" else None
 
     model_config = ConfigDict(from_attributes=True)
 

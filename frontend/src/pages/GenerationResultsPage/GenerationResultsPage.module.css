@@ -4,11 +4,22 @@
 }
 
 .content {
-  width: 575px;
-  max-width: calc(100% - 32px);
+  width: 1248px;
+  max-width: calc(100% - 48px);
   margin: 0 auto;
-  padding: 24px 0 100px;
+  padding: 32px 0 100px;
 }
+
+.intro { margin-bottom: 28px; color: var(--text); }
+.step, .chips span {
+  display: inline-flex; align-items: center; padding: 6px 12px;
+  border-radius: var(--radius-pill); color: var(--primary-text-soft); background: var(--primary-soft);
+  font-size: 12px; line-height: 1.35;
+}
+.intro h1 { margin: 16px 0 10px; font-size: clamp(26px, 3.2vw, 36px); font-weight: 650; color: var(--text-strong); line-height: 1.25; }
+.intro p { color: var(--text-soft); font-size: 14px; line-height: 1.5; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.retry { border: 0; background: transparent; color: var(--primary); cursor: pointer; }
 
 .state {
   min-height: 300px;
@@ -23,4 +34,6 @@
     max-width: none;
     padding-top: 18px;
   }
+  .intro { margin-bottom: 18px; }
+  .intro h1 { margin-top: 12px; }
 }

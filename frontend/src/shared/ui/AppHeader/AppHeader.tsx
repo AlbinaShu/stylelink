@@ -9,12 +9,16 @@ interface IAppHeaderProps {
   title?: string;
   showBack?: boolean;
   showProfile?: boolean;
+  wide?: boolean;
+  backTo?: string;
 }
 
 function AppHeader({
   title,
   showBack = false,
   showProfile = false,
+  wide = false,
+  backTo = '/main',
 }: IAppHeaderProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -22,11 +26,11 @@ function AppHeader({
   if (showBack) {
     return (
       <header className={styles.header}>
-        <div className={styles.inner}>
+        <div className={`${styles.inner} ${wide ? styles.wide : ''}`}>
           <button
             type="button"
             className={styles.back}
-            onClick={() => navigate('/main')}
+            onClick={() => navigate(backTo)}
             aria-label={t('Назад')}
           >
             <ArrowLeftOutlined />
@@ -41,7 +45,7 @@ function AppHeader({
 
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
+      <div className={`${styles.inner} ${wide ? styles.wide : ''}`}>
         <Link to="/main" className={styles.brand}>
           <Brand />
         </Link>

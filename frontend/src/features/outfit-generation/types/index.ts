@@ -29,7 +29,14 @@ export type GenerationStatus =
   | 'failed';
 
 export interface IGeneration {
+  gender?: string | null;
+  weight?: number | null;
+  chest?: number | null;
+  waist?: number | null;
+  hips?: number | null;
+  failure?: IGenerationFailure | null;
   city?: string | null;
+  height?: number | null;
   id: string;
   status: GenerationStatus;
   occasion: string | null;
@@ -38,6 +45,15 @@ export interface IGeneration {
   budget: number | null;
   shoe_size: number | null;
   prompt: string | null;
+}
+
+export interface IGenerationFailure {
+  code: string;
+  title: string;
+  message: string;
+  suggestion: string;
+  kind: 'no_matches' | 'service';
+  details: { missing?: string[]; minimum_outfit_price?: number; budget?: number };
 }
 
 export interface IGenerationsPage {
@@ -98,5 +114,13 @@ export interface IOutfit {
   occasion: string | null;
   style: string | null;
   total_price: number;
+  ai_explanation?: string | null;
   items: IOutfitItem[];
+}
+
+export type OutfitResultsLayout = 'collage' | 'cards';
+
+export interface IResultOutfit {
+  outfit: IOutfit;
+  shoeSize: number | null;
 }

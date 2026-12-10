@@ -172,6 +172,9 @@ function MainPage() {
         <MainHistory
           onCreate={handleCreate}
         />
+        <Button block size="large" onClick={() => navigate('/body-advice')}>
+          {t('Советы по фигуре')}
+        </Button>
       </main>
 
       <AppBottomNav />

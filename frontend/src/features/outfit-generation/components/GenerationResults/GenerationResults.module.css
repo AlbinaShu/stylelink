@@ -1,5 +1,25 @@
-.results {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.results { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3.33vw, 48px); align-items: stretch; }
+.grid:has(> :only-child) { grid-template-columns: minmax(0, 384px); justify-content: center; }
+.grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 384px)); justify-content: center; }
+.detailPanel { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 20px; scroll-margin-block: 70px 90px; }
+.detailPanel[hidden] { display: none; }
+.detailHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.detailHeading h2 { font-size: 20px; font-weight: 600; margin: 0; color: var(--text-strong); }
+.close { display: inline-flex; gap: 8px; align-items: center; color: var(--primary); cursor: pointer; border: 0; background: transparent; padding: 8px; border-radius: 8px; }
+.close:focus-visible { outline: 2px solid var(--primary); }
+.itemList { background: var(--surface); padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.itemList h2 { font-size: 19px; margin: 0 0 8px; }
+.itemList p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.itemList button { display: block; width: 100%; text-align: left; padding: 14px 0; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--primary); font: inherit; cursor: pointer; }
+.itemList button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+@media (max-width: 640px) {
+  .grid, .grid:has(> :nth-child(2):last-child) { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 384px); grid-template-columns: none; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 0 8px; justify-content: start; }
+  .grid > * { scroll-snap-align: start; }
+  .grid:has(> :only-child) { grid-template-columns: minmax(0, 384px); grid-auto-flow: row; justify-content: center; }
+  .detailPanel { padding: 12px; }
+  .detailHeading h2 { font-size: 17px; }
+  .grid.collection, .grid.collection:has(> :only-child), .grid.collection:has(> :nth-child(2):last-child) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; }
 }
