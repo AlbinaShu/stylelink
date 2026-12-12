@@ -1,0 +1,739 @@
+{
+  "model": "GigaChat-2",
+  "request_sha256": "677bf6ef5c72e10d483cab877e30428e15c3a1db83409857d4eaefbb1be305c7",
+  "scenarios": [
+    {
+      "scenario_id": "DEMO-01",
+      "baseline": {
+        "items": [
+          {
+            "item_type": "жакет",
+            "category": "outerwear",
+            "search_query": "женский жакет темно-синий графитовый прямой классический"
+          }
+        ]
+      },
+      "structured": {
+        "items": [
+          {
+            "item_type": "outerwear",
+            "category": "dress",
+            "occasion": "встреча с руководством",
+            "style": "прямой",
+            "season": "не сезонно",
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "тёмно-синий",
+                  "графитовый"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "-"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "прямой"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "-"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "-"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "-"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "-"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "{запрет на золотые пуговицы}"
+            ],
+            "size": "46",
+            "max_price_rub": 8000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-02",
+      "structured": {
+        "items": [
+          {
+            "item_type": "dress",
+            "category": "dress",
+            "occasion": "летняя свадьба",
+            "style": "классический",
+            "season": "лето",
+            "required_features": [
+              {
+                "attribute": "length",
+                "values": [
+                  "Свыше колена"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "Прозрачный",
+                  "Высокий контраст",
+                  "Нейтральный оттенок"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "Прямой силуэт",
+                  "А-силуэт"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "Длинные многослойные юбки",
+                  "Легкая ткань"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "Закрытая спина"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "Украшения на поясе или талии"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "Фурнитура на рукавах"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "Приталенные рукава"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "Мытый вид",
+              "Белый цвет",
+              "Открытая спина"
+            ],
+            "size": "50",
+            "max_price_rub": 7000
+          }
+        ]
+      },
+      "baseline": {
+        "items": [
+          {
+            "item_type": "платье",
+            "category": "dress",
+            "search_query": "женское платье ниже колена для летней свадьбы"
+          },
+          {
+            "item_type": "туфли",
+            "category": "shoes",
+            "search_query": "женские туфли для летнего платья 50"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-03",
+      "baseline": {
+        "items": [
+          {
+            "item_type": "чёрные брюки",
+            "category": "bottom",
+            "search_query": "мужские чёрные прямые брюки без карманов"
+          }
+        ]
+      },
+      "structured": {
+        "items": [
+          {
+            "item_type": "bottom",
+            "category": "bottom",
+            "occasion": "выступление",
+            "style": "классический",
+            "season": "не сезон",
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "Серый",
+                  "Простой чёрный"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "Прямой"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "Без карманов"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "Хлопок",
+                  "Джинсовая ткань"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "Классическая длина"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "До щиколотки"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "Джинсовый материал"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "Стрейчевая ткань"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "52",
+            "max_price_rub": 6000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-04",
+      "structured": {
+        "items": [
+          {
+            "item_type": "shoes",
+            "category": "shoes",
+            "occasion": "отпуск",
+            "style": "повседневный",
+            "season": "лето",
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "светлые"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "кожа",
+                  "замша",
+                  "текстиль"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "классический",
+                  "спортивный"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "средняя",
+                  "высокая"
+                ]
+              },
+              {
+                "attribute": "use",
+                "values": [
+                  "для ходьбы"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "без платформы"
+                ]
+              },
+              {
+                "attribute": "use",
+                "values": [
+                  "женские"
+                ]
+              },
+              {
+                "attribute": "use",
+                "values": [
+                  "размер",
+                  "39"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "39",
+            "max_price_rub": 6500
+          }
+        ]
+      },
+      "baseline": {
+        "items": [
+          {
+            "item_type": "женские кроссовки",
+            "category": "shoes",
+            "search_query": "женские кроссовки 39 до 6500"
+          },
+          {
+            "item_type": "шорты",
+            "category": "bottom",
+            "search_query": "шорты женские летние удобные 39 размер"
+          },
+          {
+            "item_type": "топ",
+            "category": "top",
+            "search_query": "топ женский летний удобный 39 размер"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-05",
+      "baseline": {
+        "items": [
+          {
+            "item_type": "куртка женская повседневная",
+            "category": "outerwear",
+            "search_query": "куртка женская повседневная осень до 9000 кожа экокожа"
+          }
+        ]
+      },
+      "structured": {
+        "items": [
+          {
+            "item_type": "outerwear",
+            "category": "shoes",
+            "occasion": "повседневный",
+            "style": "городской",
+            "season": "осень",
+            "required_features": [
+              {
+                "attribute": "material",
+                "values": [
+                  "Синтетика"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "Покрой миди",
+                  "Трапеция",
+                  "До колена"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "Серо-голубой",
+                  "Спокойный бежевый",
+                  "Темно-серый",
+                  "Коричневый"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "Спокойный"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "Не яркий"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "Капюшон"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "До колена"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "Хлопок",
+                  "Вискоза",
+                  "Полушерсть"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "aqua",
+              "яркий красный",
+              "экокожа",
+              "кожа"
+            ],
+            "size": "48",
+            "max_price_rub": 9000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-06",
+      "structured": {
+        "items": [
+          {
+            "item_type": "dress",
+            "category": "top",
+            "occasion": null,
+            "style": null,
+            "season": "лето",
+            "required_features": [
+              {
+                "attribute": "material",
+                "values": [
+                  "лён",
+                  "хлопок"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "заправляется в юбку"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "непрозрачная"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "оборки"
+            ],
+            "size": "44",
+            "max_price_rub": 3500
+          }
+        ]
+      },
+      "baseline": {
+        "items": [
+          {
+            "item_type": "рубашка женская летняя",
+            "category": "top",
+            "search_query": "женская рубашка на лето хлопковая или льняная заправляемая в юбку 44"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-07",
+      "baseline": {
+        "items": [
+          {
+            "item_type": "синие джинсы",
+            "category": "bottom",
+            "search_query": "женские синие джинсы высокая посадка прямая посадка 54 до 5500"
+          }
+        ]
+      },
+      "structured": {
+        "items": [
+          {
+            "item_type": "bottom",
+            "category": "dress",
+            "occasion": null,
+            "style": "высокая посадка, прямые",
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "синий"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "джинсовая ткань"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "прямой"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "классический"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "без дыр"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "средняя длина"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "высокая посадка"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "облегание",
+                  "полуприлегающий"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "54",
+            "max_price_rub": 5500
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-08",
+      "structured": {
+        "items": [
+          {
+            "item_type": "bag",
+            "category": "accessory",
+            "occasion": null,
+            "style": "городской",
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "use",
+                "values": [
+                  "ручная кладь"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "любые"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "любые"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "до 4000 руб."
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "любые"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "без больших логотипов"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "15–20 л"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": null,
+            "max_price_rub": 4000
+          }
+        ]
+      },
+      "baseline": {
+        "items": [
+          {
+            "item_type": "городской рюкзак",
+            "category": "accessory",
+            "search_query": "городской рюкзак объем 15–20 литров без больших логотипов карман для ноутбука"
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-09",
+      "baseline": {
+        "items": [
+          {
+            "item_type": "утеплённые зимние ботинки",
+            "category": "shoes",
+            "search_query": "утеплённые зимние ботинки мужские молния до 9000"
+          }
+        ]
+      },
+      "structured": {
+        "items": [
+          {
+            "item_type": "shoes",
+            "category": "outerwear",
+            "occasion": null,
+            "style": "утеплённые",
+            "season": "зима",
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "чёрный",
+                  "тёмно-коричневый"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "с утеплителем"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "без шнурков",
+                  "с молнией"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "размер 45"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "45",
+            "max_price_rub": 9000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-10",
+      "structured": {
+        "items": [
+          {
+            "item_type": "outerwear",
+            "category": "shoes",
+            "occasion": "офис",
+            "style": "классический",
+            "season": "зима-весна",
+            "required_features": [
+              {
+                "attribute": "material",
+                "values": [
+                  "шерсть"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "три четверти",
+                  "укороченный"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "серый",
+                  "тёмно-зелёный"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "без капюшона"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "50",
+            "max_price_rub": 5000
+          }
+        ]
+      },
+      "baseline": {
+        "items": [
+          {
+            "item_type": "кардиган",
+            "category": "shoes",
+            "search_query": "мужской кардиган с пуговицами серый тёмно-зелёный 50"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "item_type": "кроссовки",
+      "category": "shoes",
+      "occasion": "долгая ходьба",
+      "style": null,
+      "season": null,
+      "required_features": [
+        {"attribute": "audience", "values": ["женские"]},
+        {"attribute": "detail", "values": ["плоская подошва"]}
+      ],
+      "preferred_features": [
+        {"attribute": "color", "values": ["светлые"]}
+      ],
+      "forbidden": ["платформа"],
+      "size": "EU 39",
+      "max_price_rub": 6500
+    }
+  ]
+}

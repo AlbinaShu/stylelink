@@ -1,0 +1,142 @@
+{
+  "snapshot_id": "h3-wb-mixed-dates-visual-smoke-20261207",
+  "seed": 42,
+  "instructions": "Выбери один комплект из переданного списка. Смотри на фотографии всех вещей. Оцени, насколько образ отвечает условиям запроса и сочетается целиком. Верни только JSON вида {\"outfit_id\": \"ID из списка\"}. Если подходящего комплекта нет, верни null в поле outfit_id.",
+  "cases": [
+    {
+      "scenario": {
+        "id": "H3-SMOKE",
+        "request": "A casual city outfit for a daytime walk in mild weather. Choose a shirt, trousers, and comfortable sneakers. Prefer a relaxed look with calm colors.",
+        "budget_rub": 9000,
+        "sizes": {
+          "top": "52",
+          "bottom": "56",
+          "shoes": "39"
+        }
+      },
+      "outfits": [
+        {
+          "total_rub": 5511,
+          "items": [
+            {
+              "product_id": "wb:249098494",
+              "category": "top",
+              "name": "Рубашка в клетку оверсайз",
+              "size": "52",
+              "price_rub": 1260,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-16.wbbasket.ru/vol2490/part249098/249098494/images/big/1.webp",
+              "image": "249098494.webp"
+            },
+            {
+              "product_id": "wb:1124238140",
+              "category": "bottom",
+              "name": "Офисные брюки со стрелками",
+              "size": "56",
+              "price_rub": 3404,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-43.wbbasket.ru/vol11242/part1124238/1124238140/images/big/1.webp",
+              "image": "1124238140.webp"
+            },
+            {
+              "product_id": "wb:1589145522",
+              "category": "shoes",
+              "name": "Кроссовки для города и прогулок",
+              "size": "39",
+              "price_rub": 847,
+              "in_stock": true,
+              "source_date": "2026-12-07",
+              "source_url": "https://www.wildberries.ru/catalog/1589145522/detail.aspx",
+              "image_url": "https://basket-49.wbbasket.ru/vol15891/part1589145/1589145522/images/c246x328/1.webp?picsUpdate=1",
+              "image": "1589145522.webp"
+            }
+          ],
+          "outfit_id": "H3-SMOKE-1"
+        },
+        {
+          "total_rub": 5683,
+          "items": [
+            {
+              "product_id": "wb:160585517",
+              "category": "top",
+              "name": "Белая рубашка оверсайз",
+              "size": "52",
+              "price_rub": 1848,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-11.wbbasket.ru/vol1605/part160585/160585517/images/big/1.webp",
+              "image": "160585517.webp"
+            },
+            {
+              "product_id": "wb:261413005",
+              "category": "bottom",
+              "name": "Классические брюки палаццо",
+              "size": "56",
+              "price_rub": 2988,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-16.wbbasket.ru/vol2614/part261413/261413005/images/big/1.webp",
+              "image": "261413005.webp"
+            },
+            {
+              "product_id": "wb:1589145522",
+              "category": "shoes",
+              "name": "Кроссовки для города и прогулок",
+              "size": "39",
+              "price_rub": 847,
+              "in_stock": true,
+              "source_date": "2026-12-07",
+              "source_url": "https://www.wildberries.ru/catalog/1589145522/detail.aspx",
+              "image_url": "https://basket-49.wbbasket.ru/vol15891/part1589145/1589145522/images/c246x328/1.webp?picsUpdate=1",
+              "image": "1589145522.webp"
+            }
+          ],
+          "outfit_id": "H3-SMOKE-2"
+        },
+        {
+          "total_rub": 6221,
+          "items": [
+            {
+              "product_id": "wb:320837498",
+              "category": "top",
+              "name": "Голубая рубашка в полоску",
+              "size": "52",
+              "price_rub": 2386,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-19.wbbasket.ru/vol3208/part320837/320837498/images/big/1.webp",
+              "image": "320837498.webp"
+            },
+            {
+              "product_id": "wb:261413005",
+              "category": "bottom",
+              "name": "Классические брюки палаццо",
+              "size": "56",
+              "price_rub": 2988,
+              "in_stock": true,
+              "source_date": "2026-09-12",
+              "image_url": "https://basket-16.wbbasket.ru/vol2614/part261413/261413005/images/big/1.webp",
+              "image": "261413005.webp"
+            },
+            {
+              "product_id": "wb:1589145522",
+              "category": "shoes",
+              "name": "Кроссовки для города и прогулок",
+              "size": "39",
+              "price_rub": 847,
+              "in_stock": true,
+              "source_date": "2026-12-07",
+              "source_url": "https://www.wildberries.ru/catalog/1589145522/detail.aspx",
+              "image_url": "https://basket-49.wbbasket.ru/vol15891/part1589145/1589145522/images/c246x328/1.webp?picsUpdate=1",
+              "image": "1589145522.webp"
+            }
+          ],
+          "outfit_id": "H3-SMOKE-3"
+        }
+      ]
+    }
+  ],
+  "purpose": "Проверка инференса на реальных фотографиях. Одежда из сентябрьского снимка, обувь из декабрьского снимка публичной карточки. Нет единовременной региональной проверки наличия."
+}

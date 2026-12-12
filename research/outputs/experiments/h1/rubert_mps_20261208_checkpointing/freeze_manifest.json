@@ -1,0 +1,41 @@
+{
+  "status": "completed_frozen_official_rubert",
+  "checkpoint": "DeepPavlov/rubert-base-cased",
+  "checkpoint_revision": "4036cab694767a299f2b9e6492909664d9414229",
+  "checkpoint_files_sha256": {
+    "config.json": "bdf027fe9942ad542d886a6bab649610417ea674a4f3c6209d4d5ffedebaee1d",
+    "pytorch_model.bin": "e5691c9cb13c98d396ae2e584f4d01a098fc9416a882425ece4359b807730890",
+    "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+    "tokenizer_config.json": "a5064475340d80a560463f49921407d901eef3e89667a931eb81a186633eff4b",
+    "vocab.txt": "78106a3d3ae8600d1ba573b967b9bb731d2c2282957cbc6e26ab20935c3da02b"
+  },
+  "parameters": {
+    "seed": 42,
+    "epochs": 2,
+    "batch_size": 8,
+    "max_length": 256,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01
+  },
+  "threshold": 0.6,
+  "device": "mps",
+  "gradient_checkpointing": true,
+  "pad_to_multiple_of": 16,
+  "versions": {
+    "torch": "2.11.0",
+    "transformers": "5.8.0",
+    "sklearn": "1.8.0"
+  },
+  "input_sha256": {
+    "gold": "6940d9609953d767fd50c545881588da2e7036d7e799a48aafd2d848733652ab",
+    "folds": "6129e8bff7780217c251ad8d3ad925cb77d3f008f842db0472a597946ff4aac0",
+    "b2_oof": "862c0c80392094145054b7b0e85adf0d53a843e26afb5ded39ecb6bd30bf7fec"
+  },
+  "frozen_files_sha256": {
+    "config.json": "726b500fa40f3b18bb81375617fa36a5ae6e699055eca2bd22e05d0a46371c9c",
+    "model.safetensors": "9aef59380d25e5386673270c4fcc9e0d290801f703c1c5e905002a8d85d7fd1b",
+    "tokenizer.json": "916a4bb794ce9ac5249a5f4c8006a014e003cd15aa3840b4122524b3df6c98b6",
+    "tokenizer_config.json": "5bc0d1f9b9f0033b4afae0f2d3986dcb36803833ac465f10db1db2d77b0e6353"
+  },
+  "training_seconds": 2426.336139125051
+}

@@ -1,0 +1,661 @@
+{
+  "started_at_utc": "2026-12-08T08:01:30.513300+00:00",
+  "requested_model": "GigaChat-2",
+  "package": "GigaChat",
+  "sdk_version": "0.2.4",
+  "request_limit": 10,
+  "output_token_limit_per_generation": 1400,
+  "strict_schema": true,
+  "request_sha256": "ea07f054a3fc33728f3e6a671837ee04d13238c0d69ae165c7907263104bf2c7",
+  "structured_template_sha256": "77127b3b504276a52a145372cf9d10a4f1951c5bd2c693dc9565a5337f8e47e1",
+  "baseline_reused_from": {
+    "prior_requests_sha256": "677bf6ef5c72e10d483cab877e30428e15c3a1db83409857d4eaefbb1be305c7",
+    "prior_recorded_plans_sha256": "0339e3fcdb045f0d808756347ec96455ad50cd47d6fee30058c249a629f2245a"
+  },
+  "wire_attempts": [
+    {
+      "scenario_id": "DEMO-01",
+      "arm": "structured",
+      "attempt": 1,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-02",
+      "arm": "structured",
+      "attempt": 2,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-03",
+      "arm": "structured",
+      "attempt": 3,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-04",
+      "arm": "structured",
+      "attempt": 4,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-05",
+      "arm": "structured",
+      "attempt": 5,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-06",
+      "arm": "structured",
+      "attempt": 6,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-07",
+      "arm": "structured",
+      "attempt": 7,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-08",
+      "arm": "structured",
+      "attempt": 8,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-09",
+      "arm": "structured",
+      "attempt": 9,
+      "http_status": 200
+    },
+    {
+      "scenario_id": "DEMO-10",
+      "arm": "structured",
+      "attempt": 10,
+      "http_status": 200
+    }
+  ],
+  "results": [
+    {
+      "scenario_id": "DEMO-01",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 3.638,
+      "usage": {
+        "prompt_tokens": 682,
+        "completion_tokens": 463,
+        "total_tokens": 1145,
+        "precached_prompt_tokens": 0
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "жакет",
+            "category": "outerwear",
+            "occasion": "встреча с руководством",
+            "style": "прямой",
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "audience",
+                "values": [
+                  "женский"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "тёмно-синий",
+                  "графитовый"
+                ]
+              }
+            ],
+            "preferred_features": [
+              {
+                "attribute": "cut",
+                "values": [
+                  "не оверсайз"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "хорошая ткань"
+                ]
+              }
+            ],
+            "forbidden": [
+              "золотые пуговицы"
+            ],
+            "size": "46",
+            "max_price_rub": 8000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-02",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 2.556,
+      "usage": {
+        "prompt_tokens": 658,
+        "completion_tokens": 367,
+        "total_tokens": 1025,
+        "precached_prompt_tokens": 0
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "платье",
+            "category": "dress",
+            "occasion": "летняя свадьба",
+            "style": null,
+            "season": "лето",
+            "required_features": [
+              {
+                "attribute": "length",
+                "values": [
+                  "ниже колена"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "белое"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "открытая спина"
+            ],
+            "size": "50",
+            "max_price_rub": 7000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-03",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 2.415,
+      "usage": {
+        "prompt_tokens": 662,
+        "completion_tokens": 347,
+        "total_tokens": 1009,
+        "precached_prompt_tokens": 0
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "брюки",
+            "category": "bottom",
+            "occasion": "выступление",
+            "style": "прямой",
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "чёрный"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "прямой"
+                ]
+              }
+            ],
+            "preferred_features": [
+              {
+                "attribute": "cut",
+                "values": [
+                  "без карманов как у карго"
+                ]
+              }
+            ],
+            "forbidden": [],
+            "size": "52",
+            "max_price_rub": 6000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-04",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 2.811,
+      "usage": {
+        "prompt_tokens": 661,
+        "completion_tokens": 427,
+        "total_tokens": 1088,
+        "precached_prompt_tokens": 0
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "кроссовки",
+            "category": "shoes",
+            "occasion": null,
+            "style": null,
+            "season": null,
+            "required_features": [],
+            "preferred_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "светлые"
+                ]
+              },
+              {
+                "attribute": "audience",
+                "values": [
+                  "женский"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "кроссовки"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "размер 39"
+                ]
+              },
+              {
+                "attribute": "use",
+                "values": [
+                  "для ходьбы"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "не на платформе"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "светлые"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "обычные"
+                ]
+              }
+            ],
+            "forbidden": [],
+            "size": "39",
+            "max_price_rub": 6500
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-05",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 3.474,
+      "usage": {
+        "prompt_tokens": 159,
+        "completion_tokens": 483,
+        "total_tokens": 642,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "куртка",
+            "category": "outerwear",
+            "occasion": "ежедневная дорога пешком",
+            "style": "женская",
+            "season": "осень",
+            "required_features": [
+              {
+                "attribute": "audience",
+                "values": [
+                  "женская"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "до колена"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "повседневный"
+                ]
+              }
+            ],
+            "preferred_features": [
+              {
+                "attribute": "material",
+                "values": [
+                  "не кожа, не экокожа"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "спокойный"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "с капюшоном"
+                ]
+              }
+            ],
+            "forbidden": [],
+            "size": "48",
+            "max_price_rub": 9000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-06",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 2.36,
+      "usage": {
+        "prompt_tokens": 155,
+        "completion_tokens": 340,
+        "total_tokens": 495,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "рубашка",
+            "category": "top",
+            "occasion": null,
+            "style": null,
+            "season": "лето",
+            "required_features": [
+              {
+                "attribute": "audience",
+                "values": [
+                  "женский"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "лён",
+                  "хлопок"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [
+              "прозрачная рубашка",
+              "оборки"
+            ],
+            "size": "44",
+            "max_price_rub": 3500
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-07",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 3.1,
+      "usage": {
+        "prompt_tokens": 158,
+        "completion_tokens": 475,
+        "total_tokens": 633,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "синие джинсы",
+            "category": "bottom",
+            "occasion": null,
+            "style": "высокая посадка, прямые",
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "Синий"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "высокая посадка",
+                  "прямая"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "-"
+                ]
+              },
+              {
+                "attribute": "detail",
+                "values": [
+                  "без дыр"
+                ]
+              }
+            ],
+            "preferred_features": [],
+            "forbidden": [],
+            "size": "54",
+            "max_price_rub": 5500
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-08",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 4.645,
+      "usage": {
+        "prompt_tokens": 144,
+        "completion_tokens": 746,
+        "total_tokens": 890,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "городской рюкзак",
+            "category": "accessory",
+            "occasion": null,
+            "style": null,
+            "season": null,
+            "required_features": [],
+            "preferred_features": [
+              {
+                "attribute": "length",
+                "values": [
+                  "до 20 литров"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "до 15 литров"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "непромокаемый материал"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "без больших логотипов"
+                ]
+              },
+              {
+                "attribute": "use",
+                "values": [
+                  "ручная кладь"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "городской"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "до 4000 руб."
+                ]
+              }
+            ],
+            "forbidden": [],
+            "size": null,
+            "max_price_rub": 4000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-09",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 3.056,
+      "usage": {
+        "prompt_tokens": 149,
+        "completion_tokens": 470,
+        "total_tokens": 619,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "ботинки",
+            "category": "shoes",
+            "occasion": null,
+            "style": null,
+            "season": "зима",
+            "required_features": [
+              {
+                "attribute": "audience",
+                "values": [
+                  "мужской"
+                ]
+              },
+              {
+                "attribute": "material",
+                "values": [
+                  "утеплённые"
+                ]
+              }
+            ],
+            "preferred_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "чёрные",
+                  "тёмно-коричневые"
+                ]
+              },
+              {
+                "attribute": "length",
+                "values": [
+                  "до щиколотки"
+                ]
+              }
+            ],
+            "forbidden": [],
+            "size": "45",
+            "max_price_rub": 9000
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "DEMO-10",
+      "arm": "structured",
+      "requested_model": "GigaChat-2",
+      "response_model": "GigaChat-2:2.0.30.01",
+      "duration_seconds": 3.21,
+      "usage": {
+        "prompt_tokens": 149,
+        "completion_tokens": 428,
+        "total_tokens": 577,
+        "precached_prompt_tokens": 517
+      },
+      "response": {
+        "items": [
+          {
+            "item_type": "кардиган",
+            "category": "top",
+            "occasion": null,
+            "style": null,
+            "season": null,
+            "required_features": [
+              {
+                "attribute": "audience",
+                "values": [
+                  "мужской"
+                ]
+              },
+              {
+                "attribute": "cut",
+                "values": [
+                  "с пуговицами"
+                ]
+              }
+            ],
+            "preferred_features": [
+              {
+                "attribute": "color",
+                "values": [
+                  "серый"
+                ]
+              },
+              {
+                "attribute": "color",
+                "values": [
+                  "тёмно-зелёный"
+                ]
+              }
+            ],
+            "forbidden": [
+              "капюшон"
+            ],
+            "size": "50",
+            "max_price_rub": 5000
+          }
+        ]
+      }
+    }
+  ]
+}

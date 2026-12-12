@@ -1,0 +1,30 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "DEMO-04",
+      "baseline": [
+        {"product_id": "fictional-2"},
+        {"product_id": "fictional-1"},
+        {"product_id": "fictional-2", "variant_id": "duplicate"},
+        {"product_id": "fictional-0"}
+      ],
+      "structured": [
+        {"product_id": "fictional-3"},
+        {"product_id": "fictional-1"},
+        {"product_id": "fictional-0"}
+      ],
+      "labels": [
+        {"product_id": "fictional-0", "relevance": 0},
+        {"product_id": "fictional-1", "relevance": 2},
+        {"product_id": "fictional-2", "relevance": 1},
+        {"product_id": "fictional-3", "relevance": 2}
+      ]
+    },
+    {
+      "scenario_id": "DEMO-09",
+      "baseline": [{"product_id": "fictional-4"}],
+      "structured": [],
+      "labels": [{"product_id": "fictional-4", "relevance": 0}]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "DEMO-01-01": {
+    "product_id": "201337872",
+    "variant_id": null
+  },
+  "DEMO-01-02": {
+    "product_id": "137869767",
+    "variant_id": null
+  },
+  "DEMO-01-03": {
+    "product_id": "245095718",
+    "variant_id": null
+  },
+  "DEMO-02-01": {
+    "product_id": "309758212",
+    "variant_id": null
+  },
+  "DEMO-02-02": {
+    "product_id": "243433538",
+    "variant_id": null
+  },
+  "DEMO-02-03": {
+    "product_id": "257882343",
+    "variant_id": null
+  },
+  "DEMO-03-01": {
+    "product_id": "474794660",
+    "variant_id": null
+  },
+  "DEMO-03-02": {
+    "product_id": "234905115",
+    "variant_id": null
+  },
+  "DEMO-03-03": {
+    "product_id": "261413005",
+    "variant_id": null
+  },
+  "DEMO-03-04": {
+    "product_id": "1124238140",
+    "variant_id": null
+  },
+  "DEMO-05-01": {
+    "product_id": "201337872",
+    "variant_id": null
+  },
+  "DEMO-06-01": {
+    "product_id": "160585517",
+    "variant_id": null
+  },
+  "DEMO-06-02": {
+    "product_id": "153373282",
+    "variant_id": null
+  },
+  "DEMO-06-03": {
+    "product_id": "320837498",
+    "variant_id": null
+  },
+  "DEMO-06-04": {
+    "product_id": "821077417",
+    "variant_id": null
+  },
+  "DEMO-06-05": {
+    "product_id": "103643821",
+    "variant_id": null
+  },
+  "DEMO-07-01": {
+    "product_id": "234905115",
+    "variant_id": null
+  },
+  "DEMO-07-02": {
+    "product_id": "494838257",
+    "variant_id": null
+  },
+  "DEMO-07-03": {
+    "product_id": "261413005",
+    "variant_id": null
+  },
+  "DEMO-10-01": {
+    "product_id": "160585517",
+    "variant_id": null
+  }
+}

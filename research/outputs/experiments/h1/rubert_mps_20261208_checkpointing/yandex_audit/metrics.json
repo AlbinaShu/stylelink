@@ -1,0 +1,588 @@
+{
+  "RuBERT": {
+    "all": {
+      "rows": 300,
+      "direction_rows": 103,
+      "signal_f1": 0.8744186046511628,
+      "direction_macro_f1": 0.7996605443413953,
+      "four_class_macro_f1": 0.7887466784891005,
+      "accuracy": 0.8666666666666667,
+      "gold_distribution": {
+        "no_signal": 197,
+        "runs_large": 32,
+        "true_to_size": 34,
+        "runs_small": 37
+      },
+      "confusion_labels": [
+        "no_signal",
+        "true_to_size",
+        "runs_small",
+        "runs_large"
+      ],
+      "confusion_matrix": [
+        [
+          179,
+          16,
+          1,
+          1
+        ],
+        [
+          0,
+          34,
+          0,
+          0
+        ],
+        [
+          2,
+          3,
+          32,
+          0
+        ],
+        [
+          7,
+          7,
+          3,
+          15
+        ]
+      ]
+    },
+    "threshold": 0.6,
+    "coverage": 0.96,
+    "accepted": {
+      "rows": 288,
+      "direction_rows": 98,
+      "signal_f1": 0.900990099009901,
+      "direction_macro_f1": 0.8336231884057971,
+      "four_class_macro_f1": 0.8269608511252395,
+      "accuracy": 0.8958333333333334,
+      "gold_distribution": {
+        "no_signal": 190,
+        "runs_large": 30,
+        "true_to_size": 34,
+        "runs_small": 34
+      },
+      "confusion_labels": [
+        "no_signal",
+        "true_to_size",
+        "runs_small",
+        "runs_large"
+      ],
+      "confusion_matrix": [
+        [
+          177,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          34,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          32,
+          0
+        ],
+        [
+          6,
+          6,
+          3,
+          15
+        ]
+      ]
+    }
+  },
+  "B2": {
+    "all": {
+      "rows": 300,
+      "direction_rows": 103,
+      "signal_f1": 0.8372093023255814,
+      "direction_macro_f1": 0.7564722858840506,
+      "four_class_macro_f1": 0.746421277997365,
+      "accuracy": 0.83,
+      "gold_distribution": {
+        "no_signal": 197,
+        "runs_large": 32,
+        "true_to_size": 34,
+        "runs_small": 37
+      },
+      "confusion_labels": [
+        "no_signal",
+        "true_to_size",
+        "runs_small",
+        "runs_large"
+      ],
+      "confusion_matrix": [
+        [
+          175,
+          19,
+          1,
+          2
+        ],
+        [
+          3,
+          30,
+          1,
+          0
+        ],
+        [
+          4,
+          5,
+          28,
+          0
+        ],
+        [
+          6,
+          8,
+          2,
+          16
+        ]
+      ]
+    },
+    "threshold": 0.6,
+    "coverage": 0.5066666666666667,
+    "accepted": {
+      "rows": 152,
+      "direction_rows": 55,
+      "signal_f1": 0.9629629629629629,
+      "direction_macro_f1": 0.894450335807706,
+      "four_class_macro_f1": 0.9062119015156433,
+      "accuracy": 0.9539473684210527,
+      "gold_distribution": {
+        "true_to_size": 19,
+        "no_signal": 97,
+        "runs_large": 12,
+        "runs_small": 24
+      },
+      "confusion_labels": [
+        "no_signal",
+        "true_to_size",
+        "runs_small",
+        "runs_large"
+      ],
+      "confusion_matrix": [
+        [
+          96,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          19,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          22,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          8
+        ]
+      ]
+    }
+  },
+  "by_stratum": {
+    "fit_keyword": {
+      "RuBERT": {
+        "all": {
+          "rows": 89,
+          "direction_rows": 80,
+          "signal_f1": 0.9512195121951219,
+          "direction_macro_f1": 0.8479197994987469,
+          "four_class_macro_f1": 0.718931068931069,
+          "accuracy": 0.797752808988764,
+          "gold_distribution": {
+            "runs_large": 23,
+            "true_to_size": 21,
+            "runs_small": 36,
+            "no_signal": 9
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              3,
+              5,
+              0,
+              1
+            ],
+            [
+              0,
+              21,
+              0,
+              0
+            ],
+            [
+              1,
+              3,
+              32,
+              0
+            ],
+            [
+              1,
+              5,
+              2,
+              15
+            ]
+          ]
+        },
+        "threshold": 0.6,
+        "coverage": 0.9438202247191011,
+        "accepted": {
+          "rows": 84,
+          "direction_rows": 77,
+          "signal_f1": 0.9620253164556962,
+          "direction_macro_f1": 0.8732325216025139,
+          "four_class_macro_f1": 0.733036739380023,
+          "accuracy": 0.8333333333333334,
+          "gold_distribution": {
+            "runs_large": 23,
+            "true_to_size": 21,
+            "runs_small": 33,
+            "no_signal": 7
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              2,
+              4,
+              0,
+              1
+            ],
+            [
+              0,
+              21,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              32,
+              0
+            ],
+            [
+              1,
+              5,
+              2,
+              15
+            ]
+          ]
+        }
+      },
+      "B2": {
+        "all": {
+          "rows": 89,
+          "direction_rows": 80,
+          "signal_f1": 0.926829268292683,
+          "direction_macro_f1": 0.8023964339753814,
+          "four_class_macro_f1": 0.6077492909389461,
+          "accuracy": 0.7191011235955056,
+          "gold_distribution": {
+            "runs_large": 23,
+            "true_to_size": 21,
+            "runs_small": 36,
+            "no_signal": 9
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              1,
+              6,
+              0,
+              2
+            ],
+            [
+              0,
+              20,
+              1,
+              0
+            ],
+            [
+              3,
+              5,
+              28,
+              0
+            ],
+            [
+              1,
+              6,
+              1,
+              15
+            ]
+          ]
+        },
+        "threshold": 0.6,
+        "coverage": 0.550561797752809,
+        "accepted": {
+          "rows": 49,
+          "direction_rows": 47,
+          "signal_f1": 0.9787234042553191,
+          "direction_macro_f1": 0.9139874507190848,
+          "four_class_macro_f1": 0.7987946816065652,
+          "accuracy": 0.8979591836734694,
+          "gold_distribution": {
+            "runs_large": 10,
+            "true_to_size": 13,
+            "runs_small": 24,
+            "no_signal": 2
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              22,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              8
+            ]
+          ]
+        }
+      }
+    },
+    "random_no_keyword": {
+      "RuBERT": {
+        "all": {
+          "rows": 211,
+          "direction_rows": 23,
+          "signal_f1": 0.6274509803921569,
+          "direction_macro_f1": 0.30952380952380953,
+          "four_class_macro_f1": 0.40386343216531895,
+          "accuracy": 0.8957345971563981,
+          "gold_distribution": {
+            "no_signal": 188,
+            "true_to_size": 13,
+            "runs_large": 9,
+            "runs_small": 1
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              176,
+              11,
+              1,
+              0
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              6,
+              2,
+              1,
+              0
+            ]
+          ]
+        },
+        "threshold": 0.6,
+        "coverage": 0.966824644549763,
+        "accepted": {
+          "rows": 204,
+          "direction_rows": 21,
+          "signal_f1": 0.6818181818181818,
+          "direction_macro_f1": 0.32098765432098764,
+          "four_class_macro_f1": 0.42609890109890114,
+          "accuracy": 0.9215686274509803,
+          "gold_distribution": {
+            "no_signal": 183,
+            "true_to_size": 13,
+            "runs_large": 7,
+            "runs_small": 1
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              175,
+              8,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              1,
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      "B2": {
+        "all": {
+          "rows": 211,
+          "direction_rows": 23,
+          "signal_f1": 0.5490196078431373,
+          "direction_macro_f1": 0.3333333333333333,
+          "four_class_macro_f1": 0.4160802950773159,
+          "accuracy": 0.8767772511848341,
+          "gold_distribution": {
+            "no_signal": 188,
+            "true_to_size": 13,
+            "runs_large": 9,
+            "runs_small": 1
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              174,
+              13,
+              1,
+              0
+            ],
+            [
+              3,
+              10,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              2,
+              1,
+              1
+            ]
+          ]
+        },
+        "threshold": 0.6,
+        "coverage": 0.4881516587677725,
+        "accepted": {
+          "rows": 103,
+          "direction_rows": 8,
+          "signal_f1": 0.8571428571428571,
+          "direction_macro_f1": 0.3333333333333333,
+          "four_class_macro_f1": 0.49739583333333337,
+          "accuracy": 0.9805825242718447,
+          "gold_distribution": {
+            "true_to_size": 6,
+            "no_signal": 95,
+            "runs_large": 2
+          },
+          "confusion_labels": [
+            "no_signal",
+            "true_to_size",
+            "runs_small",
+            "runs_large"
+          ],
+          "confusion_matrix": [
+            [
+              95,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "freeze_manifest_sha256": "2d771362a0f66646663be3a2ea6ac99ed32152b32c9bb1845f4b3b5f075f8441",
+  "input_sha256": {
+    "audit": "074026cc77f0cb5437a81f96fa35cc636781db07ad74584cd5f5584a251faa9e",
+    "b2_audit": "7e2c61fc86fcb296aaee1b9d58181f0470ffa5c1ab7ccf33be72800c9f415a67"
+  }
+}

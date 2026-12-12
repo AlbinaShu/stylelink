@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "dataset_id": "h1_synthetic_smoke_v1",
+    "dataset_kind": "synthetic",
+    "review_model_version": "synthetic_predictions",
+    "informativeness_model_version": "synthetic_predictions"
+  },
+  "profiles": [
+    {
+      "participant_id": "demo-01",
+      "measurements_cm": {"chest": 87, "waist": 78, "hips": 102},
+      "preferred_fit": {"top": "regular", "bottom": "regular"}
+    }
+  ],
+  "products": [
+    {
+      "product_id": "demo-top-up",
+      "category": "top",
+      "marketplace": "synthetic",
+      "declared_fit": "regular",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": {"kind": "body_cm", "reference": "synthetic chart", "captured_on": "2026-12-07", "rows": [
+        {"size": "42", "limits_cm": {"chest": [80, 84]}},
+        {"size": "44", "limits_cm": {"chest": [85, 88]}},
+        {"size": "46", "limits_cm": {"chest": [89, 92]}}
+      ]},
+      "available_sizes": ["42", "44", "46"],
+      "reviews": [
+        {"dedup_key": "up-1", "eligibility": "sizing", "confidence": 0.90, "label": "runs_small", "informativeness": "high", "direction_probs": {"true_to_size": 0.06, "runs_small": 0.90, "runs_large": 0.04}}
+      ]
+    },
+    {
+      "product_id": "demo-bottom-weight",
+      "category": "bottom",
+      "marketplace": "synthetic",
+      "declared_fit": "regular",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": {"kind": "body_cm", "reference": "synthetic chart", "captured_on": "2026-12-07", "rows": [
+        {"size": "44", "limits_cm": {"waist": [68, 74], "hips": [92, 98]}},
+        {"size": "46", "limits_cm": {"waist": [75, 79], "hips": [99, 104]}},
+        {"size": "48", "limits_cm": {"waist": [80, 84], "hips": [105, 110]}}
+      ]},
+      "available_sizes": ["44", "46", "48"],
+      "reviews": [
+        {"dedup_key": "weight-1", "eligibility": "sizing", "confidence": 0.94, "label": "runs_small", "informativeness": "high", "direction_probs": {"true_to_size": 0.03, "runs_small": 0.94, "runs_large": 0.03}},
+        {"dedup_key": "weight-2", "eligibility": "sizing", "confidence": 0.94, "label": "runs_large", "informativeness": "not_high", "direction_probs": {"true_to_size": 0.03, "runs_small": 0.03, "runs_large": 0.94}}
+      ]
+    },
+    {
+      "product_id": "demo-top-conflict",
+      "category": "top",
+      "marketplace": "synthetic",
+      "declared_fit": "oversize",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": {"kind": "body_cm", "reference": "synthetic chart", "captured_on": "2026-12-07", "rows": [
+        {"size": "42", "limits_cm": {"chest": [80, 84]}},
+        {"size": "44", "limits_cm": {"chest": [85, 88]}},
+        {"size": "46", "limits_cm": {"chest": [89, 92]}}
+      ]},
+      "available_sizes": ["42", "44", "46"],
+      "reviews": [
+        {"dedup_key": "conflict-1", "eligibility": "sizing", "confidence": 0.94, "label": "runs_small", "informativeness": "high", "direction_probs": {"true_to_size": 0.03, "runs_small": 0.94, "runs_large": 0.03}},
+        {"dedup_key": "conflict-2", "eligibility": "sizing", "confidence": 0.94, "label": "runs_large", "informativeness": "high", "direction_probs": {"true_to_size": 0.03, "runs_small": 0.03, "runs_large": 0.94}}
+      ]
+    },
+    {
+      "product_id": "demo-bottom-insufficient",
+      "category": "bottom",
+      "marketplace": "synthetic",
+      "declared_fit": "regular",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": {"kind": "body_cm", "reference": "synthetic chart", "captured_on": "2026-12-07", "rows": [
+        {"size": "44", "limits_cm": {"waist": [68, 74], "hips": [92, 98]}},
+        {"size": "46", "limits_cm": {"waist": [75, 79], "hips": [99, 104]}},
+        {"size": "48", "limits_cm": {"waist": [80, 84], "hips": [105, 110]}}
+      ]},
+      "available_sizes": ["44", "46", "48"],
+      "reviews": [
+        {"dedup_key": "insufficient-1", "eligibility": "style_or_length"},
+        {"dedup_key": "insufficient-2", "eligibility": "sizing", "confidence": 0.55, "label": "runs_small"}
+      ]
+    },
+    {
+      "product_id": "demo-top-unavailable",
+      "category": "top",
+      "marketplace": "synthetic",
+      "declared_fit": "regular",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": {"kind": "body_cm", "reference": "synthetic chart", "captured_on": "2026-12-07", "rows": [
+        {"size": "42", "limits_cm": {"chest": [80, 84]}},
+        {"size": "44", "limits_cm": {"chest": [85, 88]}},
+        {"size": "46", "limits_cm": {"chest": [89, 92]}}
+      ]},
+      "available_sizes": ["44", "46"],
+      "reviews": [
+        {"dedup_key": "unavailable-1", "eligibility": "sizing", "confidence": 0.94, "label": "runs_large", "informativeness": "high", "direction_probs": {"true_to_size": 0.03, "runs_small": 0.03, "runs_large": 0.94}}
+      ]
+    },
+    {
+      "product_id": "demo-top-no-chart",
+      "category": "top",
+      "marketplace": "synthetic",
+      "declared_fit": "regular",
+      "availability_reference": "synthetic snapshot",
+      "availability_captured_on": "2026-12-07",
+      "reviews_reference": "synthetic smoke predictions",
+      "chart": null,
+      "available_sizes": ["44", "46"],
+      "reviews": []
+    }
+  ],
+  "pairs": [
+    {"pair_id": "demo-1", "participant_id": "demo-01", "product_id": "demo-top-up"},
+    {"pair_id": "demo-2", "participant_id": "demo-01", "product_id": "demo-bottom-weight"},
+    {"pair_id": "demo-3", "participant_id": "demo-01", "product_id": "demo-top-conflict"},
+    {"pair_id": "demo-4", "participant_id": "demo-01", "product_id": "demo-bottom-insufficient"},
+    {"pair_id": "demo-5", "participant_id": "demo-01", "product_id": "demo-top-unavailable"},
+    {"pair_id": "demo-6", "participant_id": "demo-01", "product_id": "demo-top-no-chart"}
+  ]
+}

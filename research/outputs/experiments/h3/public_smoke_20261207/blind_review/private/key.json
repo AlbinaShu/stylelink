@@ -1,0 +1,25 @@
+{
+  "snapshot_id": "h3-wb-mixed-dates-visual-smoke-20261207",
+  "annotation_seed": 2026,
+  "scenario_count": 1,
+  "methods": {
+    "fashionclip: patrickjohncyh/fashion-clip": {
+      "H3-SMOKE": {
+        "status": "chosen",
+        "review_id": "R0002"
+      }
+    },
+    "vlm: Qwen/Qwen3.5-4B (json)": {
+      "H3-SMOKE": {
+        "status": "chosen",
+        "review_id": "R0001"
+      }
+    },
+    "vlm: Qwen/Qwen3.5-4B (choice_logits)": {
+      "H3-SMOKE": {
+        "status": "chosen",
+        "review_id": "R0002"
+      }
+    }
+  }
+}

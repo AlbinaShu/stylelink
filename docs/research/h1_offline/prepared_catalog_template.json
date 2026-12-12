@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "dataset_id": "",
+    "dataset_kind": "prepared_catalog",
+    "review_model_version": null,
+    "informativeness_model_version": null
+  },
+  "profiles": [
+    {
+      "participant_id": "participant-01",
+      "measurements_cm": {"chest": null, "waist": null, "hips": null, "height": null},
+      "preferred_fit": {"top": "", "bottom": ""}
+    }
+  ],
+  "products": [
+    {
+      "product_id": "product-01",
+      "category": "top",
+      "marketplace": "",
+      "declared_fit": "",
+      "availability_reference": "",
+      "availability_captured_on": "",
+      "reviews_reference": null,
+      "chart": {"kind": "body_cm", "reference": "", "captured_on": "", "rows": []},
+      "available_sizes": [],
+      "reviews": []
+    }
+  ],
+  "pairs": [
+    {"pair_id": "pair-01", "participant_id": "participant-01", "product_id": "product-01"}
+  ]
+}

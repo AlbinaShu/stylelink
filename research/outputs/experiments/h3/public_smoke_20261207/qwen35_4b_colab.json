@@ -1,0 +1,32 @@
+{
+  "snapshot_id": "h3-wb-mixed-dates-visual-smoke-20261207",
+  "seed": 42,
+  "method": "vlm",
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "device": "colab-cuda",
+  "date": "2026-12-08",
+  "answer_protocol": "json",
+  "choices": [
+    {
+      "scenario_id": "H3-SMOKE",
+      "status": "chosen",
+      "outfit_id": "H3-SMOKE-3",
+      "raw_output": "{\"outfit_id\":\"H3-SMOKE-3\"}\n",
+      "seconds": 32.11
+    }
+  ],
+  "fashionclip_scores_same_runtime": {
+    "H3-SMOKE-1": 0.6391405334075292,
+    "H3-SMOKE-2": 0.6305292338132858,
+    "H3-SMOKE-3": 0.6303680797417959
+  },
+  "photo_sha256": {
+    "249098494": "bd0bb9375df20e4ae62a59b14b1d92035cdcfb1e54564775f38ab45e98dd7498",
+    "1124238140": "c61528127aa10b9bb105b848cc34d590a3d3a5e3a88234fb98fbf127a92d56cd",
+    "160585517": "fe7803dcd912db7d95b74a275b331707fba582d9e775d322dfa0663d0fedcd0d",
+    "261413005": "c7f3fbf5781f8e47888674a603e84a906b934c92e38e16447ec80d18659da2e7",
+    "320837498": "6a9238c1c887d79667fb7ecfe04fb24f543150043488683a87cec3a4c303d07a",
+    "1589145522": "67f270586408155d20e110166175381b93badccd58d72d0fedc956a384a88047"
+  }
+}

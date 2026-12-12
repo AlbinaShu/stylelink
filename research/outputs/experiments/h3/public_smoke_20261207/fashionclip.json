@@ -1,0 +1,22 @@
+{
+  "snapshot_id": "h3-wb-mixed-dates-visual-smoke-20261207",
+  "seed": 42,
+  "method": "fashionclip",
+  "model": "patrickjohncyh/fashion-clip",
+  "revision": "7e3ba62ce16b379a1ab479346b66f192e76f51b7",
+  "device": "cpu",
+  "load_seconds": 3.716,
+  "choices": [
+    {
+      "scenario_id": "H3-SMOKE",
+      "status": "chosen",
+      "outfit_id": "H3-SMOKE-1",
+      "scores": {
+        "H3-SMOKE-1": 0.639164290825526,
+        "H3-SMOKE-2": 0.6304950644572576,
+        "H3-SMOKE-3": 0.630353323618571
+      },
+      "seconds": 0.318
+    }
+  ]
+}

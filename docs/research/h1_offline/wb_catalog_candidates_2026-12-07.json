@@ -1,0 +1,111 @@
+{
+  "metadata": {
+    "dataset_id": "h1_wb_candidate_charts_2026-12-07",
+    "dataset_kind": "prepared_catalog",
+    "stage": "public_chart_verified_regional_stock_unverified",
+    "review_model_version": null,
+    "informativeness_model_version": null
+  },
+  "profiles": [],
+  "products": [
+    {
+      "product_id": "9176946",
+      "item_group_id_in_wb_snapshot": "209600505",
+      "category": "top",
+      "marketplace": "wildberries",
+      "seller": "UZcotton",
+      "declared_fit": "A-line",
+      "availability_reference": "https://www.wildberries.ru/catalog/9176946/detail.aspx",
+      "availability_captured_on": "2026-12-07",
+      "availability_state": "listed_on_public_card_stock_unverified",
+      "visible_size_labels": ["38-40", "40-42", "42-44", "44-46", "46-48", "48-50", "50-52", "52-54"],
+      "available_sizes": [],
+      "reviews_reference": null,
+      "reviews": [],
+      "chart": {"kind": "body_cm", "reference": "https://www.wildberries.ru/catalog/9176946/detail.aspx", "captured_on": "2026-12-07", "rows": [
+        {"size": "38-40", "seller_label": "XXS", "limits_cm": {"chest": [74, 82]}},
+        {"size": "40-42", "seller_label": "XS", "limits_cm": {"chest": [78, 86]}},
+        {"size": "42-44", "seller_label": "S", "limits_cm": {"chest": [82, 90]}},
+        {"size": "44-46", "seller_label": "M", "limits_cm": {"chest": [86, 94]}},
+        {"size": "46-48", "seller_label": "L", "limits_cm": {"chest": [90, 98]}},
+        {"size": "48-50", "seller_label": "XL", "limits_cm": {"chest": [94, 102]}},
+        {"size": "50-52", "seller_label": "XXL", "limits_cm": {"chest": [98, 106]}},
+        {"size": "52-54", "seller_label": "3XL", "limits_cm": {"chest": [102, 110]}}
+      ]}
+    },
+    {
+      "product_id": "103643821",
+      "item_group_id_in_wb_snapshot": "2216330140",
+      "category": "top",
+      "marketplace": "wildberries",
+      "seller": "Red Flag",
+      "declared_fit": "straight",
+      "availability_reference": "https://www.wildberries.ru/catalog/103643821/detail.aspx",
+      "availability_captured_on": "2026-12-07",
+      "availability_state": "listed_on_public_card_stock_unverified",
+      "visible_size_labels": ["42", "44", "46", "48", "50"],
+      "available_sizes": [],
+      "reviews_reference": null,
+      "reviews": [],
+      "chart": {"kind": "body_cm", "reference": "https://www.wildberries.ru/catalog/103643821/detail.aspx", "captured_on": "2026-12-07", "rows": [
+        {"size": "42", "seller_label": "XS", "limits_cm": {"chest": [82, 86]}},
+        {"size": "44", "seller_label": "S", "limits_cm": {"chest": [86, 90]}},
+        {"size": "46", "seller_label": "M", "limits_cm": {"chest": [90, 94]}},
+        {"size": "48", "seller_label": "L", "limits_cm": {"chest": [94, 98]}},
+        {"size": "50", "seller_label": "XL", "limits_cm": {"chest": [98, 102]}}
+      ]}
+    },
+    {
+      "product_id": "192355401",
+      "item_group_id_in_wb_snapshot": "174739639",
+      "category": "bottom",
+      "marketplace": "wildberries",
+      "seller": "BEPROOF",
+      "declared_fit": "tapered, elastic waist",
+      "availability_reference": "https://www.wildberries.ru/catalog/192355401/detail.aspx",
+      "availability_captured_on": "2026-12-07",
+      "availability_state": "listed_on_public_card_stock_unverified",
+      "visible_size_labels": ["46-164", "48-164", "50-164", "52-164", "54-164", "56-164", "58-164", "60-164", "62-164", "64-164", "66-164"],
+      "available_sizes": [],
+      "reviews_reference": null,
+      "reviews": [],
+      "chart": {"kind": "body_cm", "reference": "https://www.wildberries.ru/catalog/192355401/detail.aspx", "captured_on": "2026-12-07", "eligible_height_cm": [164, 170], "rows": [
+        {"size": "46-164", "limits_cm": {"waist": [70, 74], "hips": [98, 102]}},
+        {"size": "48-164", "limits_cm": {"waist": [74, 78], "hips": [102, 104]}},
+        {"size": "50-164", "limits_cm": {"waist": [78, 82], "hips": [104, 108]}},
+        {"size": "52-164", "limits_cm": {"waist": [82, 86], "hips": [108, 112]}},
+        {"size": "54-164", "limits_cm": {"waist": [86, 90], "hips": [112, 116]}},
+        {"size": "56-164", "limits_cm": {"waist": [90, 94], "hips": [116, 120]}},
+        {"size": "58-164", "limits_cm": {"waist": [94, 98], "hips": [120, 124]}},
+        {"size": "60-164", "limits_cm": {"waist": [98, 102], "hips": [124, 128]}},
+        {"size": "62-164", "limits_cm": {"waist": [102, 106], "hips": [128, 132]}},
+        {"size": "64-164", "limits_cm": {"waist": [106, 110], "hips": [132, 136]}},
+        {"size": "66-164", "limits_cm": {"waist": [110, 114], "hips": [136, 140]}}
+      ]}
+    },
+    {
+      "product_id": "519124359",
+      "item_group_id_in_wb_snapshot": null,
+      "category": "bottom",
+      "marketplace": "wildberries",
+      "seller": "POLARIS STYLE",
+      "declared_fit": "tapered",
+      "availability_reference": "https://www.wildberries.ru/catalog/519124359/detail.aspx",
+      "availability_captured_on": "2026-12-07",
+      "availability_state": "listed_on_public_card_stock_unverified",
+      "visible_size_labels": ["42", "44", "46", "48", "50", "52"],
+      "available_sizes": [],
+      "reviews_reference": null,
+      "reviews": [],
+      "chart": {"kind": "body_cm", "reference": "https://www.wildberries.ru/catalog/519124359/detail.aspx", "captured_on": "2026-12-07", "rows": [
+        {"size": "42", "limits_cm": {"waist": [62, 66], "hips": [90, 94]}},
+        {"size": "44", "limits_cm": {"waist": [66, 70], "hips": [94, 98]}},
+        {"size": "46", "limits_cm": {"waist": [70, 74], "hips": [98, 102]}},
+        {"size": "48", "limits_cm": {"waist": [74, 78], "hips": [102, 104]}},
+        {"size": "50", "limits_cm": {"waist": [78, 82], "hips": [104, 108]}},
+        {"size": "52", "limits_cm": {"waist": [82, 86], "hips": [108, 112]}}
+      ]}
+    }
+  ],
+  "pairs": []
+}

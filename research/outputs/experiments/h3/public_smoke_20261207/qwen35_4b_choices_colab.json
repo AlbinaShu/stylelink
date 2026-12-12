@@ -1,0 +1,25 @@
+{
+  "snapshot_id": "h3-wb-mixed-dates-visual-smoke-20261207",
+  "seed": 42,
+  "method": "vlm",
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "device": "colab-cuda",
+  "date": "2026-12-08",
+  "answer_protocol": "choice_logits",
+  "choices": [
+    {
+      "scenario_id": "H3-SMOKE",
+      "status": "chosen",
+      "outfit_id": "H3-SMOKE-1",
+      "label": "A",
+      "relative_scores": {
+        "A": 0.8572865724563599,
+        "B": 0.10238828510046005,
+        "C": 0.035384442657232285,
+        "N": 0.004940775688737631
+      },
+      "seconds": 41.263
+    }
+  ]
+}
