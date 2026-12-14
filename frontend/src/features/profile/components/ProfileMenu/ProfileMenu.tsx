@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { Button, Card, List, message } from 'antd';
+import { Button, Card, List } from 'antd';
 import {
   HeartOutlined,
   QuestionCircleOutlined,
@@ -36,12 +36,7 @@ function ProfileMenu() {
 
   const handleClick = (key: string) => {
     if (key === 'favorites') {
-      void message.open({
-        type: 'info',
-        content: t('Избранное скоро появится. Мы уже работаем над этой функцией.'),
-        duration: 3,
-        icon: <HeartOutlined style={{ color: 'var(--primary)' }} />,
-      });
+      navigate('/favorites');
       return;
     }
 

@@ -15,6 +15,28 @@
         rgba(76, 42, 30, 0.035);
 }
 
+.card.expanded {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.expanded:hover { box-shadow: none; }
+.expanded .layout { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: 24px; }
+.expanded .imageWrapper { width: 100% !important; height: clamp(210px, 25vw, 340px) !important; background: #fff; }
+.expanded .image { width: 100% !important; height: 100% !important; object-fit: contain; }
+.expanded .name { font-size: 20px; line-height: 1.35; display: block; overflow: visible; }
+.expanded .price { font-size: 20px; line-height: 1.5; }
+.expanded .fitLabel, .expanded .fitLabel > span:last-child { white-space: normal; }
+.fitExplanation { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+
+@media (max-width: 640px) {
+    .expanded .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .expanded .imageWrapper { width: 100% !important; height: min(320px, 72vw) !important; }
+    .expanded .name { font-size: 17px; }
+}
+
 .layout {
     display: grid;
     grid-template-columns: 82px minmax(0, 1fr);

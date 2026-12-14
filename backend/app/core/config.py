@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     marketplace_review_limit: int = Field(default=20, ge=1, le=20)
     marketplace_review_max_pages: int = Field(default=2, ge=1, le=10)
     outfit_count: int = Field(default=3, ge=1, le=5)
+    # Presentation is independent of the existing size_shift_v1 experiment.
+    outfit_results_layout: Literal["collage", "cards", "ab"] = "collage"
+    polza_api_key: SecretStr = SecretStr("")
 
     # FashionCLIP ML service
     fashion_clip_url: str = "http://127.0.0.1:8001"

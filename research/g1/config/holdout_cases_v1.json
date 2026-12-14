@@ -1,0 +1,1142 @@
+[
+  {
+    "case": 1,
+    "params": {
+      "gender": "female",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 162,
+      "weight": 56,
+      "chest": 87,
+      "waist": 69,
+      "hips": 95,
+      "shoe_size": 36
+    }
+  },
+  {
+    "case": 2,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 187,
+      "weight": 93,
+      "chest": 111,
+      "waist": 95,
+      "hips": 111,
+      "shoe_size": 45
+    }
+  },
+  {
+    "case": 3,
+    "params": {
+      "gender": "female",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Удобный комплект для весенней поездки",
+      "height": 181,
+      "weight": 81,
+      "chest": 103,
+      "waist": 85,
+      "hips": 111,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 4,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 191,
+      "weight": 102,
+      "chest": 118,
+      "waist": 102,
+      "hips": 118,
+      "shoe_size": 46
+    }
+  },
+  {
+    "case": 5,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Удобный комплект для весенней поездки",
+      "height": 174,
+      "weight": 73,
+      "chest": 97,
+      "waist": 81,
+      "hips": 99,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 6,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 186,
+      "weight": 88,
+      "chest": 108,
+      "waist": 92,
+      "hips": 110,
+      "shoe_size": 44
+    }
+  },
+  {
+    "case": 7,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 164,
+      "weight": 57,
+      "chest": 88,
+      "waist": 70,
+      "hips": 96,
+      "shoe_size": 36
+    }
+  },
+  {
+    "case": 8,
+    "params": {
+      "gender": "male",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Весенний образ для вечерней встречи",
+      "height": 189,
+      "weight": 92,
+      "chest": 110,
+      "waist": 94,
+      "hips": 110,
+      "shoe_size": 45
+    }
+  },
+  {
+    "case": 9,
+    "params": {
+      "gender": "male",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 172,
+      "weight": 67,
+      "chest": 93,
+      "waist": 77,
+      "hips": 95,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 10,
+    "params": {
+      "gender": "female",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 182,
+      "weight": 82,
+      "chest": 104,
+      "waist": 86,
+      "hips": 112,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 11,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Образ для осенней поездки",
+      "height": 185,
+      "weight": 87,
+      "chest": 107,
+      "waist": 91,
+      "hips": 109,
+      "shoe_size": 44
+    }
+  },
+  {
+    "case": 12,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Осенний комплект для учебы",
+      "height": 168,
+      "weight": 60,
+      "chest": 89,
+      "waist": 71,
+      "hips": 97,
+      "shoe_size": 37
+    }
+  },
+  {
+    "case": 13,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Осенний деловой образ",
+      "height": 169,
+      "weight": 66,
+      "chest": 92,
+      "waist": 76,
+      "hips": 94,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 14,
+    "params": {
+      "gender": "female",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Летний офисный образ",
+      "height": 173,
+      "weight": 70,
+      "chest": 98,
+      "waist": 80,
+      "hips": 106,
+      "shoe_size": 39
+    }
+  },
+  {
+    "case": 15,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Образ для осенней поездки",
+      "height": 191,
+      "weight": 101,
+      "chest": 117,
+      "waist": 101,
+      "hips": 117,
+      "shoe_size": 46
+    }
+  },
+  {
+    "case": 16,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 181,
+      "weight": 83,
+      "chest": 105,
+      "waist": 87,
+      "hips": 113,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 17,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Осенний комплект для учебы",
+      "height": 178,
+      "weight": 81,
+      "chest": 103,
+      "waist": 85,
+      "hips": 111,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 18,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Комплект для летней экскурсии",
+      "height": 182,
+      "weight": 81,
+      "chest": 103,
+      "waist": 85,
+      "hips": 111,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 19,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 164,
+      "weight": 55,
+      "chest": 86,
+      "waist": 68,
+      "hips": 94,
+      "shoe_size": 36
+    }
+  },
+  {
+    "case": 20,
+    "params": {
+      "gender": "male",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Летний офисный образ",
+      "height": 181,
+      "weight": 82,
+      "chest": 104,
+      "waist": 88,
+      "hips": 106,
+      "shoe_size": 43
+    }
+  },
+  {
+    "case": 21,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Образ для весенней прогулки в городе",
+      "height": 170,
+      "weight": 67,
+      "chest": 94,
+      "waist": 76,
+      "hips": 102,
+      "shoe_size": 38
+    }
+  },
+  {
+    "case": 22,
+    "params": {
+      "gender": "female",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 160,
+      "weight": 52,
+      "chest": 84,
+      "waist": 66,
+      "hips": 92,
+      "shoe_size": 35
+    }
+  },
+  {
+    "case": 23,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Осенний деловой образ",
+      "height": 183,
+      "weight": 88,
+      "chest": 108,
+      "waist": 92,
+      "hips": 110,
+      "shoe_size": 44
+    }
+  },
+  {
+    "case": 24,
+    "params": {
+      "gender": "female",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Осенний деловой образ",
+      "height": 177,
+      "weight": 75,
+      "chest": 99,
+      "waist": 81,
+      "hips": 107,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 25,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Весенний образ для вечерней встречи",
+      "height": 180,
+      "weight": 78,
+      "chest": 100,
+      "waist": 84,
+      "hips": 102,
+      "shoe_size": 43
+    }
+  },
+  {
+    "case": 26,
+    "params": {
+      "gender": "female",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Удобный комплект для весенней поездки",
+      "height": 176,
+      "weight": 75,
+      "chest": 99,
+      "waist": 81,
+      "hips": 107,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 27,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Комплект для летней экскурсии",
+      "height": 161,
+      "weight": 56,
+      "chest": 87,
+      "waist": 69,
+      "hips": 95,
+      "shoe_size": 36
+    }
+  },
+  {
+    "case": 28,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 177,
+      "weight": 73,
+      "chest": 97,
+      "waist": 81,
+      "hips": 99,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 29,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Весенний образ для вечерней встречи",
+      "height": 165,
+      "weight": 59,
+      "chest": 88,
+      "waist": 70,
+      "hips": 96,
+      "shoe_size": 37
+    }
+  },
+  {
+    "case": 30,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Удобный комплект для весенней поездки",
+      "height": 176,
+      "weight": 76,
+      "chest": 100,
+      "waist": 84,
+      "hips": 102,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 31,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 168,
+      "weight": 65,
+      "chest": 91,
+      "waist": 75,
+      "hips": 93,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 32,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Теплая одежда для учебы зимой",
+      "height": 158,
+      "weight": 52,
+      "chest": 84,
+      "waist": 66,
+      "hips": 92,
+      "shoe_size": 35
+    }
+  },
+  {
+    "case": 33,
+    "params": {
+      "gender": "female",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Осенний комплект для учебы",
+      "height": 172,
+      "weight": 66,
+      "chest": 93,
+      "waist": 75,
+      "hips": 101,
+      "shoe_size": 38
+    }
+  },
+  {
+    "case": 34,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Теплый комплект для зимней прогулки",
+      "height": 168,
+      "weight": 57,
+      "chest": 86,
+      "waist": 68,
+      "hips": 94,
+      "shoe_size": 37
+    }
+  },
+  {
+    "case": 35,
+    "params": {
+      "gender": "female",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 168,
+      "weight": 64,
+      "chest": 91,
+      "waist": 73,
+      "hips": 99,
+      "shoe_size": 38
+    }
+  },
+  {
+    "case": 36,
+    "params": {
+      "gender": "male",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Образ для осенней поездки",
+      "height": 186,
+      "weight": 86,
+      "chest": 106,
+      "waist": 90,
+      "hips": 108,
+      "shoe_size": 44
+    }
+  },
+  {
+    "case": 37,
+    "params": {
+      "gender": "female",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Весенний комплект для работы",
+      "height": 161,
+      "weight": 56,
+      "chest": 87,
+      "waist": 69,
+      "hips": 95,
+      "shoe_size": 36
+    }
+  },
+  {
+    "case": 38,
+    "params": {
+      "gender": "male",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "study",
+      "prompt": "Осенний комплект для учебы",
+      "height": 189,
+      "weight": 93,
+      "chest": 111,
+      "waist": 95,
+      "hips": 111,
+      "shoe_size": 45
+    }
+  },
+  {
+    "case": 39,
+    "params": {
+      "gender": "male",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 189,
+      "weight": 96,
+      "chest": 114,
+      "waist": 98,
+      "hips": 114,
+      "shoe_size": 45
+    }
+  },
+  {
+    "case": 40,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 178,
+      "weight": 82,
+      "chest": 104,
+      "waist": 88,
+      "hips": 106,
+      "shoe_size": 43
+    }
+  },
+  {
+    "case": 41,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Комплект для летней экскурсии",
+      "height": 176,
+      "weight": 77,
+      "chest": 101,
+      "waist": 83,
+      "hips": 109,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 42,
+    "params": {
+      "gender": "female",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 156,
+      "weight": 48,
+      "chest": 80,
+      "waist": 62,
+      "hips": 88,
+      "shoe_size": 35
+    }
+  },
+  {
+    "case": 43,
+    "params": {
+      "gender": "female",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Легкий комплект для летней прогулки",
+      "height": 180,
+      "weight": 81,
+      "chest": 103,
+      "waist": 85,
+      "hips": 111,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 44,
+    "params": {
+      "gender": "male",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Образ для весенней прогулки в городе",
+      "height": 175,
+      "weight": 73,
+      "chest": 97,
+      "waist": 81,
+      "hips": 99,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 45,
+    "params": {
+      "gender": "female",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Легкий комплект для летней прогулки",
+      "height": 181,
+      "weight": 80,
+      "chest": 102,
+      "waist": 84,
+      "hips": 110,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 46,
+    "params": {
+      "gender": "male",
+      "budget": 20000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Теплый комплект для зимней прогулки",
+      "height": 174,
+      "weight": 67,
+      "chest": 93,
+      "waist": 77,
+      "hips": 95,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 47,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Весенний комплект для работы",
+      "height": 176,
+      "weight": 72,
+      "chest": 96,
+      "waist": 80,
+      "hips": 98,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 48,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Весенний образ для вечерней встречи",
+      "height": 165,
+      "weight": 59,
+      "chest": 88,
+      "waist": 70,
+      "hips": 96,
+      "shoe_size": 37
+    }
+  },
+  {
+    "case": 49,
+    "params": {
+      "gender": "female",
+      "budget": 10000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Зимний комплект для работы и дороги в офис",
+      "height": 179,
+      "weight": 82,
+      "chest": 104,
+      "waist": 86,
+      "hips": 112,
+      "shoe_size": 41
+    }
+  },
+  {
+    "case": 50,
+    "params": {
+      "gender": "female",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Теплый комплект для зимней прогулки",
+      "height": 172,
+      "weight": 63,
+      "chest": 90,
+      "waist": 72,
+      "hips": 98,
+      "shoe_size": 38
+    }
+  },
+  {
+    "case": 51,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 184,
+      "weight": 86,
+      "chest": 106,
+      "waist": 90,
+      "hips": 108,
+      "shoe_size": 44
+    }
+  },
+  {
+    "case": 52,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Образ для весенней прогулки в городе",
+      "height": 179,
+      "weight": 81,
+      "chest": 103,
+      "waist": 87,
+      "hips": 105,
+      "shoe_size": 43
+    }
+  },
+  {
+    "case": 53,
+    "params": {
+      "gender": "male",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Осенний деловой образ",
+      "height": 191,
+      "weight": 101,
+      "chest": 117,
+      "waist": 101,
+      "hips": 117,
+      "shoe_size": 46
+    }
+  },
+  {
+    "case": 54,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "business",
+      "occasion": "work",
+      "prompt": "Летний офисный образ",
+      "height": 156,
+      "weight": 52,
+      "chest": 84,
+      "waist": 66,
+      "hips": 92,
+      "shoe_size": 35
+    }
+  },
+  {
+    "case": 55,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Комплект для летней экскурсии",
+      "height": 176,
+      "weight": 75,
+      "chest": 99,
+      "waist": 81,
+      "hips": 107,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 56,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "autumn",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Образ для осенней поездки",
+      "height": 170,
+      "weight": 64,
+      "chest": 90,
+      "waist": 74,
+      "hips": 92,
+      "shoe_size": 40
+    }
+  },
+  {
+    "case": 57,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "summer",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Образ для летнего ужина",
+      "height": 193,
+      "weight": 100,
+      "chest": 116,
+      "waist": 100,
+      "hips": 116,
+      "shoe_size": 46
+    }
+  },
+  {
+    "case": 58,
+    "params": {
+      "gender": "male",
+      "budget": 40000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "winter",
+      "style": "casual",
+      "occasion": "travel",
+      "prompt": "Практичный образ для зимней поездки",
+      "height": 176,
+      "weight": 72,
+      "chest": 96,
+      "waist": 80,
+      "hips": 98,
+      "shoe_size": 42
+    }
+  },
+  {
+    "case": 59,
+    "params": {
+      "gender": "female",
+      "budget": 5000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "casual",
+      "occasion": "walk",
+      "prompt": "Образ для весенней прогулки в городе",
+      "height": 173,
+      "weight": 66,
+      "chest": 94,
+      "waist": 76,
+      "hips": 102,
+      "shoe_size": 39
+    }
+  },
+  {
+    "case": 60,
+    "params": {
+      "gender": "male",
+      "budget": 15000,
+      "city": "Москва",
+      "wb_pickup_point_id": 50167541,
+      "season": "spring",
+      "style": "evening",
+      "occasion": "party",
+      "prompt": "Весенний образ для вечерней встречи",
+      "height": 178,
+      "weight": 75,
+      "chest": 99,
+      "waist": 83,
+      "hips": 101,
+      "shoe_size": 42
+    }
+  }
+]

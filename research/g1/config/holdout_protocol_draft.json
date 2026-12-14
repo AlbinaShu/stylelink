@@ -1,0 +1,33 @@
+{
+  "protocol_version": "g1_holdout_draft_v1",
+  "status": "draft_not_frozen_not_run",
+  "development_reference": "284ba5e19fb6c2bc4b4d9679abaa0291bfc5d65c",
+  "target_pairs": 60,
+  "sample": {
+    "type": "synthetic requests drawn from a prespecified design, not actual users",
+    "seasons": ["spring", "summer", "autumn", "winter"],
+    "gender": ["female", "male"],
+    "requirements": "Freeze distribution, budgets, profiles, seed and all requests before collecting outcomes. One new plan per request. Record shared queries and SKU overlap. Do not select on feasibility or outcome.",
+    "remaining_decisions": ["exact sampling distribution and seed", "fixed sample manifest", "approved WB and GigaChat cost ceiling", "code and model checksums, environment and replay rules"]
+  },
+  "comparison": {
+    "arms": ["fixed", "adaptive"],
+    "paired": true,
+    "same_plan_and_frozen_catalog_per_pair": true,
+    "same_filters_model_and_logical_call_cap": true,
+    "reviews_and_sizeshift": "disabled in experiment only; stock and size checks retained",
+    "primary_outcome": "at least one full generated outfit with all required categories, available sizes and total price <= total budget",
+    "invalid_plan": "retain case as failure in both arms; report separately",
+    "infrastructure_error": "retain record, report separately, no selective deletion; do not conclude on incomplete run",
+    "secondary": ["logical_calls", "replay_seconds", "oracle_feasibility", "FashionCLIP_score_on_common_successes", "probe_count", "transfer_events"]
+  },
+  "statistics": {
+    "primary_effect": "paired difference in success proportions (percentage points)",
+    "superiority_test": "two-sided exact McNemar at alpha 0.05, conditional on independent pairs",
+    "confidence_interval": "95% paired difference CI; specify implementation before results, account for dependence if needed",
+    "target_pp": 10,
+    "interpretation": "Point estimate >=10 pp and p<0.05 for superiority do not establish population effect >=10 pp; lower confidence bound must reach 10 pp for that claim.",
+    "no_optional_stopping": true
+  },
+  "api_budget": "not approved; no new paid calls in preparation stage"
+}

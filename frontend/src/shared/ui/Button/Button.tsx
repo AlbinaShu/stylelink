@@ -14,6 +14,7 @@ interface IButtonProps {
   suffix?: ReactNode;
   className?: string;
   block?: boolean;
+  ariaPressed?: boolean;
 }
 
 function Button({
@@ -26,6 +27,7 @@ function Button({
   suffix,
   className = '',
   block = false,
+  ariaPressed,
 }: IButtonProps) {
   return (
     <AntButton
@@ -34,8 +36,9 @@ function Button({
       onClick={onClick}
       disabled={isDisabled}
       loading={isLoading}
-      icon={icon}
+      icon={icon ? <span aria-hidden="true">{icon}</span> : undefined}
       block={block}
+      aria-pressed={ariaPressed}
       className={`${styles.button} ${className}`}
     >
       {title}
