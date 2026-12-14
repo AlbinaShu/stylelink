@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="410" viewBox="0 0 240 410">
+<title>Груша</title>
+<ellipse cx="120" cy="390" rx="58" ry="5" fill="#edf1f4"/>
+<g stroke="#8a99a4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#f5f7f8">
+<ellipse cx="120" cy="52" rx="23" ry="29"/>
+<path d="M89 108 Q63.8 120 64 161 L48 222 Q45 231 51 234 Q57 236 60 226 L80 175 L88 143 M151 108 Q176.2 120 176 161 L192 222 Q195 231 189 234 Q183 236 180 226 L160 175 L152 143"/>
+<path d="M72 214 Q83 250 91 291 L94 373 L83 383 Q81 389 91 389 L111 386 L118 299 L120 241 L122 299 L129 386 L149 389 Q159 389 157 383 L146 373 L149 291 Q157 250 168 214"/>
+<path d="M 106 75 L 106 91 Q 92 96 89 108 Q 92 140 95 166 Q 72 192 72 214 Q 120 227 168 214 Q 168 192 145 166 Q 148 140 151 108 Q 148 96 134 91 L 134 75"/>
+</g>
+<g fill="#76b5e3" fill-opacity=".30" stroke="#3f87b8" stroke-width="1.5" stroke-linejoin="round"><path d="M89 108 H151 L145 166 L168 217 H72 L95 166 Z"/></g>
+<g fill="none" stroke="#b2bec7" stroke-width="1.2" stroke-linecap="round"><path d="M99 62 Q90 91 96 104 M141 62 Q150 91 144 104"/><path d="M107 74 Q120 79 133 74 M111 219 Q120 223 129 219"/></g>
+</svg>

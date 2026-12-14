@@ -3,7 +3,7 @@ from fastapi import Request, APIRouter, BackgroundTasks, Depends, Query, HTTPExc
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from uuid import UUID
 
 
@@ -208,18 +208,19 @@ async def get_generations(
     current_user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
-    # В историю попадают только генерации, в которых есть хотя бы один outfit.
+    # Keep unsuccessful attempts available so users can reopen the failure reason.
     has_outfits = (
         select(Outfit.id)
         .where(Outfit.generation_id == Generation.id)
         .exists()
     )
+    visible_in_history = or_(has_outfits, Generation.status == "failed")
 
     total_result = await session.execute(
         select(func.count(Generation.id))
         .where(
             Generation.user_id == current_user.id,
-            has_outfits,
+            visible_in_history,
         )
     )
     total = total_result.scalar_one()
@@ -230,7 +231,7 @@ async def get_generations(
         select(Generation)
         .where(
             Generation.user_id == current_user.id,
-            has_outfits,
+            visible_in_history,
         )
         .order_by(Generation.created_at.desc())
         .offset(offset)

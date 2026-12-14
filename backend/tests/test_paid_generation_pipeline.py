@@ -4,8 +4,10 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import select
 
+from app.models.collage_image import OutfitCollage
 from app.models.generation import Generation
 from app.models.outfit import Outfit
 from app.models.outfit_item import OutfitItem
@@ -30,6 +32,8 @@ async def test_outfits_use_same_catalog_calls_and_fit_failure_preserves_results(
     monkeypatch.setattr(pipeline, "AsyncSessionLocal", session)
     monkeypatch.setattr(pipeline.settings, "catalog_provider", "bhapi_wb")
     monkeypatch.setattr(pipeline.settings, "outfit_count", outfit_count)
+    monkeypatch.setattr(pipeline.settings, "outfit_results_layout", "collage")
+    monkeypatch.setattr(pipeline.settings, "polza_api_key", SecretStr("test-key"))
     user = User(email="pipeline@example.org", password_hash="test")
     db.add(user)
     await db.flush()
@@ -67,6 +71,7 @@ async def test_outfits_use_same_catalog_calls_and_fit_failure_preserves_results(
             for i, p in enumerate(request.products[:5])])
     monkeypatch.setattr(pipeline, "FashionClipClient", lambda: SimpleNamespace(create_outfits=outfits))
     async def predict(request):
+        assert await db.scalar(select(OutfitCollage.status)) == "queued"
         if fit_fail:
             raise SizeShiftError("test outage")
         return SizeShiftResponse(generation_id=request.generation_id, predictions=[

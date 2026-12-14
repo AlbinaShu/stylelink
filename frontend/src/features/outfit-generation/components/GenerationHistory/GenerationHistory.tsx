@@ -200,9 +200,7 @@ function GenerationHistory({
           return;
         }
 
-        const items = response.items.filter(
-          (generation) => generation.status !== 'failed',
-        );
+        const items = response.items;
 
         setGenerations(limit ? items.slice(0, limit) : items);
 

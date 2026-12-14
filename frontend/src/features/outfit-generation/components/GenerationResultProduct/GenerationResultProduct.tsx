@@ -24,6 +24,7 @@ interface IGenerationResultProductProps {
   item: IOutfitItem;
   outfitId: string;
   shoeSize: number | null;
+  expanded?: boolean;
 }
 
 
@@ -609,6 +610,7 @@ function GenerationResultProduct({
   item,
   outfitId,
   shoeSize,
+  expanded = false,
 }: IGenerationResultProductProps) {
   const { language, t } = useLanguage();
   // STYLELINK_MARKETPLACE_BADGES_V1
@@ -764,7 +766,7 @@ function GenerationResultProduct({
   };
 
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${expanded ? styles.expanded : ''}`}>
       <div className={styles.layout}>
         <div className={styles.imageWrapper}>
           <Image src={item.image || undefined} alt={item.name} preview={false} className={styles.image} />
@@ -884,6 +886,7 @@ function GenerationResultProduct({
                       </Text>
                     )}
 
+                    {item.fit?.explanation && <Text className={styles.fitExplanation}>{item.fit.explanation}</Text>}
                   </div>
                 ),
               }]}

@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.v1.router import api_router
+from app.core.config import settings
 from app.core.database import engine
+from app.services.collage_images import collage_worker
 from app.services.survey_scheduler import survey_scheduler
 
 logging.basicConfig(
@@ -17,20 +19,16 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    scheduler_task = asyncio.create_task(
-        survey_scheduler()
-    )
+    tasks = [asyncio.create_task(survey_scheduler())]
+    if settings.outfit_results_layout != "cards" and settings.polza_api_key.get_secret_value().strip():
+        tasks.append(asyncio.create_task(collage_worker()))
 
     try:
         yield
     finally:
-        scheduler_task.cancel()
-
-        try:
-            await scheduler_task
-        except asyncio.CancelledError:
-            pass
-
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
         await engine.dispose()
 
 
@@ -48,6 +46,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://localhost:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],

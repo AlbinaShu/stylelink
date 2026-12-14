@@ -10,7 +10,9 @@ import {
 } from '../../api/generation.api';
 import {
     type GenerationStatus,
+    type IGeneration,
 } from '../../types';
+import GenerationFailure from '../GenerationFailure/GenerationFailure';
 
 import styles from './GenerationLoading.module.css';
 import { useLanguage } from '../../../../shared/i18n/LanguageContext';
@@ -21,7 +23,6 @@ const { Text, Title } = Typography;
 interface IGenerationLoadingProps {
     generationId: string;
     onCompleted: () => void;
-    onFailed: () => void;
     onCancel: () => void;
 }
 
@@ -90,7 +91,6 @@ function isActiveStatus(
 function GenerationLoading({
     generationId,
     onCompleted,
-    onFailed,
     onCancel,
 }: IGenerationLoadingProps) {
     const { t } = useLanguage();
@@ -105,17 +105,14 @@ function GenerationLoading({
 
     const [isPollingError, setIsPollingError] =
         useState(false);
+    const [failedGeneration, setFailedGeneration] = useState<IGeneration | null>(null);
 
     const onCompletedRef = useRef(onCompleted);
-    const onFailedRef = useRef(onFailed);
 
     useEffect(() => {
         onCompletedRef.current = onCompleted;
     }, [onCompleted]);
 
-    useEffect(() => {
-        onFailedRef.current = onFailed;
-    }, [onFailed]);
 
     useEffect(() => {
         let pollingTimer: number | undefined;
@@ -151,7 +148,7 @@ function GenerationLoading({
                 }
 
                 if (nextStatus === 'failed') {
-                    onFailedRef.current();
+                    setFailedGeneration(generation);
                     return;
                 }
 
@@ -198,6 +195,7 @@ function GenerationLoading({
     }, [generationId]);
 
     useEffect(() => {
+        if (failedGeneration) return;
         const step = GENERATION_STEPS[status];
 
         const timer = window.setInterval(() => {
@@ -225,7 +223,7 @@ function GenerationLoading({
         return () => {
             window.clearInterval(timer);
         };
-    }, [status]);
+    }, [status, failedGeneration]);
 
     const step = GENERATION_STEPS[status];
 
@@ -236,6 +234,11 @@ function GenerationLoading({
             ) + 1,
         [status],
     );
+
+    if (failedGeneration) return <div className={styles.root}>
+        <div className={styles.language}><LanguageSwitcher /></div>
+        <div className={styles.content}><GenerationFailure generation={failedGeneration} /></div>
+    </div>;
 
     return (
         <div className={styles.root}>

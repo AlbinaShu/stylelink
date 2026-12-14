@@ -53,7 +53,8 @@ class GmailEmailService(EmailService):
             message,
             hostname=settings.smtp_host,
             port=settings.smtp_port,
-            start_tls=True,
+            use_tls=settings.smtp_port == 465,
+            start_tls=settings.smtp_port != 465,
             username=settings.smtp_user,
             password=settings.smtp_password,
         )
