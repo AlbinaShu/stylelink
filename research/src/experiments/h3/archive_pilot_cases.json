@@ -1,0 +1,34 @@
+[
+  {
+    "id": "WB-ARCH-01",
+    "request": "A women's office outfit for a regular workday. Pair a shirt with tailored trousers. Prefer a neat, understated combination.",
+    "request_ru": "Женский комплект на обычный рабочий день в офисе. Нужны рубашка и классические брюки. Предпочтителен аккуратный, сдержанный образ.",
+    "budget_rub": 7500,
+    "sizes": {"top": "46", "bottom": "48"},
+    "candidate_articles": [[160585517, 1124238140], [320837498, 429787359], [821077417, 261413005]]
+  },
+  {
+    "id": "WB-ARCH-02",
+    "request": "Choose a women's T-shirt and straight or wide-leg jeans for a casual weekend walk. Prefer a comfortable, everyday look.",
+    "request_ru": "Подбери женскую футболку и прямые или широкие джинсы для прогулки в выходные. Предпочтителен удобный повседневный образ.",
+    "budget_rub": 7800,
+    "sizes": {"top": "44", "bottom": "46"},
+    "candidate_articles": [[103643821, 966775562], [153373282, 1248778857], [1024295407, 1248778925]]
+  },
+  {
+    "id": "WB-ARCH-03",
+    "request": "Choose a women's shirt and midi skirt for dinner with friends. Prefer a slightly dressed-up outfit that still feels relaxed.",
+    "request_ru": "Подбери женскую рубашку и юбку миди для ужина с друзьями. Хочется немного нарядный, но непринуждённый образ.",
+    "budget_rub": 9500,
+    "sizes": {"top": "48", "bottom": "52"},
+    "candidate_articles": [[160585517, 415947752], [320837498, 494838257], [821077417, 494838257]]
+  },
+  {
+    "id": "WB-ARCH-04",
+    "request": "A layered women's outfit for a presentation. Combine a top, tailored trousers, and a blazer. Prefer a polished but comfortable combination.",
+    "request_ru": "Многослойный женский образ для презентации. Нужны верх, классические брюки и пиджак. Предпочтителен собранный, но удобный комплект.",
+    "budget_rub": 10000,
+    "sizes": {"top": "48", "bottom": "50", "outerwear": "48"},
+    "candidate_articles": [[103643821, 261413005, 135951289], [160585517, 234905115, 484226462], [320837498, 1124238140, 201337872]]
+  }
+]

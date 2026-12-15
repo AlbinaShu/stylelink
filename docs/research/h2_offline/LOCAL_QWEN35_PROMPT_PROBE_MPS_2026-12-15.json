@@ -1,0 +1,355 @@
+{
+  "status": "completed",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "local_snapshot": "2fc06364715b967f1860aea9cf38778875588b17",
+  "device": "mps",
+  "torch": "2.11.0",
+  "transformers": "5.8.0",
+  "do_sample": false,
+  "max_new_tokens": 320,
+  "cases_sha256": "e507b719cac16f1e837f6587404da8894c66488b7b135277088db5ee64a96547",
+  "schema_suffix_sha256": "717e5a73374996cca0f7688f7aec2f85a52b1113a45243fa85c306d0b1ca0325",
+  "prompt_sha256": {
+    "v2": "77127b3b504276a52a145372cf9d10a4f1951c5bd2c693dc9565a5337f8e47e1",
+    "v3": "66c08dcf4998067485768aa1d40508080766f460a11a4109c13665910a13286b"
+  },
+  "comparisons": [
+    {
+      "scenario_id": "H2D-01",
+      "expected_category": "bottom",
+      "expected_prohibitions": 1,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "literal_error",
+              "loc": [
+                "items",
+                0,
+                "required_features",
+                0,
+                "attribute"
+              ]
+            }
+          ],
+          "output_tokens": 161,
+          "seconds": 21.49,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"миди-юбка\",\n      \"category\": \"bottom\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"gender\",\n          \"values\": [\"женский\"]\n        },\n        {\n          \"attribute\": \"length\",\n          \"values\": [\"до 5000 рублей\"]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [],\n      \"size\": \"48\",\n      \"max_price_rub\": 5000\n    }\n  ]\n}\n"
+        },
+        "v3": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "missing",
+              "loc": [
+                "items",
+                0,
+                "preferred_features"
+              ]
+            }
+          ],
+          "output_tokens": 154,
+          "seconds": 12.56,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"миди-юбка\",\n      \"category\": \"bottom\",\n      \"occasion\": \"school\",\n      \"style\": \"school\",\n      \"season\": \"summer\",\n      \"required_features\": [\n        {\n          \"attribute\": \"color\",\n          \"values\": [\n            \"black\",\n            \"burgundy\"\n          ]\n        }\n      ],\n      \"forbidden\": [\n        \"open back\"\n      ],\n      \"size\": \"48-5000\",\n      \"max_price_rub\": 4800\n    }\n  ]\n}\n"
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-02",
+      "expected_category": "top",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "string_type",
+              "loc": [
+                "items",
+                0,
+                "forbidden",
+                0
+              ]
+            },
+            {
+              "type": "string_type",
+              "loc": [
+                "items",
+                0,
+                "forbidden",
+                1
+              ]
+            }
+          ],
+          "output_tokens": 232,
+          "seconds": 19.35,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"мужская водолазка\",\n      \"category\": \"dress\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"material\",\n          \"values\": [\n            \"шерсть\",\n            \"хлопок\"\n          ]\n        }\n      ],\n      \"preferred_features\": [\n        {\n          \"attribute\": \"color\",\n          \"values\": [\n            \"серый\",\n            \"тёмно-зелёный\"\n          ]\n        }\n      ],\n      \"forbidden\": [\n        {\n          \"attribute\": \"acril\",\n          \"values\": []\n        },\n        {\n          \"attribute\": \"крупный логотип\",\n          \"values\": []\n        }\n      ],\n      \"size\": null,\n      \"max_price_rub\": null\n    }\n  ]\n}\n"
+        },
+        "v2": {
+          "status": "missing_category",
+          "output_tokens": 143,
+          "seconds": 12.09,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"водолазка\",\n      \"category\": \"dress\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"material\",\n          \"values\": [\n            \"шерсть\",\n            \"хлопок\"\n          ]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [],\n      \"size\": \"50\",\n      \"max_price_rub\": 4500\n    }\n  ]\n}\n"
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-03",
+      "expected_category": "shoes",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "открытая пятка",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "каблук выше трёх сантиметров",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "коричневые",
+                "бежевые"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [],
+              "correct": false,
+              "observed": {
+                "required": [],
+                "preferred": []
+              }
+            }
+          ],
+          "output_tokens": 135,
+          "seconds": 11.64,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"сандалии\",\n      \"category\": \"shoes\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"audience\",\n          \"values\": [\"женский\"]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [],\n      \"size\": \"39-70\",\n      \"max_price_rub\": 7000\n    }\n  ]\n}\n"
+        },
+        "v3": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "string_type",
+              "loc": [
+                "items",
+                0,
+                "forbidden",
+                0
+              ]
+            }
+          ],
+          "output_tokens": 284,
+          "seconds": 22.79,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"шандали\",\n      \"category\": \"shoes\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"color\",\n          \"values\": [\n            \"коричневый\",\n            \"бежевый\"\n          ]\n        },\n        {\n          \"attribute\": \"length\",\n          \"values\": [\n            \"выше трёх сантиметров\"\n          ]\n        }\n      ],\n      \"preferred_features\": [\n        {\n          \"attribute\": \"cut\",\n          \"values\": [\n            \"открытая пятка\"\n          ]\n        },\n        {\n          \"attribute\": \"use\",\n          \"values\": [\n            \"каблук выше трёх сантиметров\"\n          ]\n        }\n      ],\n      \"forbidden\": [\n        {\n          \"attribute\": \"length\",\n          \"values\": [\n            \"ниже колена\"\n          ]\n        }\n      ],\n      \"size\": \"39-7000\",\n      \"max_price_rub\": 7000\n    }\n  ]\n}\n"
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-04",
+      "expected_category": "outerwear",
+      "expected_prohibitions": 1,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "missing_category",
+          "output_tokens": 190,
+          "seconds": 15.34,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"платье\",\n      \"category\": \"dress\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"material\",\n          \"values\": [\n            \"хлопок\",\n            \"полиэстер\"\n          ]\n        }\n      ],\n      \"preferred_features\": [\n        {\n          \"attribute\": \"cut\",\n          \"values\": [\n            \"платье\"\n          ]\n        }\n      ],\n      \"forbidden\": [\n        \"белый цвет\",\n        \"открытая спина\"\n      ],\n      \"size\": null,\n      \"max_price_rub\": null\n    }\n  ]\n}\n"
+        },
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "крупные декоративные нашивки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "хлопок",
+                "полиэстер"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "хлопок",
+                    "полиэстер"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "output_tokens": 161,
+          "seconds": 13.34,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"плащ\",\n      \"category\": \"outerwear\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"material\",\n          \"values\": [\n            \"хлопок\",\n            \"полиэстер\"\n          ]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [\n        \"крупные декоративные нашивки\"\n      ],\n      \"size\": \"52\",\n      \"max_price_rub\": 9000\n    }\n  ]\n}\n"
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-05",
+      "expected_category": "accessory",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "глянцевое покрытие",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "крупные пряжки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "серый",
+                "синий"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [],
+              "correct": false,
+              "observed": {
+                "required": [],
+                "preferred": []
+              }
+            }
+          ],
+          "output_tokens": 146,
+          "seconds": 12.28,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"рюкзак\",\n      \"category\": \"accessory\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"audience\",\n          \"values\": [\"мужской\"]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [\n        \"крупная пряжка\"\n      ],\n      \"size\": \"50\",\n      \"max_price_rub\": 6000\n    }\n  ]\n}\n"
+        },
+        "v3": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "json_invalid",
+              "loc": []
+            }
+          ],
+          "output_tokens": 320,
+          "seconds": 24.96,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"рюкзак\",\n      \"category\": \"accessory\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"size\",\n          \"values\": [\n            \"10-15\",\n            \"15-20\",\n            \"20-25\",\n            \"25-30\",\n            \"30-35\",\n            \"35-40\",\n            \"40-45\",\n            \"45-50\",\n            \"50-55\",\n            \"55-60\",\n            \"60-65\",\n            \"65-70\",\n            \"70-75\",\n            \"75-80\",\n            \"80-85\",\n            \"85-90\",\n            \"90-95\",\n            \"95-100\",\n            \"100-105\",\n            \"105-110\",\n            \"110-115\",\n            \"115-120\",\n            \"120-125\",\n            \"125-130\",\n            \"130-135\",\n            \"1"
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-06",
+      "expected_category": "dress",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "invalid_schema",
+          "errors": [
+            {
+              "type": "json_invalid",
+              "loc": []
+            }
+          ],
+          "output_tokens": 320,
+          "seconds": 24.44,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"платье\",\n      \"category\": \"dress\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"color\",\n          \"values\": [\n            \"белый\",\n            \"белый с открытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной\",\n            \"белый с закрытой спиной"
+        },
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "блёстки",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "открытая спина",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "лён",
+                "вискоза"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "лён",
+                    "вискоза"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "output_tokens": 137,
+          "seconds": 11.48,
+          "raw": "{\n  \"items\": [\n    {\n      \"item_type\": \"платье\",\n      \"category\": \"dress\",\n      \"occasion\": null,\n      \"style\": null,\n      \"season\": null,\n      \"required_features\": [\n        {\n          \"attribute\": \"material\",\n          \"values\": [\n            \"лён\",\n            \"вискоза\"\n          ]\n        }\n      ],\n      \"preferred_features\": [],\n      \"forbidden\": [],\n      \"size\": null,\n      \"max_price_rub\": null\n    }\n  ]\n}\n"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "v2": {
+      "scenarios": 6,
+      "json_objects": 6,
+      "valid_schema": 5,
+      "target_category": 4,
+      "forbidden_recorded": 2,
+      "forbidden_without_positive_conflict": 2,
+      "expected_prohibitions": 10,
+      "or_correct": 2,
+      "expected_or_groups": 6
+    },
+    "v3": {
+      "scenarios": 6,
+      "json_objects": 4,
+      "valid_schema": 1,
+      "target_category": 0,
+      "forbidden_recorded": 0,
+      "forbidden_without_positive_conflict": 0,
+      "expected_prohibitions": 10,
+      "or_correct": 0,
+      "expected_or_groups": 6
+    }
+  }
+}

@@ -16,4 +16,11 @@
 
 `external_audit/2026-10-24/` содержит однократную оценку замороженной B2 на 300 размеченных отзывах Яндекс Маркета: построчные predictions, общие и постратовые метрики, transfer comparison и manifest.
 
-`item_level_pilot/2026-10-24/` содержит exploratory-сравнение equal-weight и `high=2 / not_high=1` на 40 development-группах. Item-level accuracy там намеренно отсутствует: независимого item-level Gold Standard нет.
+`item_level_pilot/2026-10-24/` содержит exploratory-сравнение equal-weight и `high=2 / not_high=1` на 40 development-группах. Для оценки item-level accuracy нужен независимый эталон.
+
+## Декабрьские результаты
+
+- [Дообучение RuBERT](experiments/h1/rubert_mps_20261208_checkpointing/RESULTS.md) содержит OOF-результаты Wildberries, внешний аудит Яндекс Маркета и манифест заморозки.
+- [H1](experiments/h1/pilot_2026-12-14/README.md) содержит снимок доступности размеров, решения о применимости 132 отзывов и пересчёт A0/A1/A2.
+- [H2](../../docs/research/h2_offline/README.md) содержит парный тест промптов B v2/B v3, синтетические сценарии и сохранённые ответы.
+- [H3](experiments/h3/wb_archive_pilot_20261214/RESULTS.md) содержит исходное и обратное ранжирование 12 комплектов и пакет для слепой оценки.

@@ -1,0 +1,273 @@
+{
+  "snapshot_id": "wb-20260912-81b7bedddf14",
+  "seed": 42,
+  "method": "vlm",
+  "pack_sha256": "6843056d52054646eb118391f660fde9f0813462b0925575e203281805e3531a",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "device": "cpu",
+  "load_seconds": 6.165,
+  "choices": [
+    {
+      "scenario_id": "WB-ARCH-01",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-01-1",
+      "per_outfit_scores": {
+        "WB-ARCH-01-1": {
+          "score": 1.9152137115597725,
+          "request_match": {
+            "expected_grade": 1.9152137115597725,
+            "label_probabilities": {
+              "0": 0.012440800666809082,
+              "1": 0.05990470200777054,
+              "2": 0.927654504776001
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9456706903874874,
+            "label_probabilities": {
+              "0": 0.007665599696338177,
+              "1": 0.03899809345602989,
+              "2": 0.9533362984657288
+            }
+          }
+        },
+        "WB-ARCH-01-2": {
+          "score": 1.9079459607601166,
+          "request_match": {
+            "expected_grade": 1.9079459607601166,
+            "label_probabilities": {
+              "0": 0.00985771045088768,
+              "1": 0.07233867049217224,
+              "2": 0.9178036451339722
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9465354196727276,
+            "label_probabilities": {
+              "0": 0.005180566571652889,
+              "1": 0.043103527277708054,
+              "2": 0.9517159461975098
+            }
+          }
+        },
+        "WB-ARCH-01-3": {
+          "score": 1.9053803011775017,
+          "request_match": {
+            "expected_grade": 1.9053803011775017,
+            "label_probabilities": {
+              "0": 0.010841487906873226,
+              "1": 0.07293670624494553,
+              "2": 0.9162217974662781
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9430335313081741,
+            "label_probabilities": {
+              "0": 0.006364413537085056,
+              "1": 0.044237568974494934,
+              "2": 0.9493979811668396
+            }
+          }
+        }
+      },
+      "seconds": 43.561
+    },
+    {
+      "scenario_id": "WB-ARCH-02",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-02-3",
+      "per_outfit_scores": {
+        "WB-ARCH-02-1": {
+          "score": 1.8643399700522423,
+          "request_match": {
+            "expected_grade": 1.8643399700522423,
+            "label_probabilities": {
+              "0": 0.020368613302707672,
+              "1": 0.09492292255163193,
+              "2": 0.8847085237503052
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9098992124199867,
+            "label_probabilities": {
+              "0": 0.013974117115139961,
+              "1": 0.06215260177850723,
+              "2": 0.9238733053207397
+            }
+          }
+        },
+        "WB-ARCH-02-2": {
+          "score": 1.8583546429872513,
+          "request_match": {
+            "expected_grade": 1.8583546429872513,
+            "label_probabilities": {
+              "0": 0.017752809450030327,
+              "1": 0.10613985359668732,
+              "2": 0.876107394695282
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9098535403609276,
+            "label_probabilities": {
+              "0": 0.011901522986590862,
+              "1": 0.06634338945150375,
+              "2": 0.9217550754547119
+            }
+          }
+        },
+        "WB-ARCH-02-3": {
+          "score": 1.8763810023665428,
+          "request_match": {
+            "expected_grade": 1.8763810023665428,
+            "label_probabilities": {
+              "0": 0.010235448367893696,
+              "1": 0.10314806550741196,
+              "2": 0.8866164684295654
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9207758009433746,
+            "label_probabilities": {
+              "0": 0.006683058105409145,
+              "1": 0.0658581554889679,
+              "2": 0.9274588227272034
+            }
+          }
+        }
+      },
+      "seconds": 29.485
+    },
+    {
+      "scenario_id": "WB-ARCH-03",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-03-3",
+      "per_outfit_scores": {
+        "WB-ARCH-03-1": {
+          "score": 1.8694781810045242,
+          "request_match": {
+            "expected_grade": 1.8694781810045242,
+            "label_probabilities": {
+              "0": 0.020058466121554375,
+              "1": 0.0904049426317215,
+              "2": 0.8895366191864014
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.8929079845547676,
+            "label_probabilities": {
+              "0": 0.013776843436062336,
+              "1": 0.07953835278749466,
+              "2": 0.9066848158836365
+            }
+          }
+        },
+        "WB-ARCH-03-2": {
+          "score": 1.8577877804636955,
+          "request_match": {
+            "expected_grade": 1.8577877804636955,
+            "label_probabilities": {
+              "0": 0.022344009950757027,
+              "1": 0.09752409905195236,
+              "2": 0.8801318407058716
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9114370420575142,
+            "label_probabilities": {
+              "0": 0.011836070567369461,
+              "1": 0.06489074975252151,
+              "2": 0.9232731461524963
+            }
+          }
+        },
+        "WB-ARCH-03-3": {
+          "score": 1.875654213130474,
+          "request_match": {
+            "expected_grade": 1.875654213130474,
+            "label_probabilities": {
+              "0": 0.01315794512629509,
+              "1": 0.0980299636721611,
+              "2": 0.8888121247291565
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9208599254488945,
+            "label_probabilities": {
+              "0": 0.006637768819928169,
+              "1": 0.06586455553770065,
+              "2": 0.9274976849555969
+            }
+          }
+        }
+      },
+      "seconds": 44.988
+    },
+    {
+      "scenario_id": "WB-ARCH-04",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-04-2",
+      "per_outfit_scores": {
+        "WB-ARCH-04-1": {
+          "score": 1.8811822682619095,
+          "request_match": {
+            "expected_grade": 1.8811822682619095,
+            "label_probabilities": {
+              "0": 0.01463116705417633,
+              "1": 0.08955533802509308,
+              "2": 0.8958134651184082
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9130602553486824,
+            "label_probabilities": {
+              "0": 0.010812868364155293,
+              "1": 0.06531388312578201,
+              "2": 0.9238731861114502
+            }
+          }
+        },
+        "WB-ARCH-04-2": {
+          "score": 1.8929632902145386,
+          "request_match": {
+            "expected_grade": 1.8929632902145386,
+            "label_probabilities": {
+              "0": 0.018761569634079933,
+              "1": 0.06951344013214111,
+              "2": 0.9117249250411987
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9200768321752548,
+            "label_probabilities": {
+              "0": 0.013829206116497517,
+              "1": 0.05226479470729828,
+              "2": 0.9339060187339783
+            }
+          }
+        },
+        "WB-ARCH-04-3": {
+          "score": 1.8579547107219696,
+          "request_match": {
+            "expected_grade": 1.8579547107219696,
+            "label_probabilities": {
+              "0": 0.018041756004095078,
+              "1": 0.10596176981925964,
+              "2": 0.875996470451355
+            }
+          },
+          "compatibility": {
+            "expected_grade": 1.9016368091106415,
+            "label_probabilities": {
+              "0": 0.010508859530091286,
+              "1": 0.07734546065330505,
+              "2": 0.9121456742286682
+            }
+          }
+        }
+      },
+      "seconds": 62.767
+    }
+  ],
+  "answer_protocol": "independent_rubric"
+}

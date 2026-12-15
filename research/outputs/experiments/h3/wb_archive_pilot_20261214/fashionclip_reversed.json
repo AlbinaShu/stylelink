@@ -1,0 +1,56 @@
+{
+  "snapshot_id": "wb-20260912-81b7bedddf14",
+  "seed": 42,
+  "method": "fashionclip",
+  "pack_sha256": "1339f60f568bbe4f94ec66367fae205a704dd1fcb5c6499e8a6509cb9cd4e075",
+  "model": "patrickjohncyh/fashion-clip",
+  "revision": "7e3ba62ce16b379a1ab479346b66f192e76f51b7",
+  "device": "cpu",
+  "load_seconds": 3.615,
+  "choices": [
+    {
+      "scenario_id": "WB-ARCH-01",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-01-2",
+      "scores": {
+        "WB-ARCH-01-3": 0.6610424101352692,
+        "WB-ARCH-01-2": 0.667122232913971,
+        "WB-ARCH-01-1": 0.6520727932453155
+      },
+      "seconds": 0.32
+    },
+    {
+      "scenario_id": "WB-ARCH-02",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-02-3",
+      "scores": {
+        "WB-ARCH-02-3": 0.6770358622074127,
+        "WB-ARCH-02-2": 0.6713298112154007,
+        "WB-ARCH-02-1": 0.657215040922165
+      },
+      "seconds": 0.344
+    },
+    {
+      "scenario_id": "WB-ARCH-03",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-03-3",
+      "scores": {
+        "WB-ARCH-03-3": 0.655367511510849,
+        "WB-ARCH-03-2": 0.6455125004053116,
+        "WB-ARCH-03-1": 0.643006432056427
+      },
+      "seconds": 0.314
+    },
+    {
+      "scenario_id": "WB-ARCH-04",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-04-1",
+      "scores": {
+        "WB-ARCH-04-3": 0.6416896104812623,
+        "WB-ARCH-04-2": 0.651823878288269,
+        "WB-ARCH-04-1": 0.6553683320681254
+      },
+      "seconds": 0.421
+    }
+  ]
+}

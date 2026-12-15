@@ -1,6 +1,7 @@
 """Run FashionCLIP 80/20 or a VLM on a fixed set of complete outfit candidates."""
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -16,6 +17,16 @@ from PIL import Image, ImageOps
 
 FASHIONCLIP_MODEL = "patrickjohncyh/fashion-clip"
 FASHIONCLIP_REVISION = "7e3ba62ce16b379a1ab479346b66f192e76f51b7"
+OUTFIT_RUBRIC = {
+    "request_match": (
+        "How well do the selected pieces fit the request? "
+        "0 = clearly unsuitable, 1 = partly suitable or uncertain, 2 = clearly suitable."
+    ),
+    "compatibility": (
+        "How well do the selected pieces work together as one outfit? "
+        "0 = conflicting, 1 = acceptable but questionable, 2 = clearly coherent."
+    ),
+}
 
 
 def model_loading_options(device):
@@ -116,6 +127,12 @@ class VisionRanker:
         self.dtype = dtype
         self.answer_protocol = answer_protocol
 
+    def model_inputs(self, content):
+        return self.processor.apply_chat_template(
+            [{"role": "user", "content": content}], add_generation_prompt=True,
+            tokenize=True, return_dict=True, return_tensors="pt", enable_thinking=False,
+        ).to(self.device, self.dtype)
+
     def prepare_inputs(self, case, root):
         outfits = case["outfits"]
         request = case["scenario"]["request"]
@@ -145,13 +162,9 @@ class VisionRanker:
                 "type": "text",
                 "text": f"Which option is best? Answer {', or '.join(options)}. If no outfit works, answer N.",
             })
-        inputs = self.processor.apply_chat_template(
-            [{"role": "user", "content": content}], add_generation_prompt=True,
-            tokenize=True, return_dict=True, return_tensors="pt", enable_thinking=False,
-        ).to(self.device, self.dtype)
-        return inputs, labels
+        return self.model_inputs(content), labels
 
-    def score_choices(self, inputs, labels):
+    def label_probabilities(self, inputs, labels):
         encodings = [self.processor.tokenizer.encode(label, add_special_tokens=False) for label in labels]
         if not all(len(encoding) == 1 for encoding in encodings):
             raise ValueError("Для выбранной модели код каждой метки должен занимать один токен.")
@@ -160,14 +173,53 @@ class VisionRanker:
             raise ValueError("Токены допустимых вариантов должны различаться.")
         with torch.inference_mode():
             logits = self.model(**inputs, logits_to_keep=1, use_cache=False).logits[0, -1, token_ids].float().cpu()
-        choice = list(labels)[int(logits.argmax())]
+        return dict(zip(labels, logits.softmax(dim=0).tolist(), strict=True))
+
+    def score_choices(self, inputs, labels):
+        scores = self.label_probabilities(inputs, labels)
+        choice = max(scores, key=scores.get)
         return {
             "status": "chosen" if labels[choice] is not None else "abstain",
             "outfit_id": labels[choice], "label": choice,
-            "relative_scores": dict(zip(labels, logits.softmax(dim=0).tolist(), strict=True)),
+            "relative_scores": scores,
         }
 
+    def score_each_outfit(self, case, root):
+        request = case["scenario"]["request"]
+        details = {}
+        for outfit in case["outfits"]:
+            items = outfit["items"]
+            tile_labels = ", ".join(item["category"] for item in items)
+            image = contact_sheet(root, items)
+            common = [
+                {"type": "text", "text": (
+                    "Evaluate one outfit using the pictured pieces. Items are left to right: "
+                    f"{tile_labels}. Ignore extra items visible in the product photos. Request: {request}"
+                )},
+                {"type": "image", "image": image},
+            ]
+            ratings = {}
+            for name, criterion in OUTFIT_RUBRIC.items():
+                instruction = f"{criterion} Reply with exactly one digit: 0, 1, or 2."
+                inputs = self.model_inputs(common + [{"type": "text", "text": instruction}])
+                probabilities = self.label_probabilities(inputs, ("0", "1", "2"))
+                expected_grade = sum(int(label) * value for label, value in probabilities.items())
+                ratings[name] = {"expected_grade": expected_grade, "label_probabilities": probabilities}
+            score = min(rating["expected_grade"] for rating in ratings.values())
+            details[outfit["outfit_id"]] = {"score": score, **ratings}
+
+        chosen = min(
+            case["outfits"],
+            key=lambda outfit: (
+                -details[outfit["outfit_id"]]["score"],
+                tuple(sorted(item["product_id"] for item in outfit["items"])),
+            ),
+        )["outfit_id"]
+        return {"status": "chosen", "outfit_id": chosen, "per_outfit_scores": details}
+
     def choose(self, case, root):
+        if self.answer_protocol == "independent_rubric":
+            return self.score_each_outfit(case, root)
         inputs, labels = self.prepare_inputs(case, root)
         if labels:
             return self.score_choices(inputs, labels)
@@ -184,7 +236,7 @@ def main():
     cli.add_argument("--mode", choices=("fashionclip", "vlm"), required=True)
     cli.add_argument("--model")
     cli.add_argument("--revision")
-    cli.add_argument("--answer-protocol", choices=("json", "choice_logits"), default="json")
+    cli.add_argument("--answer-protocol", choices=("json", "choice_logits", "independent_rubric"), default="json")
     cli.add_argument("--cache", type=Path)
     cli.add_argument("--device", default="cpu", choices=("cpu", "cuda", "mps"))
     cli.add_argument("--download", action="store_true", help="Allow model downloads from Hugging Face")
@@ -197,7 +249,13 @@ def main():
     if args.device == "cpu":
         torch.set_num_threads(2)
     options = {"local_files_only": not args.download, "revision": revision, "cache_dir": args.cache}
-    pack = json.loads(args.pack.read_text(encoding="utf-8"))
+    pack_bytes = args.pack.read_bytes()
+    pack = json.loads(pack_bytes)
+    root = args.pack.resolve().parent
+    for name, expected in pack.get("image_sha256", {}).items():
+        path = (root / name).resolve()
+        if not path.is_relative_to(root) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Контрольная сумма фото не совпадает: {name}")
     started = perf_counter()
     if args.mode == "fashionclip":
         ranker = FashionClip(checkpoint, options, args.device)
@@ -207,10 +265,11 @@ def main():
     choices = []
     for case in pack["cases"]:
         started = perf_counter()
-        result = ranker.choose(case, args.pack.resolve().parent)
+        result = ranker.choose(case, root)
         choices.append({"scenario_id": case["scenario"]["id"], **result, "seconds": round(perf_counter() - started, 3)})
     output = {
         "snapshot_id": pack["snapshot_id"], "seed": pack["seed"], "method": args.mode,
+        "pack_sha256": hashlib.sha256(pack_bytes).hexdigest(),
         "model": checkpoint, "revision": getattr(ranker.model.config, "_commit_hash", None) or revision,
         "device": args.device, "load_seconds": round(load_seconds, 3), "choices": choices,
     }

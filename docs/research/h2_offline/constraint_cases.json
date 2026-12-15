@@ -1,0 +1,44 @@
+[
+  {
+    "scenario_id": "DEMO-01",
+    "category": "outerwear",
+    "forbidden": [["оверсайз"], ["золотые пуговицы"]],
+    "alternatives": [{"attribute": "color", "tier": "preferred", "values": ["тёмно-синий", "графитовый"]}]
+  },
+  {
+    "scenario_id": "DEMO-02",
+    "category": "dress",
+    "forbidden": [["белый цвет", "белое", "белый", "белая"], ["открытая спина", "с открытой спиной"]],
+    "alternatives": []
+  },
+  {
+    "scenario_id": "DEMO-04",
+    "category": "shoes",
+    "forbidden": [["платформа", "на платформе"]],
+    "alternatives": []
+  },
+  {
+    "scenario_id": "DEMO-05",
+    "category": "outerwear",
+    "forbidden": [["кожа"], ["экокожа"]],
+    "alternatives": []
+  },
+  {
+    "scenario_id": "DEMO-06",
+    "category": "top",
+    "forbidden": [],
+    "alternatives": [{"attribute": "material", "tier": "preferred", "values": ["лён", "хлопок"]}]
+  },
+  {
+    "scenario_id": "DEMO-09",
+    "category": "shoes",
+    "forbidden": [["шнурки"]],
+    "alternatives": [{"attribute": "color", "tier": "required", "values": ["чёрные", "тёмно-коричневые"]}]
+  },
+  {
+    "scenario_id": "DEMO-10",
+    "category": "top",
+    "forbidden": [["капюшон"]],
+    "alternatives": [{"attribute": "color", "tier": "preferred", "values": ["серый", "тёмно-зелёный"]}]
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "snapshot_id": "wb-20260912-81b7bedddf14",
+  "seed": 42,
+  "method": "vlm",
+  "pack_sha256": "6843056d52054646eb118391f660fde9f0813462b0925575e203281805e3531a",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "device": "cpu",
+  "load_seconds": 7.28,
+  "choices": [
+    {
+      "scenario_id": "WB-ARCH-01",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-01-1",
+      "label": "A",
+      "relative_scores": {
+        "A": 0.9433447122573853,
+        "B": 0.012831761501729488,
+        "C": 0.016165150329470634,
+        "N": 0.027658436447381973
+      },
+      "seconds": 8.699
+    },
+    {
+      "scenario_id": "WB-ARCH-02",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-02-1",
+      "label": "A",
+      "relative_scores": {
+        "A": 0.611666738986969,
+        "B": 0.02315499074757099,
+        "C": 0.3377770781517029,
+        "N": 0.027401210740208626
+      },
+      "seconds": 8.416
+    },
+    {
+      "scenario_id": "WB-ARCH-03",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-03-1",
+      "label": "A",
+      "relative_scores": {
+        "A": 0.9283091425895691,
+        "B": 0.023645099252462387,
+        "C": 0.01386603806167841,
+        "N": 0.03417966142296791
+      },
+      "seconds": 10.752
+    },
+    {
+      "scenario_id": "WB-ARCH-04",
+      "status": "chosen",
+      "outfit_id": "WB-ARCH-04-1",
+      "label": "A",
+      "relative_scores": {
+        "A": 0.9613560438156128,
+        "B": 0.009722281247377396,
+        "C": 0.016911612823605537,
+        "N": 0.01201014406979084
+      },
+      "seconds": 11.848
+    }
+  ],
+  "answer_protocol": "choice_logits"
+}

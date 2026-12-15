@@ -1,0 +1,543 @@
+{
+  "snapshot_id": "wb-20260912-81b7bedddf14",
+  "seed": 42,
+  "instructions": "Выбери один комплект из переданного списка. Смотри на фотографии всех вещей. Оцени, насколько образ отвечает условиям запроса и сочетается целиком. Верни только JSON вида {\"outfit_id\": \"ID из списка\"}. Если подходящего комплекта нет, верни null в поле outfit_id.",
+  "cases": [
+    {
+      "scenario": {
+        "id": "WB-ARCH-01",
+        "request": "A women's office outfit for a regular workday. Pair a shirt with tailored trousers. Prefer a neat, understated combination.",
+        "request_ru": "Женский комплект на обычный рабочий день в офисе. Нужны рубашка и классические брюки. Предпочтителен аккуратный, сдержанный образ.",
+        "budget_rub": 7500,
+        "sizes": {
+          "top": "46",
+          "bottom": "48"
+        }
+      },
+      "outfits": [
+        {
+          "total_rub": 6043,
+          "items": [
+            {
+              "product_id": "wb:821077417",
+              "option_id": 1229865624,
+              "category": "top",
+              "name": "Рубашка коричневая оверсайз в полоску",
+              "subject": "Рубашки",
+              "size": "46",
+              "stock_quantity_at_snapshot": 11,
+              "in_stock": true,
+              "price_rub": 3055,
+              "image": "821077417.webp",
+              "image_url": "https://basket-37.wbbasket.ru/vol8210/part821077/821077417/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/821077417/detail.aspx"
+            },
+            {
+              "product_id": "wb:261413005",
+              "option_id": 474897154,
+              "category": "bottom",
+              "name": "Брюки классические палаццо высокой посадкой на резинке",
+              "subject": "Брюки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 2988,
+              "image": "261413005.webp",
+              "image_url": "https://basket-16.wbbasket.ru/vol2614/part261413/261413005/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/261413005/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-01-3"
+        },
+        {
+          "total_rub": 5252,
+          "items": [
+            {
+              "product_id": "wb:160585517",
+              "option_id": 266926205,
+              "category": "top",
+              "name": "рубашка оверсайз белая",
+              "subject": "Рубашки",
+              "size": "46",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 1848,
+              "image": "160585517.webp",
+              "image_url": "https://basket-11.wbbasket.ru/vol1605/part160585/160585517/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/160585517/detail.aspx"
+            },
+            {
+              "product_id": "wb:1124238140",
+              "option_id": 1662293648,
+              "category": "bottom",
+              "name": "Брюки на молнии классические офисные со стрелками трикотаж",
+              "subject": "Брюки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 3,
+              "in_stock": true,
+              "price_rub": 3404,
+              "image": "1124238140.webp",
+              "image_url": "https://basket-43.wbbasket.ru/vol11242/part1124238/1124238140/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/1124238140/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-01-2"
+        },
+        {
+          "total_rub": 5509,
+          "items": [
+            {
+              "product_id": "wb:320837498",
+              "option_id": 482893718,
+              "category": "top",
+              "name": "Рубашка в полоску голубая летняя оверсайз офисная",
+              "subject": "Рубашки",
+              "size": "46",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 2386,
+              "image": "320837498.webp",
+              "image_url": "https://basket-19.wbbasket.ru/vol3208/part320837/320837498/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/320837498/detail.aspx"
+            },
+            {
+              "product_id": "wb:429787359",
+              "option_id": 611382778,
+              "category": "bottom",
+              "name": "Брюки классические прямые со стрелками",
+              "subject": "Брюки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 3123,
+              "image": "429787359.webp",
+              "image_url": "https://basket-24.wbbasket.ru/vol4297/part429787/429787359/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/429787359/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-01-1"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "WB-ARCH-02",
+        "request": "Choose a women's T-shirt and straight or wide-leg jeans for a casual weekend walk. Prefer a comfortable, everyday look.",
+        "request_ru": "Подбери женскую футболку и прямые или широкие джинсы для прогулки в выходные. Предпочтителен удобный повседневный образ.",
+        "budget_rub": 7800,
+        "sizes": {
+          "top": "44",
+          "bottom": "46"
+        }
+      },
+      "outfits": [
+        {
+          "total_rub": 3735,
+          "items": [
+            {
+              "product_id": "wb:103643821",
+              "option_id": 162531767,
+              "category": "top",
+              "name": "Футболка базовая хлопок",
+              "subject": "Футболки",
+              "size": "44",
+              "stock_quantity_at_snapshot": 10,
+              "in_stock": true,
+              "price_rub": 731,
+              "image": "103643821.webp",
+              "image_url": "https://basket-06.wbbasket.ru/vol1036/part103643/103643821/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/103643821/detail.aspx"
+            },
+            {
+              "product_id": "wb:966775562",
+              "option_id": 1449293650,
+              "category": "bottom",
+              "name": "Прямые джинсы женские трубы",
+              "subject": "Джинсы",
+              "size": "46",
+              "stock_quantity_at_snapshot": 4,
+              "in_stock": true,
+              "price_rub": 3004,
+              "image": "966775562.webp",
+              "image_url": "https://basket-41.wbbasket.ru/vol9667/part966775/966775562/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/966775562/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-02-3"
+        },
+        {
+          "total_rub": 3637,
+          "items": [
+            {
+              "product_id": "wb:153373282",
+              "option_id": 256420959,
+              "category": "top",
+              "name": "Футболка однотонная базовая хлопок",
+              "subject": "Футболки",
+              "size": "44",
+              "stock_quantity_at_snapshot": 37,
+              "in_stock": true,
+              "price_rub": 732,
+              "image": "153373282.webp",
+              "image_url": "https://basket-10.wbbasket.ru/vol1533/part153373/153373282/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/153373282/detail.aspx"
+            },
+            {
+              "product_id": "wb:1248778857",
+              "option_id": 1836842695,
+              "category": "bottom",
+              "name": "Джинсы широкие прямые",
+              "subject": "Джинсы",
+              "size": "46",
+              "stock_quantity_at_snapshot": 11,
+              "in_stock": true,
+              "price_rub": 2905,
+              "image": "1248778857.webp",
+              "image_url": "https://basket-44.wbbasket.ru/vol12487/part1248778/1248778857/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/1248778857/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-02-2"
+        },
+        {
+          "total_rub": 7624,
+          "items": [
+            {
+              "product_id": "wb:1024295407",
+              "option_id": 1527902571,
+              "category": "top",
+              "name": "Приталенная футболка с подплечниками",
+              "subject": "Футболки",
+              "size": "44",
+              "stock_quantity_at_snapshot": 2,
+              "in_stock": true,
+              "price_rub": 2512,
+              "image": "1024295407.webp",
+              "image_url": "https://basket-41.wbbasket.ru/vol10242/part1024295/1024295407/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/1024295407/detail.aspx"
+            },
+            {
+              "product_id": "wb:1248778925",
+              "option_id": 1836842777,
+              "category": "bottom",
+              "name": "Джинсы прямые с широкими подворотами",
+              "subject": "Джинсы",
+              "size": "46",
+              "stock_quantity_at_snapshot": 11,
+              "in_stock": true,
+              "price_rub": 5112,
+              "image": "1248778925.webp",
+              "image_url": "https://basket-44.wbbasket.ru/vol12487/part1248778/1248778925/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/1248778925/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-02-1"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "WB-ARCH-03",
+        "request": "Choose a women's shirt and midi skirt for dinner with friends. Prefer a slightly dressed-up outfit that still feels relaxed.",
+        "request_ru": "Подбери женскую рубашку и юбку миди для ужина с друзьями. Хочется немного нарядный, но непринуждённый образ.",
+        "budget_rub": 9500,
+        "sizes": {
+          "top": "48",
+          "bottom": "52"
+        }
+      },
+      "outfits": [
+        {
+          "total_rub": 8039,
+          "items": [
+            {
+              "product_id": "wb:160585517",
+              "option_id": 266926206,
+              "category": "top",
+              "name": "рубашка оверсайз белая",
+              "subject": "Рубашки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 3,
+              "in_stock": true,
+              "price_rub": 1848,
+              "image": "160585517.webp",
+              "image_url": "https://basket-11.wbbasket.ru/vol1605/part160585/160585517/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/160585517/detail.aspx"
+            },
+            {
+              "product_id": "wb:415947752",
+              "option_id": 595737321,
+              "category": "bottom",
+              "name": "Юбка карандаш миди белая с разрезом",
+              "subject": "Юбки",
+              "size": "52",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 6191,
+              "image": "415947752.webp",
+              "image_url": "https://basket-24.wbbasket.ru/vol4159/part415947/415947752/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/415947752/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-03-3"
+        },
+        {
+          "total_rub": 5202,
+          "items": [
+            {
+              "product_id": "wb:821077417",
+              "option_id": 1229865623,
+              "category": "top",
+              "name": "Рубашка коричневая оверсайз в полоску",
+              "subject": "Рубашки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 3055,
+              "image": "821077417.webp",
+              "image_url": "https://basket-37.wbbasket.ru/vol8210/part821077/821077417/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/821077417/detail.aspx"
+            },
+            {
+              "product_id": "wb:494838257",
+              "option_id": 688345766,
+              "category": "bottom",
+              "name": "Юбка кожаная миди карандаш с разрезом",
+              "subject": "Юбки",
+              "size": "52",
+              "stock_quantity_at_snapshot": 29,
+              "in_stock": true,
+              "price_rub": 2147,
+              "image": "494838257.webp",
+              "image_url": "https://basket-27.wbbasket.ru/vol4948/part494838/494838257/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/494838257/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-03-2"
+        },
+        {
+          "total_rub": 4533,
+          "items": [
+            {
+              "product_id": "wb:320837498",
+              "option_id": 482893719,
+              "category": "top",
+              "name": "Рубашка в полоску голубая летняя оверсайз офисная",
+              "subject": "Рубашки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 2,
+              "in_stock": true,
+              "price_rub": 2386,
+              "image": "320837498.webp",
+              "image_url": "https://basket-19.wbbasket.ru/vol3208/part320837/320837498/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/320837498/detail.aspx"
+            },
+            {
+              "product_id": "wb:494838257",
+              "option_id": 688345766,
+              "category": "bottom",
+              "name": "Юбка кожаная миди карандаш с разрезом",
+              "subject": "Юбки",
+              "size": "52",
+              "stock_quantity_at_snapshot": 29,
+              "in_stock": true,
+              "price_rub": 2147,
+              "image": "494838257.webp",
+              "image_url": "https://basket-27.wbbasket.ru/vol4948/part494838/494838257/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/494838257/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-03-1"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "id": "WB-ARCH-04",
+        "request": "A layered women's outfit for a presentation. Combine a top, tailored trousers, and a blazer. Prefer a polished but comfortable combination.",
+        "request_ru": "Многослойный женский образ для презентации. Нужны верх, классические брюки и пиджак. Предпочтителен собранный, но удобный комплект.",
+        "budget_rub": 10000,
+        "sizes": {
+          "top": "48",
+          "bottom": "50",
+          "outerwear": "48"
+        }
+      },
+      "outfits": [
+        {
+          "total_rub": 5735,
+          "items": [
+            {
+              "product_id": "wb:103643821",
+              "option_id": 162531769,
+              "category": "top",
+              "name": "Футболка базовая хлопок",
+              "subject": "Футболки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 21,
+              "in_stock": true,
+              "price_rub": 731,
+              "image": "103643821.webp",
+              "image_url": "https://basket-06.wbbasket.ru/vol1036/part103643/103643821/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/103643821/detail.aspx"
+            },
+            {
+              "product_id": "wb:261413005",
+              "option_id": 474897155,
+              "category": "bottom",
+              "name": "Брюки классические палаццо высокой посадкой на резинке",
+              "subject": "Брюки",
+              "size": "50",
+              "stock_quantity_at_snapshot": 37,
+              "in_stock": true,
+              "price_rub": 2988,
+              "image": "261413005.webp",
+              "image_url": "https://basket-16.wbbasket.ru/vol2614/part261413/261413005/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/261413005/detail.aspx"
+            },
+            {
+              "product_id": "wb:135951289",
+              "option_id": 320780558,
+              "category": "outerwear",
+              "name": "Укороченный пиджак оверсайз блейзер",
+              "subject": "Пиджаки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 33,
+              "in_stock": true,
+              "price_rub": 2016,
+              "image": "135951289.webp",
+              "image_url": "https://basket-10.wbbasket.ru/vol1359/part135951/135951289/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/135951289/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-04-3"
+        },
+        {
+          "total_rub": 9584,
+          "items": [
+            {
+              "product_id": "wb:320837498",
+              "option_id": 482893719,
+              "category": "top",
+              "name": "Рубашка в полоску голубая летняя оверсайз офисная",
+              "subject": "Рубашки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 2,
+              "in_stock": true,
+              "price_rub": 2386,
+              "image": "320837498.webp",
+              "image_url": "https://basket-19.wbbasket.ru/vol3208/part320837/320837498/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/320837498/detail.aspx"
+            },
+            {
+              "product_id": "wb:1124238140",
+              "option_id": 1662293649,
+              "category": "bottom",
+              "name": "Брюки на молнии классические офисные со стрелками трикотаж",
+              "subject": "Брюки",
+              "size": "50",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 3404,
+              "image": "1124238140.webp",
+              "image_url": "https://basket-43.wbbasket.ru/vol11242/part1124238/1124238140/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/1124238140/detail.aspx"
+            },
+            {
+              "product_id": "wb:201337872",
+              "option_id": 325283802,
+              "category": "outerwear",
+              "name": "Пиджак осенний оверсайз удлиненный для школы черный",
+              "subject": "Пиджаки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 1,
+              "in_stock": true,
+              "price_rub": 3794,
+              "image": "201337872.webp",
+              "image_url": "https://basket-13.wbbasket.ru/vol2013/part201337/201337872/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/201337872/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-04-2"
+        },
+        {
+          "total_rub": 8980,
+          "items": [
+            {
+              "product_id": "wb:160585517",
+              "option_id": 266926206,
+              "category": "top",
+              "name": "рубашка оверсайз белая",
+              "subject": "Рубашки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 3,
+              "in_stock": true,
+              "price_rub": 1848,
+              "image": "160585517.webp",
+              "image_url": "https://basket-11.wbbasket.ru/vol1605/part160585/160585517/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/160585517/detail.aspx"
+            },
+            {
+              "product_id": "wb:234905115",
+              "option_id": 370163121,
+              "category": "bottom",
+              "name": "Брюки классические бананы серые",
+              "subject": "Брюки",
+              "size": "50",
+              "stock_quantity_at_snapshot": 10,
+              "in_stock": true,
+              "price_rub": 3080,
+              "image": "234905115.webp",
+              "image_url": "https://basket-15.wbbasket.ru/vol2349/part234905/234905115/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/234905115/detail.aspx"
+            },
+            {
+              "product_id": "wb:484226462",
+              "option_id": 675719893,
+              "category": "outerwear",
+              "name": "Пиджак прямой удлиненный серый",
+              "subject": "Пиджаки",
+              "size": "48",
+              "stock_quantity_at_snapshot": 16,
+              "in_stock": true,
+              "price_rub": 4052,
+              "image": "484226462.webp",
+              "image_url": "https://basket-26.wbbasket.ru/vol4842/part484226/484226462/images/big/1.webp",
+              "url": "https://www.wildberries.ru/catalog/484226462/detail.aspx"
+            }
+          ],
+          "outfit_id": "WB-ARCH-04-1"
+        }
+      ]
+    }
+  ],
+  "purpose": "historical_development_pilot",
+  "catalog_date": "2026-09-12",
+  "catalog_sha256": "81b7bedddf144bbb97a7711647189776594cec62496ac54fc42c117f3e2b024e",
+  "archived_wb_destination_codes": [
+    "-1257786"
+  ],
+  "catalog_scope": "Exact archived display_size, stock and price. Current stock, regional delivery and personal fit are unverified.",
+  "scenario_manifest_sha256": "59b96f42d56eb128a73c040a1f3784f7be2b11e086afed296b5fce1d066330f0",
+  "image_sha256": {
+    "1024295407.webp": "d33275150d59d70a0f649b28e2e0900457ac0c3be82e3a08aa467a86e1e8b4ef",
+    "103643821.webp": "2e2526e632906501cae728e97c656962ccee58aef853e5325fa6406880b761fc",
+    "1124238140.webp": "c61528127aa10b9bb105b848cc34d590a3d3a5e3a88234fb98fbf127a92d56cd",
+    "1248778857.webp": "571e8a093753db3de09747c8f9008b716a87df1606349aafdb71966fcfddde80",
+    "1248778925.webp": "e727ab929d70476833f06da8eb72fc9569c98edc29c249beb1f5c558c5035e8f",
+    "135951289.webp": "d2806c78cb7712d733d542d29c0c7288da8d737de2903668e4e395999606b19d",
+    "153373282.webp": "48044f7baf6cc8b85a7dce1d433f9e8d105f9f14c891c72af35adbb130920913",
+    "160585517.webp": "fe7803dcd912db7d95b74a275b331707fba582d9e775d322dfa0663d0fedcd0d",
+    "201337872.webp": "d68cbdc0248762b45b2314d10c29bcb391aeaa514077d00b712b85a4d1c52ca9",
+    "234905115.webp": "cd1320b7b9a7e9ec2b8ec8184566e7cb23fdaf9e94e41cef5df136f11d74c519",
+    "261413005.webp": "c7f3fbf5781f8e47888674a603e84a906b934c92e38e16447ec80d18659da2e7",
+    "320837498.webp": "6a9238c1c887d79667fb7ecfe04fb24f543150043488683a87cec3a4c303d07a",
+    "415947752.webp": "a18fa887eefa3450f5c32ea175cff8db7385ed9019cd24b5bc3ea9e51f05b79f",
+    "429787359.webp": "f9f7164f8479763eaf322838aea44ce77fd7e0528516e239d7d860764c3e33e0",
+    "484226462.webp": "2139a28bace0889713022b15ff483a89eff14ed194b38c1b5684d5e96688cf2c",
+    "494838257.webp": "14c8baab8e621995f3683af425a7dd88627a964de4a98ca2ddbaf60eb6a3d4c2",
+    "821077417.webp": "3b9fefaef0089beb73ea274badd653410754d7793cdbbc7070cc9f3a887093dc",
+    "966775562.webp": "51d3adb2dfe02f044c3d6f9298dd89ff0e38ed195c4b8a416ddf48947c9f9702"
+  },
+  "candidate_order": "reversed_without_renaming_outfits"
+}

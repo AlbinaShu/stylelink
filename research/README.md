@@ -2,7 +2,7 @@
 
 Этот каталог содержит локальные артефакты ML-исследования AI StyleLink. Методология, требования и актуальный план находятся в [`../docs/research/`](../docs/research/README.md).
 
-Проверенный статус на 24 октября 2026 года, полученные метрики, ограничения и следующий порядок работ собраны в [`../docs/research/RESEARCH_STATUS.md`](../docs/research/RESEARCH_STATUS.md).
+Статус на 15 декабря 2026 года, проверенные метрики, ограничения и задачи собраны в [сводке исследования](../docs/research/RESEARCH_STATUS.md). Последние отчёты и команды запуска перечислены в [указателе результатов](outputs/README.md).
 
 ## Структура
 
@@ -45,7 +45,7 @@ Snapshot публичных отзывов Яндекс Маркета от 21 �
 
 Слепой external audit на 300 строк находится в [`data/processed/external_audit/2026-10-21/`](data/processed/external_audit/2026-10-21/manifest.json). Разметка одним исследователем завершена 23 октября 2026 года; актуальный экспорт Google Sheets, русская таблица, нормализованные CSV/JSONL, отчёт проверки и контрольные суммы сохранены в `data/processed/external_audit/2026-10-21/completed/2026-10-23/`. Выборка включает 211 детерминированно отобранных отзывов без fit-keyword и 89 fit-keyword hard cases. Исходная и нормализованная версии проходят схематическую проверку без автоматических исправлений; для `no_signal` используется обязательная явность `none`. Kappa и adjudication для этого single-annotator набора не применяются.
 
-## Итог review-level этапа
+## Октябрьский результат классификации отзывов
 
 В [`outputs/benchmarks/review_level/2026-10-24/`](outputs/benchmarks/review_level/2026-10-24/BENCHMARK_REPORT.md) сохранено сравнение B0, B1, B2, frozen ruBERT и frozen DistilRuBERT на одних пяти folds. Выбрана B2: Signal F1 `0.822`, Direction Macro-F1 `0.754`, 4-class Macro-F1 `0.702`. Замороженная модель, hashes и единая граница confidence/abstain `0.60` находятся в [`config/frozen_review_model_v1.json`](config/frozen_review_model_v1.json).
 
@@ -55,4 +55,10 @@ Exploratory item-level pilot на 40 development-группах сохранён
 
 С 25 октября frozen B2 встроена в продуктовый ML API как backend по умолчанию с equal-weight aggregation; zero-shot сохранён как fallback. Это отдельная интеграция поверх замороженного исследования и не меняет его метрики. Для активации на локальном сайте требуется пересборка ML-контейнера.
 
-Исторический вход для машинной разметки сохранён в `data/interim/wildberries/2026-09-12/reviews_for_model_annotation_v3.jsonl`. Полный результат по канонической схеме v4 находится в [`data/processed/machine_annotations/2026-10-24/`](data/processed/machine_annotations/2026-10-24/manifest.json): 27 384 текста получили machine-generated pseudo-labels, 13 090 пустых записей сохранены как `skipped_empty_text`. Модель, правила, групповые диагностические метрики и контрольные суммы зафиксированы воспроизводимо.
+## Следующие эксперименты
+
+Декабрьское дообучение RuBERT, офлайн-пересчёт H1, локальный тест промптов H2 и перестановка комплектов H3 собраны в [указателе результатов](outputs/README.md).
+
+## Машинная разметка полного снимка
+
+Вход для машинной разметки сохранён в `data/interim/wildberries/2026-09-12/reviews_for_model_annotation_v3.jsonl`. Полный результат по канонической схеме v4 находится в [`data/processed/machine_annotations/2026-10-24/`](data/processed/machine_annotations/2026-10-24/manifest.json): 27 384 текста получили machine-generated pseudo-labels, 13 090 пустых записей сохранены как `skipped_empty_text`. Модель, правила, групповые диагностические метрики и контрольные суммы зафиксированы воспроизводимо.
