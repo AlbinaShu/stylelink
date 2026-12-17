@@ -1,0 +1,34 @@
+[
+  {
+    "code": "JEANS-01",
+    "ordered_size": "38/176",
+    "observed_direction": "runs_small",
+    "reason_ru": "Явное сравнение маркировки и фактического размера.",
+    "model_direction": "runs_small",
+    "informativeness": "not_high"
+  },
+  {
+    "code": "JEANS-02",
+    "ordered_size": "31/176",
+    "observed_direction": "runs_large",
+    "reason_ru": "По таблице пришли велики. Текст сообщает противоположное направление прогнозу B2.",
+    "model_direction": "runs_small",
+    "informativeness": "high"
+  },
+  {
+    "code": "JEANS-03",
+    "ordered_size": "27/176",
+    "observed_direction": "runs_small",
+    "reason_ru": "Явно маломерят.",
+    "model_direction": "runs_small",
+    "informativeness": "not_high"
+  },
+  {
+    "code": "JEANS-04",
+    "ordered_size": "29/176",
+    "observed_direction": "runs_large",
+    "reason_ru": "Перезаказ на меньший размер после примерки размера по таблице.",
+    "model_direction": "runs_large",
+    "informativeness": "high"
+  }
+]

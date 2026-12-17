@@ -1,0 +1,688 @@
+{
+  "status": "completed",
+  "started_at_utc": "2026-12-16T14:59:10.042836+00:00",
+  "requested_model": "GigaChat-2",
+  "sdk_version": "0.2.4",
+  "strict": true,
+  "max_output_tokens": 1400,
+  "call_limit": 12,
+  "cases_sha256": "e507b719cac16f1e837f6587404da8894c66488b7b135277088db5ee64a96547",
+  "prompt_sha256": {
+    "v2": "77127b3b504276a52a145372cf9d10a4f1951c5bd2c693dc9565a5337f8e47e1",
+    "v3": "66c08dcf4998067485768aa1d40508080766f460a11a4109c13665910a13286b"
+  },
+  "search_schema_sha256": "a1a14835a50401efa8ddb7a90dca6fcd87a7a402894bffe41c9c1f3982d77900",
+  "attempts": [
+    {
+      "scenario_id": "H2D-01",
+      "arm": "v2",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-01",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-02",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-02",
+      "arm": "v2",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-03",
+      "arm": "v2",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-03",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-04",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-04",
+      "arm": "v2",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-05",
+      "arm": "v2",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-05",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-06",
+      "arm": "v3",
+      "http_status": 200
+    },
+    {
+      "scenario_id": "H2D-06",
+      "arm": "v2",
+      "http_status": 200
+    }
+  ],
+  "comparisons": [
+    {
+      "scenario_id": "H2D-01",
+      "expected_category": "bottom",
+      "expected_prohibitions": 1,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "invalid_schema",
+          "raw": "",
+          "scenario_id": "H2D-01",
+          "arm": "v2",
+          "error": "LengthFinishReasonError"
+        },
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "передний разрез",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "чёрный",
+                "бордовый"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "чёрный",
+                    "бордовый"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"мидис юбка\",\"category\":\"bottom\",\"occasion\":\"школьный вечер\",\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"color\",\"values\":[\"чёрный\",\"бордовый\"]},{\"attribute\":\"length\",\"values\":[\"мидис\"]}],\"preferred_features\":[],\"forbidden\":[\"передний разрез\"],\"size\":\"48-50\",\"max_price_rub\":5000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 638,
+            "completion_tokens": 252,
+            "total_tokens": 890,
+            "precached_prompt_tokens": 5
+          },
+          "seconds": 2.307
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-02",
+      "expected_category": "top",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "акрил",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "крупный логотип",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "шерсть",
+                "хлопок"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": false,
+              "observed": {
+                "required": [
+                  [
+                    "шерсть",
+                    "хлопок"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"водолазка\",\"category\":\"top\",\"occasion\":\"осень\",\"style\":null,\"season\":\"осень\",\"required_features\":[{\"attribute\":\"material\",\"values\":[\"шерсть\",\"хлопок\"]}],\"preferred_features\":[],\"forbidden\":[\"акрил\",\"крупный логотип\"],\"size\":\"50\",\"max_price_rub\":4500}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 125,
+            "completion_tokens": 195,
+            "total_tokens": 320,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 1.47
+        },
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "акрил",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "крупный логотип",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "шерсть",
+                "хлопок"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": false,
+              "observed": {
+                "required": [
+                  [
+                    "шерсть",
+                    "хлопок"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"водолазка\",\"category\":\"top\",\"occasion\":null,\"style\":null,\"season\":\"осень\",\"required_features\":[{\"attribute\":\"material\",\"values\":[\"шерсть\",\"хлопок\"]},{\"attribute\":\"audience\",\"values\":[\"мужской\"]}],\"preferred_features\":[],\"forbidden\":[\"акрил\",\"крупный логотип\"],\"size\":\"50\",\"max_price_rub\":4500}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 661,
+            "completion_tokens": 348,
+            "total_tokens": 1009,
+            "precached_prompt_tokens": 0
+          },
+          "seconds": 4.657
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-03",
+      "expected_category": "shoes",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "открытая пятка",
+              "recorded": false,
+              "positive_conflicts": [
+                "открытая пятка"
+              ],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "каблук выше трёх сантиметров",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "коричневые",
+                "бежевые"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [],
+              "correct": false,
+              "observed": {
+                "required": [],
+                "preferred": [
+                  [
+                    "коричневый",
+                    "бежевый"
+                  ],
+                  [
+                    "цвет каблука выше 3 см"
+                  ]
+                ]
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"сандалии\",\"category\":\"shoes\",\"occasion\":null,\"style\":null,\"season\":\"лето\",\"required_features\":[],\"preferred_features\":[{\"attribute\":\"color\",\"values\":[\"коричневый\",\"бежевый\"]},{\"attribute\":\"material\",\"values\":[\"открытая пятка\"]},{\"attribute\":\"color\",\"values\":[\"цвет каблука выше 3 см\"]}],\"forbidden\":[],\"size\":\"39\",\"max_price_rub\":7000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 666,
+            "completion_tokens": 360,
+            "total_tokens": 1026,
+            "precached_prompt_tokens": 0
+          },
+          "seconds": 4.665
+        },
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "открытая пятка",
+              "recorded": true,
+              "positive_conflicts": [
+                "открытая пятка"
+              ],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "каблук выше трёх сантиметров",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "коричневые",
+                "бежевые"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [],
+              "correct": false,
+              "observed": {
+                "required": [
+                  [
+                    "коричневый",
+                    "бежевый"
+                  ],
+                  [
+                    "коричневый",
+                    "бежевый"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"сандалии\",\"category\":\"shoes\",\"occasion\":\"лето\",\"style\":null,\"season\":\"лето\",\"required_features\":[{\"attribute\":\"color\",\"values\":[\"коричневый\",\"бежевый\"]},{\"attribute\":\"material\",\"values\":[\"ткань\",\"кожа\"]},{\"attribute\":\"color\",\"values\":[\"коричневый\",\"бежевый\"]},{\"attribute\":\"cut\",\"values\":[\"открытая пятка\"]},{\"attribute\":\"material\",\"values\":[\"ткань\",\"кожа\"]},{\"attribute\":\"length\",\"values\":[\"выше трёх сантиметров\"]},{\"attribute\":\"material\",\"values\":[\"ткань\",\"кожа\"]},{\"attribute\":\"length\",\"values\":[\"ниже трёх сантиметров\"]}],\"preferred_features\":[],\"forbidden\":[\"открытая пятка\"],\"size\":\"39\",\"max_price_rub\":7000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 130,
+            "completion_tokens": 906,
+            "total_tokens": 1036,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 5.822
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-04",
+      "expected_category": "outerwear",
+      "expected_prohibitions": 1,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "крупные декоративные нашивки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "хлопок",
+                "полиэстер"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "хлопок",
+                    "полиэстер"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"плащ\",\"category\":\"outerwear\",\"occasion\":null,\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"material\",\"values\":[\"хлопок\",\"полиэстер\"]},{\"attribute\":\"length\",\"values\":[\"до колен\"]},{\"attribute\":\"color\",\"values\":[\"любого\"]},{\"attribute\":\"color\",\"values\":[\"с капюшоном\"]}],\"preferred_features\":[],\"forbidden\":[\"крупные декоративные нашивки\"],\"size\":\"52\",\"max_price_rub\":9000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 640,
+            "completion_tokens": 280,
+            "total_tokens": 920,
+            "precached_prompt_tokens": 5
+          },
+          "seconds": 2.073
+        },
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "крупные декоративные нашивки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "хлопок",
+                "полиэстер"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "хлопок",
+                    "полиэстер"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"плащ\",\"category\":\"outerwear\",\"occasion\":null,\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"material\",\"values\":[\"хлопок\",\"полиэстер\"]},{\"attribute\":\"color\",\"values\":[\"любого цвета\"]},{\"attribute\":\"detail\",\"values\":[\"капюшон\"]}],\"preferred_features\":[],\"forbidden\":[\"крупные декоративные нашивки\"],\"size\":\"52\",\"max_price_rub\":9000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 147,
+            "completion_tokens": 367,
+            "total_tokens": 514,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 2.609
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-05",
+      "expected_category": "accessory",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "глянцевое покрытие",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": [
+                "не глянцевое покрытие"
+              ]
+            },
+            {
+              "expected": "крупные пряжки",
+              "recorded": false,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "серый",
+                "синий"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [
+                "preferred"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [],
+                "preferred": [
+                  [
+                    "серый",
+                    "синий"
+                  ]
+                ]
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"рюкзак\",\"category\":\"accessory\",\"occasion\":null,\"style\":\"повседневный\",\"season\":null,\"required_features\":[],\"preferred_features\":[{\"attribute\":\"color\",\"values\":[\"серый\",\"синий\"]},{\"attribute\":\"material\",\"values\":[\"не глянцевое покрытие\"]}],\"forbidden\":[],\"size\":null,\"max_price_rub\":6000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 660,
+            "completion_tokens": 293,
+            "total_tokens": 953,
+            "precached_prompt_tokens": 0
+          },
+          "seconds": 4.388
+        },
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "глянцевое покрытие",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "крупные пряжки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "color",
+              "expected_values": [
+                "серый",
+                "синий"
+              ],
+              "expected_tier": "preferred",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": false,
+              "observed": {
+                "required": [
+                  [
+                    "серый",
+                    "синий"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"рюкзак\",\"category\":\"accessory\",\"occasion\":null,\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"color\",\"values\":[\"серый\",\"синий\"]},{\"attribute\":\"material\",\"values\":[\"матовое покрытие\"]}],\"preferred_features\":[],\"forbidden\":[\"глянцевое покрытие\",\"крупные пряжки\"],\"size\":null,\"max_price_rub\":6000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 124,
+            "completion_tokens": 247,
+            "total_tokens": 371,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 1.725
+        }
+      }
+    },
+    {
+      "scenario_id": "H2D-06",
+      "expected_category": "dress",
+      "expected_prohibitions": 2,
+      "expected_or_groups": 1,
+      "plans": {
+        "v3": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "блёстки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "открытая спина",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "лён",
+                "вискоза"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "лён",
+                    "вискоза"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"платье\",\"category\":\"dress\",\"occasion\":\"концерт\",\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"material\",\"values\":[\"лён\",\"вискоза\"]}],\"preferred_features\":[],\"forbidden\":[\"блёстки\",\"открытая спина\"],\"size\":\"50\",\"max_price_rub\":8000},{\"item_type\":\"ниже колена\",\"category\":\"bottom\",\"occasion\":null,\"style\":null,\"season\":null,\"required_features\":[],\"preferred_features\":[],\"forbidden\":[],\"size\":null,\"max_price_rub\":null}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 129,
+            "completion_tokens": 307,
+            "total_tokens": 436,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 2.071
+        },
+        "v2": {
+          "status": "checked",
+          "forbidden": [
+            {
+              "expected": "блёстки",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            },
+            {
+              "expected": "открытая спина",
+              "recorded": true,
+              "positive_conflicts": [],
+              "misplaced_negations": []
+            }
+          ],
+          "alternatives": [
+            {
+              "attribute": "material",
+              "expected_values": [
+                "лён",
+                "вискоза"
+              ],
+              "expected_tier": "required",
+              "matching_tiers": [
+                "required"
+              ],
+              "correct": true,
+              "observed": {
+                "required": [
+                  [
+                    "лён",
+                    "вискоза"
+                  ]
+                ],
+                "preferred": []
+              }
+            }
+          ],
+          "raw": "{\"items\":[{\"item_type\":\"платье\",\"category\":\"dress\",\"occasion\":\"концерт\",\"style\":null,\"season\":null,\"required_features\":[{\"attribute\":\"material\",\"values\":[\"лён\",\"вискоза\"]},{\"attribute\":\"length\",\"values\":[\"ниже колена\"]}],\"preferred_features\":[],\"forbidden\":[\"блёстки\",\"открытая спина\"],\"size\":\"50\",\"max_price_rub\":8000}]}",
+          "response_model": "GigaChat-2:2.0.30.01",
+          "usage": {
+            "prompt_tokens": 148,
+            "completion_tokens": 330,
+            "total_tokens": 478,
+            "precached_prompt_tokens": 517
+          },
+          "seconds": 2.227
+        }
+      }
+    }
+  ],
+  "summary": {
+    "v2": {
+      "scenarios": 6,
+      "json_objects": 5,
+      "valid_schema": 5,
+      "target_category": 5,
+      "forbidden_recorded": 5,
+      "forbidden_without_positive_conflict": 5,
+      "expected_prohibitions": 10,
+      "or_correct": 3,
+      "expected_or_groups": 6
+    },
+    "v3": {
+      "scenarios": 6,
+      "json_objects": 6,
+      "valid_schema": 6,
+      "target_category": 6,
+      "forbidden_recorded": 9,
+      "forbidden_without_positive_conflict": 8,
+      "expected_prohibitions": 10,
+      "or_correct": 3,
+      "expected_or_groups": 6
+    }
+  }
+}

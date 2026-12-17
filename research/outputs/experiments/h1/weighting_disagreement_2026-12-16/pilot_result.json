@@ -1,0 +1,248 @@
+{
+  "metadata": {
+    "dataset_id": "h1_weighting_disagreement_281967170",
+    "dataset_kind": "synthetic",
+    "review_model_version": "B2_frozen_v1",
+    "informativeness_model_version": "I1_tfidf_logistic_regression",
+    "review_screening_source": "assistant",
+    "review_source_sha256": "7930476827410b83022761cbbf65cc1ffc8aa94c858f4cd6a5be8e874b505702",
+    "predictions_sha256": "c570aaaebb8971e1cdc9fd609083e1b6cffe44aeb90f06798ac95a21b437032a",
+    "stock_sha256": "653a26ed170837b83dbe7daa81894fb12caff3edefc89c4aa568092727b831c3"
+  },
+  "seed": 20261214,
+  "review_threshold": 0.6,
+  "item_threshold": 0.6,
+  "planned_pairs": 3,
+  "planned_fittings": 6,
+  "available_recommendations": {
+    "A0": 3,
+    "A1": 3,
+    "A2": 3
+  },
+  "planning_private": [
+    {
+      "pair_id": "demo-1-281967170",
+      "participant_id": "demo-1",
+      "product_id": "281967170",
+      "category": "bottom",
+      "recommendations": {
+        "A0": {
+          "size": "28/176",
+          "available": true,
+          "reason": "chart_match"
+        },
+        "A1": {
+          "size": "29/176",
+          "available": true,
+          "reason": "review_runs_small",
+          "accepted_reviews": 4,
+          "fit_signal": "runs_small",
+          "evidence_status": "verdict_available",
+          "item_score": 0.675359
+        },
+        "A2": {
+          "size": "28/176",
+          "available": true,
+          "reason": "chart_fallback_low_item_confidence",
+          "accepted_reviews": 4,
+          "fit_signal": null,
+          "evidence_status": "low_item_confidence",
+          "item_score": 0.587417
+        }
+      },
+      "fittings": [
+        {
+          "fit_id": "demo-1-281967170-01",
+          "order": 1,
+          "seller_size": "28/176",
+          "methods": [
+            "A0",
+            "A2"
+          ]
+        },
+        {
+          "fit_id": "demo-1-281967170-02",
+          "order": 2,
+          "seller_size": "29/176",
+          "methods": [
+            "A1"
+          ]
+        }
+      ]
+    },
+    {
+      "pair_id": "demo-2-281967170",
+      "participant_id": "demo-2",
+      "product_id": "281967170",
+      "category": "bottom",
+      "recommendations": {
+        "A0": {
+          "size": "29/176",
+          "available": true,
+          "reason": "chart_match"
+        },
+        "A1": {
+          "size": "30/176",
+          "available": true,
+          "reason": "review_runs_small",
+          "accepted_reviews": 4,
+          "fit_signal": "runs_small",
+          "evidence_status": "verdict_available",
+          "item_score": 0.675359
+        },
+        "A2": {
+          "size": "29/176",
+          "available": true,
+          "reason": "chart_fallback_low_item_confidence",
+          "accepted_reviews": 4,
+          "fit_signal": null,
+          "evidence_status": "low_item_confidence",
+          "item_score": 0.587417
+        }
+      },
+      "fittings": [
+        {
+          "fit_id": "demo-2-281967170-01",
+          "order": 1,
+          "seller_size": "29/176",
+          "methods": [
+            "A0",
+            "A2"
+          ]
+        },
+        {
+          "fit_id": "demo-2-281967170-02",
+          "order": 2,
+          "seller_size": "30/176",
+          "methods": [
+            "A1"
+          ]
+        }
+      ]
+    },
+    {
+      "pair_id": "demo-3-281967170",
+      "participant_id": "demo-3",
+      "product_id": "281967170",
+      "category": "bottom",
+      "recommendations": {
+        "A0": {
+          "size": "30/176",
+          "available": true,
+          "reason": "chart_match"
+        },
+        "A1": {
+          "size": "31/176",
+          "available": true,
+          "reason": "review_runs_small",
+          "accepted_reviews": 4,
+          "fit_signal": "runs_small",
+          "evidence_status": "verdict_available",
+          "item_score": 0.675359
+        },
+        "A2": {
+          "size": "30/176",
+          "available": true,
+          "reason": "chart_fallback_low_item_confidence",
+          "accepted_reviews": 4,
+          "fit_signal": null,
+          "evidence_status": "low_item_confidence",
+          "item_score": 0.587417
+        }
+      },
+      "fittings": [
+        {
+          "fit_id": "demo-3-281967170-01",
+          "order": 1,
+          "seller_size": "30/176",
+          "methods": [
+            "A0",
+            "A2"
+          ]
+        },
+        {
+          "fit_id": "demo-3-281967170-02",
+          "order": 2,
+          "seller_size": "31/176",
+          "methods": [
+            "A1"
+          ]
+        }
+      ]
+    }
+  ],
+  "fitting_response_form": [
+    {
+      "fit_id": "demo-1-281967170-01",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    },
+    {
+      "fit_id": "demo-1-281967170-02",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    },
+    {
+      "fit_id": "demo-2-281967170-01",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    },
+    {
+      "fit_id": "demo-2-281967170-02",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    },
+    {
+      "fit_id": "demo-3-281967170-01",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    },
+    {
+      "fit_id": "demo-3-281967170-02",
+      "preferred_fit": "regular",
+      "tried": null,
+      "comfortable_in_motion": null,
+      "matches_preferred_fit": null,
+      "wants_other_size": null,
+      "fit_accept": null,
+      "other_size_direction": null,
+      "notes": null,
+      "missing_reason": null
+    }
+  ]
+}

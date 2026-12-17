@@ -1,0 +1,302 @@
+{
+  "metadata": {
+    "dataset_id": "h1_weighting_disagreement_281967170",
+    "dataset_kind": "synthetic",
+    "review_model_version": "B2_frozen_v1",
+    "informativeness_model_version": "I1_tfidf_logistic_regression",
+    "review_screening_source": "assistant",
+    "review_source_sha256": "7930476827410b83022761cbbf65cc1ffc8aa94c858f4cd6a5be8e874b505702",
+    "predictions_sha256": "c570aaaebb8971e1cdc9fd609083e1b6cffe44aeb90f06798ac95a21b437032a",
+    "stock_sha256": "653a26ed170837b83dbe7daa81894fb12caff3edefc89c4aa568092727b831c3"
+  },
+  "profiles": [
+    {
+      "participant_id": "demo-1",
+      "preferred_fit": {
+        "top": "regular",
+        "bottom": "regular"
+      },
+      "measurements_cm": {
+        "chest": 84,
+        "waist": 64,
+        "hips": 92,
+        "height": 178
+      }
+    },
+    {
+      "participant_id": "demo-2",
+      "preferred_fit": {
+        "top": "regular",
+        "bottom": "regular"
+      },
+      "measurements_cm": {
+        "chest": 89,
+        "waist": 66,
+        "hips": 95,
+        "height": 178
+      }
+    },
+    {
+      "participant_id": "demo-3",
+      "preferred_fit": {
+        "top": "regular",
+        "bottom": "regular"
+      },
+      "measurements_cm": {
+        "chest": 94,
+        "waist": 69,
+        "hips": 99,
+        "height": 178
+      }
+    }
+  ],
+  "products": [
+    {
+      "product_id": "281967170",
+      "category": "bottom",
+      "available_sizes": [
+        "28/176",
+        "29/176",
+        "30/176",
+        "31/176"
+      ],
+      "availability_reference": "https://www.wildberries.ru/catalog/281967170/detail.aspx",
+      "availability_captured_on": "2026-12-16",
+      "reviews": [
+        {
+          "dedup_key": "a6d214fcdd906e140dbc152d3d9102eb2a107512d7d6d84e06063f16c88c632f",
+          "eligibility": "sizing",
+          "confidence": 0.86568937,
+          "label": "runs_small",
+          "informativeness": "not_high",
+          "direction_probs": {
+            "true_to_size": 0.05576499,
+            "runs_small": 0.92390608,
+            "runs_large": 0.02032893
+          }
+        },
+        {
+          "dedup_key": "5042e927473b4a598ba4883beb4dde5b1a07b486e6bc9f44e46f08b370b05cf3",
+          "eligibility": "sizing",
+          "confidence": 0.67358299,
+          "label": "runs_small",
+          "informativeness": "high",
+          "direction_probs": {
+            "true_to_size": 0.02947947,
+            "runs_small": 0.77324696,
+            "runs_large": 0.19727357
+          }
+        },
+        {
+          "dedup_key": "d17befa01e252576f6451247cda063e4183048036243eebf010caa7df94d403f",
+          "eligibility": "sizing",
+          "confidence": 0.89093084,
+          "label": "runs_small",
+          "informativeness": "not_high",
+          "direction_probs": {
+            "true_to_size": 0.02676786,
+            "runs_small": 0.95446429,
+            "runs_large": 0.01876786
+          }
+        },
+        {
+          "dedup_key": "8816eceee367d52a2ee2b75cd63ea5069758de7d9480ee7e266211886cef2915",
+          "eligibility": "sizing",
+          "confidence": 0.87085863,
+          "label": "runs_large",
+          "informativeness": "high",
+          "direction_probs": {
+            "true_to_size": 0.03300006,
+            "runs_small": 0.04981799,
+            "runs_large": 0.91718195
+          }
+        }
+      ],
+      "reviews_reference": "outputs/item_level_pilot/2026-10-24/review_level_predictions_for_pilot.csv",
+      "chart": {
+        "kind": "body_cm",
+        "reference": "https://basket-17.wbcontent.net/vol2819/part281967/281967170/images/big/5.webp?picsUpdate=1",
+        "captured_on": "2026-12-16",
+        "eligible_height_cm": [
+          176,
+          181
+        ],
+        "rows": [
+          {
+            "size": "25/176",
+            "limits_cm": {
+              "hips": [
+                78,
+                82
+              ],
+              "waist": [
+                54,
+                57
+              ]
+            }
+          },
+          {
+            "size": "26/176",
+            "limits_cm": {
+              "hips": [
+                82,
+                86
+              ],
+              "waist": [
+                57,
+                60
+              ]
+            }
+          },
+          {
+            "size": "27/176",
+            "limits_cm": {
+              "hips": [
+                84,
+                88
+              ],
+              "waist": [
+                59,
+                63
+              ]
+            }
+          },
+          {
+            "size": "28/176",
+            "limits_cm": {
+              "hips": [
+                90,
+                93
+              ],
+              "waist": [
+                62,
+                65
+              ]
+            }
+          },
+          {
+            "size": "29/176",
+            "limits_cm": {
+              "hips": [
+                93,
+                97
+              ],
+              "waist": [
+                64,
+                68
+              ]
+            }
+          },
+          {
+            "size": "30/176",
+            "limits_cm": {
+              "hips": [
+                96,
+                99
+              ],
+              "waist": [
+                67,
+                70
+              ]
+            }
+          },
+          {
+            "size": "31/176",
+            "limits_cm": {
+              "hips": [
+                98,
+                102
+              ],
+              "waist": [
+                69,
+                73
+              ]
+            }
+          },
+          {
+            "size": "32/176",
+            "limits_cm": {
+              "hips": [
+                101,
+                104
+              ],
+              "waist": [
+                72,
+                75
+              ]
+            }
+          },
+          {
+            "size": "33/176",
+            "limits_cm": {
+              "hips": [
+                103,
+                107
+              ],
+              "waist": [
+                74,
+                78
+              ]
+            }
+          },
+          {
+            "size": "34/176",
+            "limits_cm": {
+              "hips": [
+                106,
+                109
+              ],
+              "waist": [
+                77,
+                80
+              ]
+            }
+          },
+          {
+            "size": "36/176",
+            "limits_cm": {
+              "hips": [
+                108,
+                112
+              ],
+              "waist": [
+                79,
+                83
+              ]
+            }
+          },
+          {
+            "size": "38/176",
+            "limits_cm": {
+              "hips": [
+                113,
+                117
+              ],
+              "waist": [
+                84,
+                88
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "demo-1-281967170",
+      "participant_id": "demo-1",
+      "product_id": "281967170"
+    },
+    {
+      "pair_id": "demo-2-281967170",
+      "participant_id": "demo-2",
+      "product_id": "281967170"
+    },
+    {
+      "pair_id": "demo-3-281967170",
+      "participant_id": "demo-3",
+      "product_id": "281967170"
+    }
+  ]
+}

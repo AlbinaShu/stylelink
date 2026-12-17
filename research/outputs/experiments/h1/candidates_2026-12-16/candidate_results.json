@@ -1,0 +1,304 @@
+{
+  "review_aggregates": {
+    "494838257": {
+      "screened": 15,
+      "eligibility": {
+        "sizing": 8,
+        "wrong_variant": 4,
+        "unclear": 3
+      },
+      "accepted": 8,
+      "high": 1,
+      "A1": {
+        "verdict": "runs_small",
+        "score": 0.60994033375,
+        "status": "verdict_available"
+      },
+      "A2": {
+        "verdict": "runs_small",
+        "score": 0.6355037700000001,
+        "status": "verdict_available"
+      }
+    },
+    "245095718": {
+      "screened": 7,
+      "eligibility": {
+        "sizing": 4,
+        "unclear": 1,
+        "style_or_length": 2
+      },
+      "accepted": 4,
+      "high": 4,
+      "A1": {
+        "verdict": "runs_large",
+        "score": 0.6938789925000001,
+        "status": "verdict_available"
+      },
+      "A2": {
+        "verdict": "runs_large",
+        "score": 0.6938789925000001,
+        "status": "verdict_available"
+      }
+    }
+  },
+  "jacket_synthetic_pilot": {
+    "metadata": {
+      "dataset_id": "h1_candidate_jacket_245095718_preview",
+      "dataset_kind": "synthetic",
+      "review_model_version": "B2_frozen_v1",
+      "informativeness_model_version": "I1_tfidf_logistic_regression",
+      "review_screening_source": "assistant",
+      "review_source_sha256": "7930476827410b83022761cbbf65cc1ffc8aa94c858f4cd6a5be8e874b505702",
+      "stock_sha256": "2ff4649fac05d03fe659f762784e7f28c5669a0e8263857c6debabb43314a67b",
+      "review_screening_sha256": "922a53cd44ba04226f831201e0ba1a3a65bbde65b7ac17366ff54c7c93c0829f"
+    },
+    "seed": 20261214,
+    "review_threshold": 0.6,
+    "item_threshold": 0.6,
+    "planned_pairs": 4,
+    "planned_fittings": 5,
+    "available_recommendations": {
+      "A0": 3,
+      "A1": 2,
+      "A2": 2
+    },
+    "planning_private": [
+      {
+        "pair_id": "demo-1-245095718",
+        "participant_id": "demo-1",
+        "product_id": "245095718",
+        "category": "top",
+        "recommendations": {
+          "A0": {
+            "size": "42",
+            "available": true,
+            "reason": "chart_match"
+          },
+          "A1": {
+            "size": "40",
+            "available": true,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          },
+          "A2": {
+            "size": "40",
+            "available": true,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          }
+        },
+        "fittings": [
+          {
+            "fit_id": "demo-1-245095718-01",
+            "order": 1,
+            "seller_size": "42",
+            "methods": [
+              "A0"
+            ]
+          },
+          {
+            "fit_id": "demo-1-245095718-02",
+            "order": 2,
+            "seller_size": "40",
+            "methods": [
+              "A1",
+              "A2"
+            ]
+          }
+        ]
+      },
+      {
+        "pair_id": "demo-2-245095718",
+        "participant_id": "demo-2",
+        "product_id": "245095718",
+        "category": "top",
+        "recommendations": {
+          "A0": {
+            "size": "46",
+            "available": true,
+            "reason": "chart_match"
+          },
+          "A1": {
+            "size": "44",
+            "available": false,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          },
+          "A2": {
+            "size": "44",
+            "available": false,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          }
+        },
+        "fittings": [
+          {
+            "fit_id": "demo-2-245095718-01",
+            "order": 1,
+            "seller_size": "46",
+            "methods": [
+              "A0"
+            ]
+          }
+        ]
+      },
+      {
+        "pair_id": "demo-3-245095718",
+        "participant_id": "demo-3",
+        "product_id": "245095718",
+        "category": "top",
+        "recommendations": {
+          "A0": {
+            "size": "50",
+            "available": true,
+            "reason": "chart_match"
+          },
+          "A1": {
+            "size": "48",
+            "available": true,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          },
+          "A2": {
+            "size": "48",
+            "available": true,
+            "reason": "review_runs_large",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          }
+        },
+        "fittings": [
+          {
+            "fit_id": "demo-3-245095718-01",
+            "order": 1,
+            "seller_size": "48",
+            "methods": [
+              "A1",
+              "A2"
+            ]
+          },
+          {
+            "fit_id": "demo-3-245095718-02",
+            "order": 2,
+            "seller_size": "50",
+            "methods": [
+              "A0"
+            ]
+          }
+        ]
+      },
+      {
+        "pair_id": "demo-4-245095718",
+        "participant_id": "demo-4",
+        "product_id": "245095718",
+        "category": "top",
+        "recommendations": {
+          "A0": {
+            "size": null,
+            "available": false,
+            "reason": "above_chart_range"
+          },
+          "A1": {
+            "size": null,
+            "available": false,
+            "reason": "above_chart_range",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          },
+          "A2": {
+            "size": null,
+            "available": false,
+            "reason": "above_chart_range",
+            "accepted_reviews": 4,
+            "fit_signal": "runs_large",
+            "evidence_status": "verdict_available",
+            "item_score": 0.693879
+          }
+        },
+        "fittings": []
+      }
+    ],
+    "fitting_response_form": [
+      {
+        "fit_id": "demo-1-245095718-01",
+        "preferred_fit": "regular",
+        "tried": null,
+        "comfortable_in_motion": null,
+        "matches_preferred_fit": null,
+        "wants_other_size": null,
+        "fit_accept": null,
+        "other_size_direction": null,
+        "notes": null,
+        "missing_reason": null
+      },
+      {
+        "fit_id": "demo-1-245095718-02",
+        "preferred_fit": "regular",
+        "tried": null,
+        "comfortable_in_motion": null,
+        "matches_preferred_fit": null,
+        "wants_other_size": null,
+        "fit_accept": null,
+        "other_size_direction": null,
+        "notes": null,
+        "missing_reason": null
+      },
+      {
+        "fit_id": "demo-2-245095718-01",
+        "preferred_fit": "regular",
+        "tried": null,
+        "comfortable_in_motion": null,
+        "matches_preferred_fit": null,
+        "wants_other_size": null,
+        "fit_accept": null,
+        "other_size_direction": null,
+        "notes": null,
+        "missing_reason": null
+      },
+      {
+        "fit_id": "demo-3-245095718-01",
+        "preferred_fit": "regular",
+        "tried": null,
+        "comfortable_in_motion": null,
+        "matches_preferred_fit": null,
+        "wants_other_size": null,
+        "fit_accept": null,
+        "other_size_direction": null,
+        "notes": null,
+        "missing_reason": null
+      },
+      {
+        "fit_id": "demo-3-245095718-02",
+        "preferred_fit": "regular",
+        "tried": null,
+        "comfortable_in_motion": null,
+        "matches_preferred_fit": null,
+        "wants_other_size": null,
+        "fit_accept": null,
+        "other_size_direction": null,
+        "notes": null,
+        "missing_reason": null
+      }
+    ]
+  },
+  "skirt_recommendation_status": "unconfirmed_chart_measurement_type"
+}

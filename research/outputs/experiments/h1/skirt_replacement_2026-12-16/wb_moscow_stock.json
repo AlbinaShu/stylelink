@@ -1,0 +1,25 @@
+{
+  "observed_on": "2026-12-16",
+  "region": "Москва",
+  "method": "Each size was selected on the public Wildberries card and delivery was read from the card",
+  "primary": {
+    "product_id": "415947752",
+    "seller": "SAMOS",
+    "url": "https://www.wildberries.ru/catalog/415947752/detail.aspx",
+    "color": "белый",
+    "table_columns": ["size", "hips_cm", "waist_cm"],
+    "table": [
+      [42,[90,94],[62,66]],[44,[94,98],[66,70]],[46,[98,102],[70,74]],[48,[102,104],[74,78]],
+      [50,[104,108],[78,82]],[52,[108,112],[82,86]],[54,[112,116],[86,90]],[56,[116,120],[90,94]]
+    ],
+    "delivery_by_size": {"42":"19 декабря","44":"19 декабря","46":"Послезавтра","48":"19 декабря","50":"19 декабря","52":"19 декабря","54":"Послезавтра","56":"19 декабря"}
+  },
+  "reserve": {
+    "product_id": "292700210",
+    "seller": "N.E.W.image",
+    "url": "https://www.wildberries.ru/catalog/292700210/detail.aspx",
+    "color": "темно-серый, антрацитовый",
+    "garment_length_label_cm": 74,
+    "delivery_by_size": {"46/74 см":"19 декабря","48/74 см":"19 декабря","50/74 см":"19 декабря"}
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "observed_on": "2026-12-16",
+  "region": "Москва",
+  "product_id": "281967170",
+  "brand": "AOБренд",
+  "color": "бледно-голубой, светло-голубой, голубые джинсы, голубой",
+  "url": "https://www.wildberries.ru/catalog/281967170/detail.aspx",
+  "chart_source": "https://basket-17.wbcontent.net/vol2819/part281967/281967170/images/big/5.webp?picsUpdate=1",
+  "seller_length_variant": "176",
+  "eligible_height_cm": [176, 181],
+  "chart_columns": ["size", "ru_label", "waist_cm", "hips_cm"],
+  "chart_rows": [
+    [25,"40",[54,57],[78,82]],[26,"42-44",[57,60],[82,86]],[27,"44",[59,63],[84,88]],
+    [28,"46",[62,65],[90,93]],[29,"46-48",[64,68],[93,97]],[30,"50-52",[67,70],[96,99]],
+    [31,"52",[69,73],[98,102]],[32,"54-56",[72,75],[101,104]],[33,"56",[74,78],[103,107]],
+    [34,"58",[77,80],[106,109]],[36,"58-60",[79,83],[108,112]],[38,"60",[84,88],[113,117]]
+  ],
+  "checked_delivery_by_size": {
+    "28/176": "19 декабря",
+    "29/176": "19 декабря",
+    "30/176": "19 декабря",
+    "31/176": "19 декабря"
+  },
+  "method": "Each listed size was selected separately on the public card, and the promised Moscow delivery was read from the card. Other sizes were not checked."
+}
