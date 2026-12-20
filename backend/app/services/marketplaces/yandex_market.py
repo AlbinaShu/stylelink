@@ -27,6 +27,7 @@ class YandexMarketMarketplace(MarketplaceService):
 
     BASE_URL = "https://market.yandex.ru"
     SEARCH_URL = "https://market.yandex.ru/search"
+    BRAND_FILTER_ID = "7893318"
 
     USER_AGENT = (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -46,15 +47,21 @@ class YandexMarketMarketplace(MarketplaceService):
     # Начальная задержка для exponential backoff.
     RETRY_BASE_DELAY = 1.0
 
-    def __init__(self, allowed_brands: list[str] | None = None) -> None:
+    def __init__(self, allowed_brands: dict[str, str] | None = None) -> None:
         self._allowed_brands = (
             None if allowed_brands is None
             else frozenset(normalize_brand(brand) for brand in allowed_brands)
         )
+        self._brand_filter_value = None
         if self._allowed_brands is not None and (
             not self._allowed_brands or "" in self._allowed_brands
         ):
             raise ValueError("Enabled Yandex brand filter requires nonempty brand labels")
+        if allowed_brands is not None:
+            brand_ids = list(dict.fromkeys(allowed_brands.values()))
+            if any(not re.fullmatch(r"[1-9][0-9]*", brand_id) for brand_id in brand_ids):
+                raise ValueError("Yandex brand filter requires positive numeric value IDs")
+            self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
         self._semaphore = asyncio.Semaphore(
             self.MAX_CONCURRENT_REQUESTS
         )
@@ -861,6 +868,9 @@ class YandexMarketMarketplace(MarketplaceService):
 
         if price_to is not None:
             params["priceto"] = str(max(0, round(price_to)))
+
+        if self._brand_filter_value is not None:
+            params["glfilter"] = self._brand_filter_value
 
         search_html = await self._get_html(
             self.SEARCH_URL,

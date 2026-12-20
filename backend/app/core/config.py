@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     # Pilot defaults preserve the legacy source; enable paid providers explicitly.
     catalog_provider: Literal["yandex_market", "bhapi_wb"] = "bhapi_wb"
     yandex_brand_filter_enabled: bool = False
-    yandex_brand_allowlist: list[str] = Field(default_factory=list)
+    yandex_brand_allowlist: dict[str, str] = Field(default_factory=dict)
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")
     mpdown_api_key: SecretStr = SecretStr("")
