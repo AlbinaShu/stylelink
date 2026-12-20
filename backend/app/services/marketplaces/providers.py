@@ -478,7 +478,11 @@ class ProviderRegistry:
                 if s.catalog_provider == "yandex_market" and s.yandex_size_filter_enabled
                 else None
             )
-            legacy = YandexMarketMarketplace(allowed_brands=allowed_brands, size_registry=size_registry)
+            legacy = YandexMarketMarketplace(
+                allowed_brands=allowed_brands,
+                size_registry=size_registry,
+                min_request_interval_seconds=s.yandex_request_interval_seconds,
+            )
             self.catalog = legacy if s.catalog_provider == "yandex_market" else BhapiWbCatalog(
                 transport, s.bhapi_wb_token.get_secret_value(),
                 limit=s.marketplace_search_limit, pickup_point_id=(

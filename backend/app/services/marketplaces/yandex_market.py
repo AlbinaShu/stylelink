@@ -5,8 +5,10 @@ import json
 import random
 import re
 import time
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
+from weakref import WeakKeyDictionary
 
 import requests
 
@@ -24,6 +26,23 @@ class YandexMarketAccessBlocked(RuntimeError):
     pass
 
 
+@dataclass
+class _MarketRequestSlot:
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    last_started_at: float | None = None
+
+
+# A backend event loop serves many generations; all share one Market request slot.
+_market_slots: WeakKeyDictionary = WeakKeyDictionary()
+
+
+def _market_request_slot() -> _MarketRequestSlot:
+    loop = asyncio.get_running_loop()
+    if loop not in _market_slots:
+        _market_slots[loop] = _MarketRequestSlot()
+    return _market_slots[loop]
+
+
 class YandexMarketMarketplace(MarketplaceService):
     MARKETPLACE = "yandex_market"
 
@@ -37,11 +56,8 @@ class YandexMarketMarketplace(MarketplaceService):
         "Chrome/140.0.0.0 Safari/537.36"
     )
 
-    # Максимум 2 HTTP-запроса одновременно.
-    MAX_CONCURRENT_REQUESTS = 2
-
     # Минимальный интервал между стартами HTTP-запросов.
-    MIN_REQUEST_INTERVAL = 1.0
+    MIN_REQUEST_INTERVAL = 5.0
 
     # Первый запрос + максимум 3 повторные попытки.
     MAX_RETRIES = 3
@@ -53,7 +69,11 @@ class YandexMarketMarketplace(MarketplaceService):
         self,
         allowed_brands: dict[str, str] | None = None,
         size_registry: dict[str, dict[str, str]] | None = None,
+        min_request_interval_seconds: float = MIN_REQUEST_INTERVAL,
     ) -> None:
+        if not 1.0 <= min_request_interval_seconds <= 60.0:
+            raise ValueError("Yandex Market request interval must be between 1 and 60 seconds")
+        self._min_request_interval = min_request_interval_seconds
         self._size_registry = size_registry
         self._allowed_brands = (
             None if allowed_brands is None
@@ -71,32 +91,17 @@ class YandexMarketMarketplace(MarketplaceService):
             self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
         self._access_blocked = False
         self._strict_access = allowed_brands is not None or size_registry is not None
-        self._semaphore = asyncio.Semaphore(
-            1 if self._strict_access else self.MAX_CONCURRENT_REQUESTS
-        )
-
-        # Lock нужен, чтобы несколько async-задач не прошли
-        # rate limiter одновременно.
-        self._rate_lock = asyncio.Lock()
-
-        self._last_request_started_at = 0.0
-
-    async def _wait_for_rate_limit(self) -> None:
+    async def _wait_for_rate_limit(self, slot: _MarketRequestSlot) -> None:
         """
         Не позволяет новым HTTP-запросам стартовать
         чаще MIN_REQUEST_INTERVAL.
         """
 
-        async with self._rate_lock:
-            now = time.monotonic()
-
-            elapsed = now - self._last_request_started_at
-            wait_time = self.MIN_REQUEST_INTERVAL - elapsed
-
+        if slot.last_started_at is not None:
+            wait_time = self._min_request_interval - (time.monotonic() - slot.last_started_at)
             if wait_time > 0:
                 await asyncio.sleep(wait_time)
-
-            self._last_request_started_at = time.monotonic()
+        slot.last_started_at = time.monotonic()
 
     async def _get_html(
         self,
@@ -107,7 +112,7 @@ class YandexMarketMarketplace(MarketplaceService):
         Получает HTML.
 
         Защита:
-        - максимум 2 одновременных запроса (1 в эксперименте);
+        - один одновременный запрос для всех генераций в одном backend event loop;
         - минимальный интервал между запросами;
         - timeout;
         - retry сетевых ошибок;
@@ -116,11 +121,12 @@ class YandexMarketMarketplace(MarketplaceService):
         - exponential backoff + jitter.
         """
 
-        async with self._semaphore:
+        slot = _market_request_slot()
+        async with slot.lock:
             for attempt in range(self.MAX_RETRIES + 1):
                 if self._access_blocked:
                     raise YandexMarketAccessBlocked("Yandex Market access was blocked")
-                await self._wait_for_rate_limit()
+                await self._wait_for_rate_limit(slot)
 
                 try:
                     response = await asyncio.to_thread(
