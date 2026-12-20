@@ -71,6 +71,8 @@ class YandexMarketMarketplace(MarketplaceService):
         size_registry: dict[str, dict[str, str]] | None = None,
         min_request_interval_seconds: float = MIN_REQUEST_INTERVAL,
         max_request_interval_seconds: float | None = None,
+        search_limit: int = 20,
+        max_search_pages: int = 1,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -78,6 +80,10 @@ class YandexMarketMarketplace(MarketplaceService):
             raise ValueError("Yandex Market request interval range must satisfy 1 <= min <= max <= 60 seconds")
         self._min_request_interval = min_request_interval_seconds
         self._max_request_interval = max_request_interval_seconds
+        if not 1 <= search_limit <= 30 or not 1 <= max_search_pages <= 5:
+            raise ValueError("Invalid Yandex Market search limit or page bound")
+        self._search_limit = search_limit
+        self._max_search_pages = max_search_pages
         self._size_registry = size_registry
         self._allowed_brands = (
             None if allowed_brands is None
@@ -927,50 +933,6 @@ class YandexMarketMarketplace(MarketplaceService):
             # Requests encodes a list as repeated glfilter parameters, as verified in Market UI.
             params["glfilter"] = filters if len(filters) > 1 else filters[0]
 
-        search_html = await self._get_html(
-            self.SEARCH_URL,
-            params=params,
-        )
-
-        search_html = html.unescape(search_html)
-
-        # -------------------------------------------------
-        # 2. Извлекаем ссылки на карточки
-        # -------------------------------------------------
-
-        pattern = re.compile(
-            r'href="([^"]*/card/[^"]*/\d+(?:\?[^"]*)?)"'
-        )
-
-        card_urls: list[str] = []
-        seen: set[str] = set()
-
-        for href in pattern.findall(search_html):
-            # Query-параметры карточки нам здесь не нужны.
-            href = href.split("?", 1)[0]
-
-            if href.startswith("http"):
-                url = href
-            else:
-                url = f"{self.BASE_URL}{href}"
-
-            if url in seen:
-                continue
-
-            seen.add(url)
-            card_urls.append(url)
-
-        # Пока ограничиваем количество карточек
-        # на один поисковый запрос.
-        #
-        # Общий лимит для FashionCLIP будет контролироваться
-        # отдельно на уровне generation pipeline.
-        card_urls = card_urls[:20]
-
-        # -------------------------------------------------
-        # 3. Загружаем и парсим одну карточку
-        # -------------------------------------------------
-
         async def load_product(
             url: str,
         ) -> dict[str, Any] | None:
@@ -1041,23 +1003,67 @@ class YandexMarketMarketplace(MarketplaceService):
                 # не должна ронять весь поиск.
                 return None
 
-        # -------------------------------------------------
-        # 4. Карточки запускаем конкурентно
-        # -------------------------------------------------
+        pattern = re.compile(r'href="([^"]*/card/[^"]*/\d+(?:\?[^"]*)?)"')
+        seen_urls: set[str] = set()
+        seen_skus: set[int] = set()
+        products: list[dict[str, Any]] = []
+        attempted = 0
+        card_budget = self._search_limit * self._max_search_pages
+        reason = "page_limit"
 
-        results = await asyncio.gather(
-            *(
-                load_product(url)
-                for url in card_urls
+        for current_page in range(page, page + self._max_search_pages):
+            search_html = await self._get_html(self.SEARCH_URL, params={**params, "page": current_page})
+            page_info = self._search_page_info(search_html)
+            new_urls = []
+            for href in pattern.findall(html.unescape(search_html)):
+                href = href.split("?", 1)[0]
+                url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                if url not in seen_urls:
+                    seen_urls.add(url)
+                    new_urls.append(url)
+
+            for url in new_urls:
+                if len(products) >= self._search_limit or attempted >= card_budget:
+                    break
+                attempted += 1
+                product = await load_product(url)
+                if self._access_blocked:
+                    raise YandexMarketAccessBlocked("Yandex Market access was blocked")
+                if product is not None and product["external_id"] not in seen_skus:
+                    seen_skus.add(product["external_id"])
+                    products.append(product)
+
+            logger.info(
+                "yandex_search_page page=%s total=%s new_links=%s attempted=%s accepted=%s has_next=%s",
+                current_page, page_info.get("total"), len(new_urls), attempted, len(products),
+                page_info.get("hasNextPage"),
             )
-        )
+            if len(products) >= self._search_limit:
+                reason = "target_reached"
+                break
+            if attempted >= card_budget:
+                reason = "card_budget"
+                break
+            if not new_urls:
+                reason = "no_new_links"
+                break
+            if page_info.get("hasNextPage") is False:
+                reason = "market_no_next_page"
+                break
 
-        # -------------------------------------------------
-        # 5. Убираем карточки, которые не удалось получить
-        # -------------------------------------------------
+        logger.info("yandex_search_completed accepted=%s target=%s attempted=%s reason=%s",
+                    len(products), self._search_limit, attempted, reason)
+        return products
 
-        return [
-            product
-            for product in results
-            if product is not None
-        ]
+    @staticmethod
+    def _search_page_info(document: str) -> dict[str, Any]:
+        """Read the pagination metadata observed in the Market search HTML."""
+        for match in re.finditer(r'"visibleSearchResult"\s*:\s*\{', document):
+            try:
+                result, _ = json.JSONDecoder().raw_decode(document, document.index("{", match.start()))
+            except ValueError:
+                continue
+            for value in result.values():
+                if isinstance(value, dict) and "total" in value:
+                    return {key: value.get(key) for key in ("total", "page", "pageCount", "itemsPerPage", "hasNextPage")}
+        return {}

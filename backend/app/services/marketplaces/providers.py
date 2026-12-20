@@ -483,6 +483,8 @@ class ProviderRegistry:
                 size_registry=size_registry,
                 min_request_interval_seconds=s.yandex_request_interval_seconds,
                 max_request_interval_seconds=s.yandex_request_interval_max_seconds,
+                search_limit=s.marketplace_search_limit,
+                max_search_pages=s.yandex_search_max_pages,
             )
             self.catalog = legacy if s.catalog_provider == "yandex_market" else BhapiWbCatalog(
                 transport, s.bhapi_wb_token.get_secret_value(),
