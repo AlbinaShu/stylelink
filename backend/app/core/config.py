@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     yandex_size_filter_enabled: bool = False
     yandex_size_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_size_registry.json"
     yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
+    yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")
     mpdown_api_key: SecretStr = SecretStr("")

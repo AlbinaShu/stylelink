@@ -70,10 +70,14 @@ class YandexMarketMarketplace(MarketplaceService):
         allowed_brands: dict[str, str] | None = None,
         size_registry: dict[str, dict[str, str]] | None = None,
         min_request_interval_seconds: float = MIN_REQUEST_INTERVAL,
+        max_request_interval_seconds: float | None = None,
     ) -> None:
-        if not 1.0 <= min_request_interval_seconds <= 60.0:
-            raise ValueError("Yandex Market request interval must be between 1 and 60 seconds")
+        if max_request_interval_seconds is None:
+            max_request_interval_seconds = min_request_interval_seconds
+        if not 1.0 <= min_request_interval_seconds <= max_request_interval_seconds <= 60.0:
+            raise ValueError("Yandex Market request interval range must satisfy 1 <= min <= max <= 60 seconds")
         self._min_request_interval = min_request_interval_seconds
+        self._max_request_interval = max_request_interval_seconds
         self._size_registry = size_registry
         self._allowed_brands = (
             None if allowed_brands is None
@@ -98,7 +102,10 @@ class YandexMarketMarketplace(MarketplaceService):
         """
 
         if slot.last_started_at is not None:
-            wait_time = self._min_request_interval - (time.monotonic() - slot.last_started_at)
+            interval = self._min_request_interval
+            if self._max_request_interval > interval:
+                interval = random.uniform(interval, self._max_request_interval)
+            wait_time = interval - (time.monotonic() - slot.last_started_at)
             if wait_time > 0:
                 await asyncio.sleep(wait_time)
         slot.last_started_at = time.monotonic()
