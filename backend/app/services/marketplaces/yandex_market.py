@@ -14,6 +14,10 @@ from app.services.marketplaces.base import MarketplaceService
 
 logger = logging.getLogger(__name__)
 
+def normalize_brand(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
 class YandexMarketAccessBlocked(RuntimeError):
     pass
 
@@ -42,7 +46,15 @@ class YandexMarketMarketplace(MarketplaceService):
     # Начальная задержка для exponential backoff.
     RETRY_BASE_DELAY = 1.0
 
-    def __init__(self) -> None:
+    def __init__(self, allowed_brands: list[str] | None = None) -> None:
+        self._allowed_brands = (
+            None if allowed_brands is None
+            else frozenset(normalize_brand(brand) for brand in allowed_brands)
+        )
+        if self._allowed_brands is not None and (
+            not self._allowed_brands or "" in self._allowed_brands
+        ):
+            raise ValueError("Enabled Yandex brand filter requires nonempty brand labels")
         self._semaphore = asyncio.Semaphore(
             self.MAX_CONCURRENT_REQUESTS
         )
@@ -584,10 +596,13 @@ class YandexMarketMarketplace(MarketplaceService):
             if isinstance(brand_name, str):
                 brand = brand_name.strip() or None
 
+        brand_source = "json_ld" if brand else None
         # Если бренд отсутствует в JSON-LD,
         # пробуем извлечь его из характеристик страницы.
         if not brand:
             brand = self._extract_brand_from_html(text)
+            if brand:
+                brand_source = "html_heuristic"
 
         description = product.get("description")
 
@@ -625,6 +640,7 @@ class YandexMarketMarketplace(MarketplaceService):
             "colors": colors,
             "raw_data": {
                 "variants": variants,
+                "brand_source": brand_source,
             },
         }
 
@@ -899,6 +915,15 @@ class YandexMarketMarketplace(MarketplaceService):
                 product = self._parse_product_card(
                     card_html
                 )
+
+                if self._allowed_brands is not None:
+                    brand = product.get("brand")
+                    if (
+                        product["raw_data"]["brand_source"] != "json_ld"
+                        or not isinstance(brand, str)
+                        or normalize_brand(brand) not in self._allowed_brands
+                    ):
+                        return None
 
                 # Если категория не распознана по названию карточки,
                 # используем категорию поискового элемента,
