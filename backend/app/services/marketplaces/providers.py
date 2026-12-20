@@ -467,12 +467,18 @@ class ProviderRegistry:
             # Lazy import keeps standalone provider probes independent of DB/GigaChat.
             from app.services.marketplaces.yandex_market import YandexMarketMarketplace
             from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
+            from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
             allowed_brands = (
                 load_yandex_brand_allowlist(s.brand_registry_path)
                 if s.catalog_provider == "yandex_market" and s.yandex_brand_filter_enabled
                 else None
             )
-            legacy = YandexMarketMarketplace(allowed_brands=allowed_brands)
+            size_registry = (
+                load_yandex_size_registry(s.yandex_size_registry_path)
+                if s.catalog_provider == "yandex_market" and s.yandex_size_filter_enabled
+                else None
+            )
+            legacy = YandexMarketMarketplace(allowed_brands=allowed_brands, size_registry=size_registry)
             self.catalog = legacy if s.catalog_provider == "yandex_market" else BhapiWbCatalog(
                 transport, s.bhapi_wb_token.get_secret_value(),
                 limit=s.marketplace_search_limit, pickup_point_id=(

@@ -48,7 +48,12 @@ class YandexMarketMarketplace(MarketplaceService):
     # Начальная задержка для exponential backoff.
     RETRY_BASE_DELAY = 1.0
 
-    def __init__(self, allowed_brands: dict[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        allowed_brands: dict[str, str] | None = None,
+        size_registry: dict[str, dict[str, str]] | None = None,
+    ) -> None:
+        self._size_registry = size_registry
         self._allowed_brands = (
             None if allowed_brands is None
             else frozenset(normalize_brand(brand) for brand in allowed_brands)
@@ -64,8 +69,9 @@ class YandexMarketMarketplace(MarketplaceService):
                 raise ValueError("Yandex brand filter requires positive numeric value IDs")
             self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
         self._access_blocked = False
+        self._strict_access = allowed_brands is not None or size_registry is not None
         self._semaphore = asyncio.Semaphore(
-            1 if allowed_brands is not None else self.MAX_CONCURRENT_REQUESTS
+            1 if self._strict_access else self.MAX_CONCURRENT_REQUESTS
         )
 
         # Lock нужен, чтобы несколько async-задач не прошли
@@ -154,7 +160,7 @@ class YandexMarketMarketplace(MarketplaceService):
                         or "Please confirm that you are not a robot" in body[:5000]
                     )
                     if is_captcha:
-                        if self._allowed_brands is not None:
+                        if self._strict_access:
                             self._access_blocked = True
                             raise YandexMarketAccessBlocked(
                                 "Yandex Market requested a CAPTCHA"
@@ -174,7 +180,7 @@ class YandexMarketMarketplace(MarketplaceService):
 
                     return body
 
-                if self._allowed_brands is not None and response.status_code in (403, 429):
+                if self._strict_access and response.status_code in (403, 429):
                     self._access_blocked = True
                     raise YandexMarketAccessBlocked(
                         f"Yandex Market denied access: HTTP {response.status_code}"
@@ -866,6 +872,7 @@ class YandexMarketMarketplace(MarketplaceService):
         price_from: float | None = None,
         price_to: float | None = None,
         fallback_category: str | None = None,
+        target_size: str | None = None,
     ) -> list[dict[str, Any]]:
         """
         Ищет товары на Яндекс Маркете и загружает
@@ -890,8 +897,26 @@ class YandexMarketMarketplace(MarketplaceService):
         if price_to is not None:
             params["priceto"] = str(max(0, round(price_to)))
 
+        filters = []
         if self._brand_filter_value is not None:
-            params["glfilter"] = self._brand_filter_value
+            filters.append(self._brand_filter_value)
+
+        if self._size_registry is not None and target_size is not None:
+            group = None
+            if fallback_category == "shoes":
+                group = "shoes"
+            elif fallback_category in {"top", "bottom", "dress", "outerwear"}:
+                group = "clothing"
+            if group is not None:
+                size_filter = self._size_registry[group].get(target_size)
+                if size_filter is None:
+                    logger.warning("yandex_size_filter_unmapped category=%s size=%s", fallback_category, target_size)
+                    return []
+                filters.append(size_filter)
+
+        if filters:
+            # Requests encodes a list as repeated glfilter parameters, as verified in Market UI.
+            params["glfilter"] = filters if len(filters) > 1 else filters[0]
 
         search_html = await self._get_html(
             self.SEARCH_URL,

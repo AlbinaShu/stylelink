@@ -378,6 +378,23 @@ class GenerationPipeline:
                 else:
                     for search_item in search_items:
                         products = []
+                        search_options = {"fallback_category": search_item.category}
+                        if settings.catalog_provider == "yandex_market" and settings.yandex_size_filter_enabled:
+                            target_size = SizeRecommendationService.target_size_for_category(
+                                category=search_item.category,
+                                gender=generation.gender,
+                                chest=generation.chest,
+                                waist=generation.waist,
+                                hips=generation.hips,
+                                shoe_size=getattr(generation, "shoe_size", None),
+                            )
+                            search_options["target_size"] = target_size
+                            diagnostic(
+                                "yandex_search_size_target",
+                                generation_id=generation_id,
+                                category=search_item.category,
+                                target_size=target_size,
+                            )
 
                         if target_price is not None:
                             # Ступенчато расширяем только нижнюю границу.
@@ -397,7 +414,7 @@ class GenerationPipeline:
                                         search_item.search_query,
                                         price_from=price_from,
                                         price_to=price_to,
-                                        fallback_category=search_item.category,
+                                        **search_options,
                                     )
                                 )
 
@@ -412,7 +429,7 @@ class GenerationPipeline:
                         ):
                             products = await marketplace.search_products(
                                 search_item.search_query,
-                                fallback_category=search_item.category,
+                                **search_options,
                             )
 
                         # A manual retry must not include stale candidates from an earlier attempt.
@@ -584,28 +601,14 @@ class GenerationPipeline:
                         "shoes", "shoe", "footwear", "обувь"
                     }
 
-                    if is_shoes:
-                        shoe_size = getattr(
-                            generation, "shoe_size", None
-                        )
-                        target = (
-                            str(shoe_size).removesuffix(".0")
-                            if shoe_size is not None
-                            else None
-                        )
-                    else:
-                        target = (
-                            SizeRecommendationService.recommend_size(
-                                available_sizes=[
-                                    str(n) for n in range(36, 72, 2)
-                                ],
-                                category=category,
-                                gender=generation.gender,
-                                chest=generation.chest,
-                                waist=generation.waist,
-                                hips=generation.hips,
-                            )
-                        )
+                    target = SizeRecommendationService.target_size_for_category(
+                        category=category,
+                        gender=generation.gender,
+                        chest=generation.chest,
+                        waist=generation.waist,
+                        hips=generation.hips,
+                        shoe_size=getattr(generation, "shoe_size", None),
+                    )
 
                     if target is None:
                         if is_shoes:
@@ -625,7 +628,7 @@ class GenerationPipeline:
 
                     selected = (
                         SizeRecommendationService.select_available_size(
-                            target, available
+                            target, available, category=category
                         )
                     )
 
