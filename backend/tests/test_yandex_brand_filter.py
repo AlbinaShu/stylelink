@@ -1,9 +1,14 @@
 import json
-from unittest.mock import AsyncMock
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from app.services.marketplaces.yandex_market import YandexMarketMarketplace
+from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
+from app.services.marketplaces.yandex_market import (
+    YandexMarketAccessBlocked, YandexMarketMarketplace,
+)
 
 
 def product_html(sku, brand):
@@ -77,3 +82,42 @@ def test_enabled_filter_rejects_empty_allowlist(allowlist):
 def test_enabled_filter_rejects_invalid_value_id(invalid_id):
     with pytest.raises(ValueError, match="numeric value IDs"):
         YandexMarketMarketplace(allowed_brands={"O'STIN": invalid_id})
+
+
+def test_registry_returns_all_verified_brands(tmp_path):
+    registry = {
+        "schema_version": 1,
+        "brands": [
+            {"marketplaces": {"yandex_market": {"label": "O'STIN", "id": "8510419"}, "wildberries": None}},
+            {"marketplaces": {"yandex_market": None, "wildberries": {"id": "123"}}},
+            {"marketplaces": {"yandex_market": {"label": "ТВОЕ", "id": "8523720"}, "wildberries": None}},
+        ],
+    }
+    path = tmp_path / "brands.json"
+    path.write_text(json.dumps(registry), encoding="utf-8")
+    assert load_yandex_brand_allowlist(path) == {"O'STIN": "8510419", "ТВОЕ": "8523720"}
+
+
+def test_bundled_registry_contains_verified_brand_ids():
+    path = Path(__file__).resolve().parents[1] / "app" / "data" / "brand_registry.json"
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    keys = [brand["brand_key"] for brand in registry["brands"]]
+    assert len(keys) == len(set(keys))
+    mapped = load_yandex_brand_allowlist(path)
+    assert mapped["O'STIN"] == "8510419"
+    assert mapped["Zarina"] == "11002810"
+    assert mapped["ТВОЕ"] == "8523720"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status,body", [(200, "Вы не робот?"), (403, ""), (429, "")])
+async def test_experiment_stops_on_access_restriction(monkeypatch, status, body):
+    marketplace = YandexMarketMarketplace(allowed_brands={"O'STIN": "8510419"})
+    response = SimpleNamespace(status_code=status, content=body.encode("utf-8"))
+    request = Mock(return_value=response)
+    monkeypatch.setattr("app.services.marketplaces.yandex_market.requests.get", request)
+    with pytest.raises(YandexMarketAccessBlocked):
+        await marketplace._get_html(marketplace.SEARCH_URL)
+    with pytest.raises(YandexMarketAccessBlocked):
+        await marketplace._get_html(marketplace.SEARCH_URL)
+    assert request.call_count == 1

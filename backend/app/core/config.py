@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,7 +23,7 @@ class Settings(BaseSettings):
     # Pilot defaults preserve the legacy source; enable paid providers explicitly.
     catalog_provider: Literal["yandex_market", "bhapi_wb"] = "bhapi_wb"
     yandex_brand_filter_enabled: bool = False
-    yandex_brand_allowlist: dict[str, str] = Field(default_factory=dict)
+    brand_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "brand_registry.json"
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")
     mpdown_api_key: SecretStr = SecretStr("")

@@ -62,8 +62,9 @@ class YandexMarketMarketplace(MarketplaceService):
             if any(not re.fullmatch(r"[1-9][0-9]*", brand_id) for brand_id in brand_ids):
                 raise ValueError("Yandex brand filter requires positive numeric value IDs")
             self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
+        self._access_blocked = False
         self._semaphore = asyncio.Semaphore(
-            self.MAX_CONCURRENT_REQUESTS
+            1 if allowed_brands is not None else self.MAX_CONCURRENT_REQUESTS
         )
 
         # Lock нужен, чтобы несколько async-задач не прошли
@@ -98,7 +99,7 @@ class YandexMarketMarketplace(MarketplaceService):
         Получает HTML.
 
         Защита:
-        - максимум 3 одновременных запроса;
+        - максимум 2 одновременных запроса (1 в эксперименте);
         - минимальный интервал между запросами;
         - timeout;
         - retry сетевых ошибок;
@@ -109,6 +110,8 @@ class YandexMarketMarketplace(MarketplaceService):
 
         async with self._semaphore:
             for attempt in range(self.MAX_RETRIES + 1):
+                if self._access_blocked:
+                    raise YandexMarketAccessBlocked("Yandex Market access was blocked")
                 await self._wait_for_rate_limit()
 
                 try:
@@ -144,6 +147,11 @@ class YandexMarketMarketplace(MarketplaceService):
                 if response.status_code < 400:
                     body = response.content.decode("utf-8", errors="replace")
                     if "Вы не робот?" in body[:5000]:
+                        if self._allowed_brands is not None:
+                            self._access_blocked = True
+                            raise YandexMarketAccessBlocked(
+                                "Yandex Market requested a CAPTCHA"
+                            )
                         if attempt >= self.MAX_RETRIES:
                             raise YandexMarketAccessBlocked(
                                 "Yandex Market requested a CAPTCHA"
@@ -158,6 +166,12 @@ class YandexMarketMarketplace(MarketplaceService):
                         continue
 
                     return body
+
+                if self._allowed_brands is not None and response.status_code in (403, 429):
+                    self._access_blocked = True
+                    raise YandexMarketAccessBlocked(
+                        f"Yandex Market denied access: HTTP {response.status_code}"
+                    )
 
                 # Too Many Requests.
                 if response.status_code == 429:

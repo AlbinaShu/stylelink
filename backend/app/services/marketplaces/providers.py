@@ -466,8 +466,9 @@ class ProviderRegistry:
         try:
             # Lazy import keeps standalone provider probes independent of DB/GigaChat.
             from app.services.marketplaces.yandex_market import YandexMarketMarketplace
+            from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
             allowed_brands = (
-                s.yandex_brand_allowlist
+                load_yandex_brand_allowlist(s.brand_registry_path)
                 if s.catalog_provider == "yandex_market" and s.yandex_brand_filter_enabled
                 else None
             )
