@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "checked_date": "2026-12-20",
-  "source": "Market browser HAR filter Values (explicit Unit), combined glfilter selection verified for clothing RU 54 and shoes EU 39",
+  "source": "Market browser HAR filter Values (explicit Unit), combined glfilter selection verified for clothing RU 52/54/56 and shoes EU 38/38.5/39/39.5/40",
   "filters": {
     "clothing": {
       "filter_id": "73979747",

@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 import requests
 
 from app.services.marketplaces.base import MarketplaceService
+from app.services.marketplaces.yandex_size_registry import build_yandex_size_filter
 
 
 logger = logging.getLogger(__name__)
@@ -902,13 +903,8 @@ class YandexMarketMarketplace(MarketplaceService):
             filters.append(self._brand_filter_value)
 
         if self._size_registry is not None and target_size is not None:
-            group = None
-            if fallback_category == "shoes":
-                group = "shoes"
-            elif fallback_category in {"top", "bottom", "dress", "outerwear"}:
-                group = "clothing"
-            if group is not None:
-                size_filter = self._size_registry[group].get(target_size)
+            if fallback_category in {"top", "bottom", "dress", "outerwear", "shoes"}:
+                size_filter = build_yandex_size_filter(self._size_registry, fallback_category, target_size)
                 if size_filter is None:
                     logger.warning("yandex_size_filter_unmapped category=%s size=%s", fallback_category, target_size)
                     return []

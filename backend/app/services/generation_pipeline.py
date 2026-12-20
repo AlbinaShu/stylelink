@@ -394,6 +394,7 @@ class GenerationPipeline:
                                 generation_id=generation_id,
                                 category=search_item.category,
                                 target_size=target_size,
+                                allowed_sizes=SizeRecommendationService.search_sizes(target_size, search_item.category),
                             )
 
                         if target_price is not None:
@@ -626,11 +627,10 @@ class GenerationPipeline:
                         size_checked_products.append(product)
                         continue
 
-                    selected = (
-                        SizeRecommendationService.select_available_size(
-                            target, available, category=category
-                        )
-                    )
+                    if settings.catalog_provider == "yandex_market" and settings.yandex_size_filter_enabled:
+                        selected = SizeRecommendationService.select_search_candidate_size(target, available, category)
+                    else:
+                        selected = SizeRecommendationService.select_available_size(target, available, category=category)
 
                     if selected is None:
                         # Нет подтвержденного размера пользователя:

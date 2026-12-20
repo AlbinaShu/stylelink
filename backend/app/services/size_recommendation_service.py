@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 
@@ -9,7 +10,7 @@ class SizeRecommendationService:
     # STYLELINK_UNIVERSAL_SIZE_SELECTION_V1
 
     @staticmethod
-    def size_numbers(value: str | None) -> set[int] | None:
+    def size_numbers(value: str | None, max_size: int = 70) -> set[int] | None:
         """
         Безопасное сопоставление RU-размеров.
 
@@ -55,7 +56,7 @@ class SizeRecommendationService:
         )
         if match:
             size = int(match.group(1))
-            return {size} if 30 <= size <= 70 else None
+            return {size} if 30 <= size <= max_size else None
 
         # RU-размер обуви и длина стельки без СМ.
         match = re.fullmatch(
@@ -72,7 +73,7 @@ class SizeRecommendationService:
         match = re.fullmatch(r"(\d{2})\s*/\s*(\d{2})", raw)
         if match:
             low, high = map(int, match.groups())
-            if 36 <= low <= high <= 70 and high - low <= 8:
+            if 36 <= low <= high <= max_size and high - low <= 8:
                 return set(range(low, high + 1, 2))
 
         # Размер обуви + длина стопы.
@@ -86,7 +87,7 @@ class SizeRecommendationService:
 
         if single:
             value = int(single.group(1))
-            return {value} if 30 <= value <= 70 else None
+            return {value} if 30 <= value <= max_size else None
 
         pair = re.fullmatch(
             r"(\d{2})\s*[-–—]\s*(\d{2})",
@@ -96,7 +97,7 @@ class SizeRecommendationService:
         if pair:
             low, high = map(int, pair.groups())
 
-            if 30 <= low <= high <= 70 and high - low <= 8:
+            if 30 <= low <= high <= max_size and high - low <= 8:
                 return set(range(low, high + 1, 2))
 
         return None
@@ -107,12 +108,13 @@ class SizeRecommendationService:
         recommended: str | None,
         available_sizes: list[str] | None,
         category: str | None = None,
+        max_size: int = 70,
     ) -> str | None:
         """
         Возвращает исходную метку продавца,
         только если совпадение подтверждено.
         """
-        target = cls.size_numbers(recommended)
+        target = cls.size_numbers(recommended, max_size=max_size)
         shoe_target = (
             cls._shoe_number(recommended)
             if category in {"shoes", "shoe", "footwear", "обувь"}
@@ -125,7 +127,7 @@ class SizeRecommendationService:
         for label in available_sizes:
             if shoe_target is not None and cls._shoe_number(label) == shoe_target:
                 return str(label)
-            values = cls.size_numbers(label)
+            values = cls.size_numbers(label, max_size=max_size)
 
             if target and values and target & values:
                 return str(label)
@@ -168,6 +170,48 @@ class SizeRecommendationService:
             waist=waist,
             hips=hips,
         )
+
+    @staticmethod
+    def search_sizes(target: str | None, category: str | None) -> list[str]:
+        """One neighboring clothing size or EU shoe size on each side of the base."""
+        if target is None:
+            return []
+        category = (category or "").lower()
+        if category in {"top", "bottom", "dress", "outerwear"}:
+            offsets = (Decimal(-2), Decimal(0), Decimal(2))
+        elif category in {"shoes", "shoe", "footwear", "обувь"}:
+            # Include half sizes within the same one-EU-size interval.
+            offsets = tuple(Decimal(n) / 2 for n in range(-2, 3))
+        else:
+            return []
+        try:
+            base = Decimal(target.replace(",", "."))
+        except InvalidOperation:
+            return []
+        if not base.is_finite():
+            return []
+        return [format((base + offset).normalize(), "f") for offset in offsets]
+
+    @classmethod
+    def select_search_candidate_size(
+        cls,
+        target: str | None,
+        available_sizes: list[str] | None,
+        category: str | None,
+    ) -> str | None:
+        """Accept observed neighboring sizes for search, without changing the recommendation."""
+        candidates = cls.search_sizes(target, category)
+        if not candidates:
+            return None
+        base = Decimal(target.replace(",", "."))
+        for candidate in sorted(candidates, key=lambda size: abs(Decimal(size) - base)):
+            match = cls.select_available_size(
+                candidate, available_sizes, category=category,
+                max_size=84 if category in {"top", "bottom", "dress", "outerwear"} else 70,
+            )
+            if match is not None:
+                return match
+        return None
 
     @classmethod
     def recommend_for_offer(
