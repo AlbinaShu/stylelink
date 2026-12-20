@@ -110,10 +110,22 @@ def test_bundled_registry_contains_verified_brand_ids():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("status,body", [(200, "Вы не робот?"), (403, ""), (429, "")])
-async def test_experiment_stops_on_access_restriction(monkeypatch, status, body):
+@pytest.mark.parametrize(
+    "status,body,path",
+    [
+        (200, "Вы не робот?", "/search"),
+        (200, "Are you not a robot?", "/search"),
+        (200, "", "/showcaptcha"),
+        (403, "", "/search"),
+        (429, "", "/search"),
+    ],
+)
+async def test_experiment_stops_on_access_restriction(monkeypatch, status, body, path):
     marketplace = YandexMarketMarketplace(allowed_brands={"O'STIN": "8510419"})
-    response = SimpleNamespace(status_code=status, content=body.encode("utf-8"))
+    response = SimpleNamespace(
+        status_code=status, content=body.encode("utf-8"),
+        url=f"https://market.yandex.ru{path}",
+    )
     request = Mock(return_value=response)
     monkeypatch.setattr("app.services.marketplaces.yandex_market.requests.get", request)
     with pytest.raises(YandexMarketAccessBlocked):

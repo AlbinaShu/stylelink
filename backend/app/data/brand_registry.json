@@ -78,7 +78,11 @@
       "brand_key": "befree",
       "canonical_name": "Befree",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337218",
+          "label": "Befree",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -110,7 +114,11 @@
       "brand_key": "lc_waikiki",
       "canonical_name": "LC Waikiki",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340766",
+          "label": "LC Waikiki",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -130,7 +138,11 @@
       "brand_key": "sela",
       "canonical_name": "SELA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340532",
+          "label": "Sela",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -270,7 +282,11 @@
       "brand_key": "koton",
       "canonical_name": "Koton",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "9292875",
+          "label": "KOTON",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },

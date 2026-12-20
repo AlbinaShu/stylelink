@@ -6,6 +6,7 @@ import random
 import re
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
@@ -146,7 +147,13 @@ class YandexMarketMarketplace(MarketplaceService):
                 # Успешный HTTP-ответ.
                 if response.status_code < 400:
                     body = response.content.decode("utf-8", errors="replace")
-                    if "Вы не робот?" in body[:5000]:
+                    is_captcha = (
+                        urlsplit(response.url).path.rstrip("/") in {"/showcaptcha", "/captcha"}
+                        or "Вы не робот?" in body[:5000]
+                        or "Are you not a robot?" in body[:5000]
+                        or "Please confirm that you are not a robot" in body[:5000]
+                    )
+                    if is_captcha:
                         if self._allowed_brands is not None:
                             self._access_blocked = True
                             raise YandexMarketAccessBlocked(
