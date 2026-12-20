@@ -6,7 +6,11 @@
       "brand_key": "artessa",
       "canonical_name": "ARTESSA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "15188857",
+          "label": "Artessa",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -22,7 +26,11 @@
       "brand_key": "dimma",
       "canonical_name": "D’imma",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "9317150",
+          "label": "D'IMMA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -46,7 +54,11 @@
       "brand_key": "modress",
       "canonical_name": "MODRESS",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8471854",
+          "label": "Modress",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -54,7 +66,11 @@
       "brand_key": "olsi",
       "canonical_name": "OLSI",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "11589645",
+          "label": "Olsi",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -62,7 +78,11 @@
       "brand_key": "svesta",
       "canonical_name": "SVESTA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8456417",
+          "label": "SVESTA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -70,7 +90,11 @@
       "brand_key": "vintage_production",
       "canonical_name": "Vintage Production",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "95725374",
+          "label": "Vintage Production",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -90,7 +114,11 @@
       "brand_key": "emka",
       "canonical_name": "EMKA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8363787",
+          "label": "EMKA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -98,7 +126,11 @@
       "brand_key": "finn_flare",
       "canonical_name": "FINN FLARE",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339909",
+          "label": "FINN FLARE",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -106,7 +138,11 @@
       "brand_key": "forus",
       "canonical_name": "FORUS",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8484160",
+          "label": "Forus",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -150,7 +186,11 @@
       "brand_key": "vay",
       "canonical_name": "VAY",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "12256233",
+          "label": "VAY",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -178,7 +218,11 @@
       "brand_key": "baden",
       "canonical_name": "Baden",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338196",
+          "label": "Baden",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -186,7 +230,11 @@
       "brand_key": "ecco",
       "canonical_name": "ECCO",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "4654264",
+          "label": "ECCO",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -194,7 +242,11 @@
       "brand_key": "respect",
       "canonical_name": "Respect",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8341034",
+          "label": "Respect",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -202,7 +254,11 @@
       "brand_key": "tamaris",
       "canonical_name": "Tamaris",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340517",
+          "label": "Tamaris",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -210,7 +266,11 @@
       "brand_key": "arny_praht",
       "canonical_name": "Arny Praht",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "13370778",
+          "label": "ARNY PRAHT",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -218,7 +278,11 @@
       "brand_key": "labbra",
       "canonical_name": "Labbra",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338329",
+          "label": "LABBRA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -266,7 +330,11 @@
       "brand_key": "baon",
       "canonical_name": "BAON",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340189",
+          "label": "Baon",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -274,7 +342,11 @@
       "brand_key": "gloria_jeans",
       "canonical_name": "Gloria Jeans",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8483048",
+          "label": "Gloria Jeans",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -302,7 +374,11 @@
       "brand_key": "pompa",
       "canonical_name": "POMPA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8360902",
+          "label": "Pompa",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -350,7 +426,11 @@
       "brand_key": "gate31",
       "canonical_name": "GATE31",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "36705730",
+          "label": "GATE31",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -358,7 +438,11 @@
       "brand_key": "lime",
       "canonical_name": "LIMÉ",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "15950603",
+          "label": "LIME",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -366,7 +450,11 @@
       "brand_key": "love_republic",
       "canonical_name": "LOVE REPUBLIC",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338485",
+          "label": "LOVE REPUBLIC",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -374,7 +462,11 @@
       "brand_key": "m_reason",
       "canonical_name": "M.REASON",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "13371401",
+          "label": "M.Reason",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -414,7 +506,11 @@
       "brand_key": "geox",
       "canonical_name": "Geox",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340862",
+          "label": "GEOX",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -422,7 +518,11 @@
       "brand_key": "kari",
       "canonical_name": "Kari",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "10750558",
+          "label": "kari",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -430,7 +530,11 @@
       "brand_key": "mascotte",
       "canonical_name": "Mascotte",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337621",
+          "label": "mascotte",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -438,7 +542,11 @@
       "brand_key": "ralf_ringer",
       "canonical_name": "Ralf Ringer",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340224",
+          "label": "RALF RINGER",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -446,7 +554,11 @@
       "brand_key": "rieker",
       "canonical_name": "Rieker",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340833",
+          "label": "Rieker",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -454,7 +566,11 @@
       "brand_key": "skechers",
       "canonical_name": "Skechers",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339859",
+          "label": "SKECHERS",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -462,7 +578,11 @@
       "brand_key": "thomas_munz",
       "canonical_name": "Thomas Munz",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "10853844",
+          "label": "Thomas Munz",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -470,7 +590,11 @@
       "brand_key": "zenden",
       "canonical_name": "Zenden",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "10517431",
+          "label": "Zenden",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -478,7 +602,11 @@
       "brand_key": "a_fina",
       "canonical_name": "A.Fina",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "17315111",
+          "label": "Afina",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -486,7 +614,11 @@
       "brand_key": "askent",
       "canonical_name": "Askent",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337869",
+          "label": "Askent",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -494,7 +626,11 @@
       "brand_key": "coccinelle",
       "canonical_name": "Coccinelle",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338219",
+          "label": "COCCINELLE",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -502,7 +638,11 @@
       "brand_key": "david_jones",
       "canonical_name": "David Jones",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340548",
+          "label": "DAVID JONES",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -510,7 +650,11 @@
       "brand_key": "eleganzza",
       "canonical_name": "Eleganzza",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339083",
+          "label": "ELEGANZZA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -518,7 +662,11 @@
       "brand_key": "fabretti",
       "canonical_name": "Fabretti",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "14933679",
+          "label": "FABRETTI",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -526,7 +674,11 @@
       "brand_key": "francesco_marconi",
       "canonical_name": "Francesco Marconi",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338392",
+          "label": "Francesco Marconi",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -534,7 +686,11 @@
       "brand_key": "furla",
       "canonical_name": "Furla",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339245",
+          "label": "FURLA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -542,7 +698,11 @@
       "brand_key": "palio",
       "canonical_name": "Palio",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338901",
+          "label": "Palio",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -590,7 +750,11 @@
       "brand_key": "zara",
       "canonical_name": "ZARA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339289",
+          "label": "Zara",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -598,7 +762,11 @@
       "brand_key": "mango",
       "canonical_name": "MANGO",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "4895634",
+          "label": "MANGO",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -606,7 +774,11 @@
       "brand_key": "h_m",
       "canonical_name": "H&M",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338992",
+          "label": "H&M",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -614,7 +786,11 @@
       "brand_key": "uniqlo",
       "canonical_name": "UNIQLO",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337826",
+          "label": "Uniqlo",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -622,7 +798,11 @@
       "brand_key": "reserved",
       "canonical_name": "Reserved",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "13014884",
+          "label": "RE Reserved",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -638,7 +818,11 @@
       "brand_key": "mohito",
       "canonical_name": "Mohito",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "13085571",
+          "label": "MO Mohito",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -654,7 +838,11 @@
       "brand_key": "toptop",
       "canonical_name": "TOPTOP",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "31335070",
+          "label": "TOPTOP",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -662,7 +850,11 @@
       "brand_key": "2mood",
       "canonical_name": "2MOOD",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "15624421",
+          "label": "2MOOD",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -694,7 +886,11 @@
       "brand_key": "ushatava",
       "canonical_name": "Ushatava",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "15306635",
+          "label": "Ushatava",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -718,7 +914,11 @@
       "brand_key": "tom_tailor",
       "canonical_name": "Tom Tailor",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338656",
+          "label": "Tom Tailor",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -726,7 +926,11 @@
       "brand_key": "united_colors_of_benetton",
       "canonical_name": "United Colors of Benetton",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "2638544",
+          "label": "UNITED COLORS OF BENETTON",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -758,7 +962,11 @@
       "brand_key": "akhmadullina_dreams",
       "canonical_name": "Akhmadullina Dreams",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "15156350",
+          "label": "DREAMS BY ALENA AKHMADULLINA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -774,7 +982,11 @@
       "brand_key": "vassa_co",
       "canonical_name": "VASSA&Co",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337841",
+          "label": "Vassa & Co",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -790,7 +1002,11 @@
       "brand_key": "mark_formelle",
       "canonical_name": "Mark Formelle",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "13460944",
+          "label": "MARK FORMELLE",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -810,7 +1026,11 @@
       "brand_key": "oodji",
       "canonical_name": "oodji",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "10436520",
+          "label": "oodji",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -818,7 +1038,11 @@
       "brand_key": "demix",
       "canonical_name": "Demix",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8486263",
+          "label": "Demix",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -826,7 +1050,11 @@
       "brand_key": "nike",
       "canonical_name": "Nike",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "6211303",
+          "label": "NIKE",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -834,7 +1062,11 @@
       "brand_key": "adidas",
       "canonical_name": "adidas",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "6012360",
+          "label": "adidas",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -842,7 +1074,11 @@
       "brand_key": "puma",
       "canonical_name": "PUMA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "7342300",
+          "label": "PUMA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -850,7 +1086,11 @@
       "brand_key": "reebok",
       "canonical_name": "Reebok",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "1044398",
+          "label": "Reebok",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -858,7 +1098,11 @@
       "brand_key": "new_balance",
       "canonical_name": "New Balance",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338105",
+          "label": "New Balance",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -866,7 +1110,11 @@
       "brand_key": "asics",
       "canonical_name": "ASICS",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "7079226",
+          "label": "ASICS",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -874,7 +1122,11 @@
       "brand_key": "fila",
       "canonical_name": "FILA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8504610",
+          "label": "Fila",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -882,7 +1134,11 @@
       "brand_key": "under_armour",
       "canonical_name": "Under Armour",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339319",
+          "label": "Under Armour",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -890,7 +1146,11 @@
       "brand_key": "columbia",
       "canonical_name": "Columbia",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337827",
+          "label": "Columbia",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -898,7 +1158,11 @@
       "brand_key": "outventure",
       "canonical_name": "Outventure",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8483055",
+          "label": "OUTVENTURE",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -906,7 +1170,11 @@
       "brand_key": "kappa",
       "canonical_name": "Kappa",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8336423",
+          "label": "Kappa",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -914,7 +1182,11 @@
       "brand_key": "anta",
       "canonical_name": "ANTA",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337304",
+          "label": "ANTA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -922,7 +1194,11 @@
       "brand_key": "joma",
       "canonical_name": "Joma",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "7283594",
+          "label": "JOMA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -930,7 +1206,11 @@
       "brand_key": "splav",
       "canonical_name": "Сплав",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "4707605",
+          "label": "Сплав",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -938,7 +1218,11 @@
       "brand_key": "zolla",
       "canonical_name": "Zolla",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8336608",
+          "label": "Zolla",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -946,7 +1230,11 @@
       "brand_key": "marmalato",
       "canonical_name": "Marmalato",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337076",
+          "label": "Marmalato",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -954,7 +1242,11 @@
       "brand_key": "sokolov",
       "canonical_name": "Sokolov",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "12734125",
+          "label": "SOKOLOV",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -962,7 +1254,11 @@
       "brand_key": "keddo",
       "canonical_name": "Keddo",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8339653",
+          "label": "KEDDO",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -970,7 +1266,11 @@
       "brand_key": "belwest",
       "canonical_name": "BELWEST",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8338482",
+          "label": "Belwest",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -978,7 +1278,11 @@
       "brand_key": "vitacci",
       "canonical_name": "Vitacci",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8340928",
+          "label": "VITACCI",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     },
@@ -986,7 +1290,11 @@
       "brand_key": "tervolina",
       "canonical_name": "Tervolina",
       "marketplaces": {
-        "yandex_market": null,
+        "yandex_market": {
+          "id": "8337754",
+          "label": "TERVOLINA",
+          "verified_date": "2026-12-20"
+        },
         "wildberries": null
       }
     }

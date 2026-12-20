@@ -110,6 +110,26 @@ def test_bundled_registry_contains_verified_brand_ids():
 
 
 @pytest.mark.asyncio
+async def test_search_sends_entire_verified_registry_in_one_request():
+    path = Path(__file__).resolve().parents[1] / "app" / "data" / "brand_registry.json"
+    allowlist = load_yandex_brand_allowlist(path)
+    marketplace = YandexMarketMarketplace(allowed_brands=allowlist)
+    marketplace._get_html = AsyncMock(return_value="")
+
+    await marketplace.search_products("брюки", page=1)
+
+    marketplace._get_html.assert_awaited_once_with(
+        marketplace.SEARCH_URL,
+        params={
+            "text": "брюки",
+            "page": 1,
+            "how": "dpop",
+            "glfilter": "7893318:" + ",".join(dict.fromkeys(allowlist.values())),
+        },
+    )
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "status,body,path",
     [
