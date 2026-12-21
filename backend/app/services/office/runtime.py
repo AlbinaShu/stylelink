@@ -7,6 +7,7 @@ from app.services.office.contracts import OfficeBlocked, blocked, CONTRACT_VERSI
 from app.services.office.context import build_task
 from app.services.office.guard import Coverage, assess_candidate, check_final, exhaustion_proof, request_outcome
 from app.services.office.market_evidence import candidate_from_product
+from app.services.office import trace
 
 
 def provider_outcome(error,stage):
@@ -48,6 +49,7 @@ class OfficeRuntime:
 
     def accept_plan(self,validation):
         self.ledger["plan"]=validation.record()
+        trace.record("backend", "plan_validation", validation=self.ledger["plan"])
         if not validation.allow_http:self.stop(blocked(validation.reason_code or "PLAN_INVALID","plan",refs=validation.issues))
         self.plan=validation.manifest
         self.save()
@@ -84,16 +86,29 @@ class OfficeRuntime:
         return accepted
 
     async def search(self, marketplace, search_item, options):
+        with trace.scope(source_query_id=str(search_item.id), role=search_item.category,
+                         search_attempt=len(self.ledger["retrieval"])+1):
+            return await self._search_observed(marketplace, search_item, options)
+
+    async def _search_observed(self, marketplace, search_item, options):
+        trace.record("backend", "search_request", query=search_item.search_query, options=options)
         try:
             products=await marketplace.search_products(search_item.search_query,**options)
         except Exception as error:
+            trace.record("backend", "search_error", error_type=type(error).__name__,
+                         outcome=asdict(provider_outcome(error,"retrieval")))
             self.ledger["retrieval"].append({"role":search_item.category,"source_query_id":str(search_item.id),
                 "coverage":deepcopy(getattr(marketplace,"last_search_coverage",None)),"price_from":options.get("price_from"),
                 "price_to":options.get("price_to"),"retained_by_provider":0,"eligible":0,"rejected":0,"unknown":1,
                 "error":asdict(provider_outcome(error,"retrieval"))})
             self.save()
             raise
-        return self.select_cards(search_item,products,getattr(marketplace,"last_search_coverage",None),options)
+        offset=len(self.ledger["candidate_checks"])
+        selected=self.select_cards(search_item,products,getattr(marketplace,"last_search_coverage",None),options)
+        trace.record("backend", "guard_decisions", checks=self.ledger["candidate_checks"][offset:],
+                     accepted_skus=[str(p["external_id"]) for p in selected],
+                     coverage=self.ledger["retrieval"][-1])
+        return selected
 
     def bind_saved(self,saved_products):
         for p in saved_products:

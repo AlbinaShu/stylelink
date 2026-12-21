@@ -912,6 +912,7 @@ class YandexMarketMarketplace(MarketplaceService):
         Ищет товары на Яндекс Маркете и загружает
         подробные данные карточек.
         """
+        from app.services.office import trace
 
         # -------------------------------------------------
         # 1. Получаем HTML страницы поиска
@@ -955,6 +956,8 @@ class YandexMarketMarketplace(MarketplaceService):
                     logger.warning("yandex_size_filter_unmapped category=%s size=%s", fallback_category, target_size)
                     coverage["reason"] = "size_mapping_unavailable"
                     coverage["unknown"] += 1
+                    trace.record("market", "search_blocked", reason="size_mapping_unavailable",
+                                 category=fallback_category, target_size=target_size)
                     return []
                 filters.append(size_filter)
 
@@ -974,6 +977,20 @@ class YandexMarketMarketplace(MarketplaceService):
                 product = self._parse_product_card(
                     card_html
                 )
+                if trace.enabled():
+                    from app.services.office.market_evidence import _specs, _json_ld
+
+                    sku = str(product.get("external_id"))
+                    try:
+                        attributes = [{"name": name, "value": value, "source": display}
+                                      for name, value, display in _specs(card_html, sku)]
+                        json_ld = [obj for obj in _json_ld(card_html)
+                                   if obj.get("@type") == "Product" and str(obj.get("sku")) == sku]
+                    except (AttributeError, TypeError, ValueError) as error:
+                        attributes, json_ld = None, None
+                        trace.record("market", "card_trace_unavailable", sku=sku, url=url, error_type=type(error).__name__)
+                    trace.record("market", "card_parsed", url=url, sku=sku, product=product,
+                                 attributes=attributes, json_ld=json_ld)
 
                 if gender_filter is not None:
                     evidence = card_gender_evidence(card_html, product.get("external_id"))
@@ -990,6 +1007,8 @@ class YandexMarketMarketplace(MarketplaceService):
                                 self._gender_registry.version)
                     if status != "PASS":
                         coverage["unknown" if status == "UNVERIFIED" else "rejected"] += 1
+                        trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
+                                     decision="excluded", reason="gender_" + status.lower(), evidence=evidence)
                         return None
                 elif self._gender_registry is not None:
                     product.setdefault("raw_data", {})["gender_evidence"] = {
@@ -1005,6 +1024,9 @@ class YandexMarketMarketplace(MarketplaceService):
                         or normalize_brand(brand) not in self._allowed_brands
                     ):
                         coverage["rejected" if brand and product["raw_data"]["brand_source"] == "json_ld" else "unknown"] += 1
+                        trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
+                                     decision="excluded", reason="brand_not_allowed_or_unverified",
+                                     brand=brand, brand_source=product["raw_data"]["brand_source"])
                         return None
 
                 if self._office_contract_enabled:
@@ -1037,6 +1059,9 @@ class YandexMarketMarketplace(MarketplaceService):
                     for field in required_fields
                 ):
                     coverage["unknown"] += 1
+                    trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
+                                 decision="excluded", reason="missing_required_card_fields",
+                                 missing=[field for field in required_fields if product.get(field) is None])
                     return None
 
                 # Размеры пока сохраняем обязательными:
@@ -1045,6 +1070,8 @@ class YandexMarketMarketplace(MarketplaceService):
 
                 if not sizes:
                     coverage["unknown"] += 1
+                    trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
+                                 decision="excluded", reason="missing_sizes")
                     return None
 
                 # Один размер может встречаться у нескольких OSKU
@@ -1060,13 +1087,15 @@ class YandexMarketMarketplace(MarketplaceService):
                 requests.RequestException,
                 ValueError,
                 YandexMarketAccessBlocked,
-            ):
+            ) as error:
                 # Одна проблемная карточка
                 # не должна ронять весь поиск.
                 if gender_filter is not None:
                     gender_checks["UNVERIFIED"] += 1
                     logger.info("yandex_gender_card status=UNVERIFIED reason=card_unavailable url=%s", url)
                 coverage["unknown"] += 1
+                trace.record("market", "card_decision", url=url, decision="unavailable",
+                             reason="card_error", error_type=type(error).__name__)
                 return None
 
         pattern = re.compile(r'href="([^"]*/card/[^"]*/\d+(?:\?[^"]*)?)"')
@@ -1085,6 +1114,12 @@ class YandexMarketMarketplace(MarketplaceService):
             search_html = await self._get_html(self.SEARCH_URL, params=page_params)
             page_info = self._search_page_info(search_html)
             coverage["pages"].append({"page": current_page, **page_info})
+            if trace.enabled():
+                trace.record("market", "page_inventory", page=current_page, params=page_params,
+                             page_info=page_info, preview_products=trace.serp_previews(search_html), card_links=list(dict.fromkeys(
+                                 href.split("?", 1)[0] if href.startswith("http") else
+                                 f"{self.BASE_URL}{href.split('?', 1)[0]}"
+                                 for href in pattern.findall(html.unescape(search_html)))))
             if gender_filter is not None:
                 expected = set(gender_filter.split(":", 1)[1].split(","))
                 required = self._gender_registry.values[target_gender]
@@ -1099,6 +1134,8 @@ class YandexMarketMarketplace(MarketplaceService):
                 omitted = sorted(expected - set.intersection(*(set(s["available"]) for s in snapshots))) if snapshots else sorted(expected)
                 logger.info("yandex_gender_filter_response page=%s expected=%s snapshots=%s omitted=%s verified=%s",
                             current_page, sorted(expected), snapshots, omitted, verified)
+                trace.record("market", "gender_filter_response", page=current_page,
+                             expected=sorted(expected), snapshots=snapshots, omitted=omitted, verified=verified)
                 if not verified:
                     coverage["reason"] = "filter_unverified"
                     raise ProviderError("yandex_gender_filter_unverified")
@@ -1120,6 +1157,11 @@ class YandexMarketMarketplace(MarketplaceService):
                 if product is not None and product["external_id"] not in seen_skus:
                     seen_skus.add(product["external_id"])
                     products.append(product)
+                    trace.record("market", "card_decision", url=url, sku=str(product["external_id"]),
+                                 decision="retained", product=product)
+                elif product is not None:
+                    trace.record("market", "card_decision", url=url, sku=str(product["external_id"]),
+                                 decision="excluded", reason="duplicate_sku")
 
             logger.info(
                 "yandex_search_page page=%s total=%s new_links=%s attempted=%s accepted=%s has_next=%s",

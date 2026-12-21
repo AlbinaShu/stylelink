@@ -1,0 +1,148 @@
+"""Network-free trace integration smoke; all test products and scores are synthetic."""
+import asyncio
+import csv
+import hashlib
+import io
+import json
+import tempfile
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import stand
+from reports import events, render, url_digest
+
+
+async def exercise(run):
+    stand.configure({"model": "synthetic-only"})
+    sys.path.insert(0, str(stand.ROOT / "backend/tests"))
+    from app.services.gigachat import GigaChatService
+    from app.services.office import trace
+    from app.services.office.context import build_task
+    from app.services.office.plan import validate_plan
+    from app.schemas.fashion_clip import FashionClipResponse, FashionClipOutfit, FashionClipOutfitItem
+    from app.schemas.size_shift import SizeShiftResponse
+    from test_office_v013_regression import candidate
+
+    plan_items = [{"item_type": name, "category": role, "search_query": name}
+                  for name, role in (("блузка", "top"), ("брюки", "bottom"), ("туфли", "shoes"))]
+    raw = json.dumps({"items": plan_items}, ensure_ascii=False)
+    rejected_raw = '{"items":[]}'
+
+    def planner(content):
+        service = GigaChatService.__new__(GigaChatService)
+        service.client = SimpleNamespace(chat_parse=lambda *args, **kwargs: (SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))]), None))
+        return service
+
+    # Valid A: preflight -> actual office guard -> recorded replay -> final guards.
+    trial = run / "private/O01/A"
+    result = await stand.pipeline_stage(trial, "A", "plans", stand.NoCatalog(), planner=lambda: planner(raw))
+    assert result["status"] == "ready_for_next_stage", result
+    assert any(e["event"] == "response" and e["raw_content"] == raw for e in events(trial, "plans"))
+    stand.write(trial / "state.json", {"plans": {"status": result["status"]}, "market": {"status": "not_run"}, "outfits": {"status": "not_run"}})
+    from uuid import UUID
+    input_values = stand.read(trial / "input.json")["generation"]
+    task = build_task(SimpleNamespace(id=UUID(result["generation_id"]), **input_values))
+    validated = validate_plan(raw, task)
+    assert validated.allow_http
+    slots = {slot.role_id: slot for slot in validated.manifest.slots}
+
+    class Catalog:
+        def __init__(self):
+            self.calls = []
+            self.last_search_coverage = {"complete": False, "pages": [{"total": 2}], "unknown": 0, "rejected": 0}
+
+        async def search_products(self, query, **options):
+            role = options["fallback_category"]
+            sku = {"top": 101, "bottom": 102, "shoes": 103}[role]
+            size = options["target_size"]
+            products = []
+            for ident in (sku, sku + 100):
+                proof = candidate(slots[role], ident, price=1000, overrides={"variant_sizes": [size]}, drop=() if ident == sku else ("unit_contents",))
+                p = {"marketplace": "yandex_market", "external_id": ident, "name": query, "category": role,
+                     "price": 1000, "sizes": [size], "image_url": "https://example.invalid/photo", "product_url": f"https://market.yandex.ru/card/item/{ident}",
+                     "brand": "synthetic", "raw_data": {"office_facts": [f.__dict__ for f in proof.facts]}}
+                trace.record("market", "card_parsed", sku=str(ident), url=p["product_url"], product=p, attributes=[], json_ld=[])
+                trace.record("market", "card_decision", sku=str(ident), url=p["product_url"], decision="retained")
+                products.append(p)
+            self.calls.append({"query": query, "options": options, "products": products, "coverage": self.last_search_coverage})
+            return products
+
+    catalog = Catalog()
+    result = await stand.pipeline_stage(trial, "A", "market", catalog)
+    assert result["status"] == "ready_for_next_stage", result
+    assert len(result["contract"]["submitted"]) == 3
+    assert len(result["contract"]["candidate_checks"]) == 6
+    stand.write(trial / "market_calls.json", catalog.calls)
+
+    async def ml(request):
+        actual = [FashionClipOutfitItem(product_id=p.product_id, category=p.category, position=i, score=0.8) for i, p in enumerate(request.products, 1)]
+        return FashionClipResponse(generation_id=request.generation_id, outfits=[FashionClipOutfit(rank=1, items=actual, score=0.8), FashionClipOutfit(rank=2, items=actual[:2], score=0.9)])
+
+    async def fit(request):
+        return SizeShiftResponse(generation_id=request.generation_id, predictions=[])
+
+    replay = stand.ReplayCatalog(catalog.calls)
+    result = await stand.pipeline_stage(trial, "A", "outfits", replay, ml=lambda: SimpleNamespace(create_outfits=ml), fit=lambda: SimpleNamespace(predict=fit))
+    assert result["status"] == "completed" and len(result["outfits"]) == 1, result
+    assert result["outfits"][0]["confirmed_total_minor"] == 300000
+    assert result["contract"]["outcome"]["request_state"] == "READY"
+    assert len(result["contract"]["final_checks"]) == 2 and replay.index == len(catalog.calls)
+    stand.write(trial / "state.json", {"plans": {"status": "ready_for_next_stage"}, "market": {"status": "ready_for_next_stage"}, "outfits": {"status": "completed"}})
+    # Rejected B must appear in both reports, with raw answer only in the private report.
+    trial = run / "private/O01/B"
+    rejected = await stand.pipeline_stage(trial, "B", "plans", stand.NoCatalog(), planner=lambda: planner(rejected_raw))
+    assert rejected["status"] == "failed" and rejected["contract"]["plan"]["allow_http"] is False
+    stand.write(trial / "state.json", {"plans": {"status": "failed"}, "market": {"status": "not_run"}, "outfits": {"status": "not_run"}})
+    from PIL import Image
+    binary = io.BytesIO()
+    Image.new("RGB", (4, 4), (40, 60, 80)).save(binary, format="PNG")
+    content = binary.getvalue()
+    name = hashlib.sha256(content).hexdigest()
+    folder = run / "private/ml_trace/images" / url_digest("https://example.invalid/photo")
+    folder.mkdir(parents=True)
+    (folder / f"{name}.image").write_bytes(content)
+    render(run)
+    summary = stand.read(run / "technical_report/summary.json")
+    assert len(summary) == 12
+    assert len(stand.read(run / "technical_report/O01_A_products.json")) == 6
+    with (run / "blind_report/ratings.csv").open(encoding="utf-8-sig", newline="") as stream:
+        assert len(list(csv.reader(stream, delimiter=";"))) == 37
+    public = (run / "blind_report/index.html").read_text(encoding="utf-8")
+    assert "Нет результата" in public and "synthetic" in public and "PLAN_INVALID" not in public
+    assert "O01_A" not in public and "blind_key" not in public and "raw_content" not in public
+    assert (run / "blind_report/assets" / f"{name}.png").read_bytes() == content
+    assert "https://example.invalid/photo" not in public
+    assert stand.read(run / "blind_report/screenshots.json")["O01"]["status"] in {"captured", "unavailable"}
+    print("PASS: staged real Backend, positive outfit, rejected plan, six candidate decisions, replay, 12 technical arms and 36 blind rating rows")
+
+
+def budget_test(run):
+    import requests
+    from app.services.office import trace
+    budget = stand.MarketBudget(run, 1)
+    budget.trial = run / "private/O02/A"
+    request = requests.Request("GET", "https://market.yandex.ru/search", params=[("glfilter", "1:2"), ("glfilter", "3:4")]).prepare()
+    response = requests.Response()
+    response.status_code = 200
+    response._content = b'{"GLOBAL_DELIVERY_POINT":{"regionId":35}}'
+    log = []
+    with trace.observe(log.append):
+        send = budget.intercept(lambda *args, **kwargs: response)
+        assert send(None, request) is response
+        try:
+            send(None, request)
+            raise AssertionError("second HTTP attempt allowed")
+        except stand.MarketStop:
+            pass
+    assert log[0]["query"] == [("glfilter", "1:2"), ("glfilter", "3:4")]
+    assert budget.state["http_count"] == 1
+    print("PASS: actual repeated structured parameters and bounded mock HTTP")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="office-trace-smoke-") as temp:
+        run = Path(temp) / "synthetic"
+        stand.initialize(run)
+        asyncio.run(exercise(run))
+        budget_test(run)

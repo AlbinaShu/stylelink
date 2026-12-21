@@ -34,3 +34,6 @@ frontend/package-lock.json
 
 # Local provider credentials
 backend/.env.review
+
+# Private staged office experiment artifacts, including blind keys and HTML
+research/office_trace/runs/

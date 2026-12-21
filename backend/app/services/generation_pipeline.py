@@ -43,6 +43,9 @@ logger = logging.getLogger(__name__)
 
 
 def diagnostic(event, **fields):
+    from app.services.office import trace
+
+    trace.record("backend", event, **fields)
     logger.info(json.dumps(
         {"event": event, **fields},
         ensure_ascii=False,
@@ -148,6 +151,8 @@ def _stylelink_is_inappropriate(product, context):
 
 
 def _stylelink_rank_products(products, generation, limit):
+    from app.services.office import trace
+
     """Балансируем качество, категории и порядок кандидатов."""
     context = _stylelink_context_text(generation)
 
@@ -185,6 +190,15 @@ def _stylelink_rank_products(products, generation, limit):
             if groups[category] and len(selected) < limit:
                 selected.append(groups[category].pop(0))
 
+    if trace.enabled():
+        allowed = {p.id for p in accepted}
+        positions = {p.id: index for index, p in enumerate(selected, 1)}
+        trace.record("backend", "quality_ranking", candidates=[{
+            "sku": str(p.external_id), "product_id": str(p.id),
+            "score": _stylelink_quality_score(p) if p.id in allowed else None,
+            "rank": positions.get(p.id),
+            "decision": "selected" if p.id in positions else "candidate_limit" if p.id in allowed else "inappropriate",
+        } for p in products])
     return selected
 
 
@@ -243,6 +257,8 @@ class GenerationPipeline:
             raise
 
     async def _run(self, generation_id: UUID, providers) -> None:
+        from app.services.office import trace
+
         async with AsyncSessionLocal() as db:
             generation = None
             office = None
@@ -561,6 +577,7 @@ class GenerationPipeline:
 
                 for product in found_products:
                     if product.id in seen_product_ids:
+                        trace.record("backend", "candidate_excluded", sku=str(product.external_id), reason="duplicate_product_uuid")
                         continue
 
                     seen_product_ids.add(product.id)
@@ -568,15 +585,19 @@ class GenerationPipeline:
                     # В FashionCLIP отправляем только карточки,
                     # для которых есть обязательные данные.
                     if not product.name:
+                        trace.record("backend", "candidate_excluded", sku=str(product.external_id), reason="missing_name")
                         continue
 
                     if not product.category:
+                        trace.record("backend", "candidate_excluded", sku=str(product.external_id), reason="missing_category")
                         continue
 
                     if product.price is None:
+                        trace.record("backend", "candidate_excluded", sku=str(product.external_id), reason="missing_price")
                         continue
 
                     if not product.image_url:
+                        trace.record("backend", "candidate_excluded", sku=str(product.external_id), reason="missing_image")
                         continue
 
                     unique_products.append(product)
@@ -657,6 +678,8 @@ class GenerationPipeline:
                         "accessory", "accessories", "аксессуары"
                     }:
                         size_checked_products.append(product)
+                        trace.record("backend", "size_decision", sku=str(product.external_id), decision="retained",
+                                     reason="size_not_applicable")
                         continue
 
                     available = (
@@ -689,9 +712,13 @@ class GenerationPipeline:
                             # A supplied measurement outside the supported size grid
                             # cannot confirm any seller size.
                             size_excluded_count += 1
+                            trace.record("backend", "size_decision", sku=str(product.external_id), decision="excluded",
+                                         reason="target_size_unavailable", available_sizes=available)
                             continue
                         # Без данных анкеты не угадываем размер.
                         size_checked_products.append(product)
+                        trace.record("backend", "size_decision", sku=str(product.external_id), decision="retained",
+                                     reason="target_size_unknown", available_sizes=available)
                         continue
 
                     if settings.catalog_provider == "yandex_market" and settings.yandex_size_filter_enabled:
@@ -703,9 +730,13 @@ class GenerationPipeline:
                         # Нет подтвержденного размера пользователя:
                         # не передаем товар в FashionCLIP.
                         size_excluded_count += 1
+                        trace.record("backend", "size_decision", sku=str(product.external_id), decision="excluded",
+                                     reason="no_compatible_size", target=target, available_sizes=available)
                         continue
 
                     size_checked_products.append(product)
+                    trace.record("backend", "size_decision", sku=str(product.external_id), decision="retained",
+                                 target=target, available_sizes=available, selected_size=selected)
 
                 diagnostic(
                     "universal_size_filter",
@@ -804,6 +835,8 @@ class GenerationPipeline:
 
                 fashion_clip = FashionClipClient()
 
+                if trace.enabled():
+                    trace.record("fashionclip", "backend_request", payload=fashion_clip_request.model_dump(mode="json"))
                 fashion_clip_response = (
                     await fashion_clip.create_outfits(
                         fashion_clip_request
@@ -813,6 +846,9 @@ class GenerationPipeline:
                 if office is not None:
                     rows = await db.execute(select(Product).where(Product.id.in_([p.id for p in unique_products])).execution_options(populate_existing=True))
                     fashion_clip_response = office.validate_response(fashion_clip_response, list(rows.scalars().all()))
+
+                if trace.enabled():
+                    trace.record("backend", "validated_outfits", response=fashion_clip_response.model_dump(mode="json"))
 
                 # Защита от ответа не для нашей Generation.
                 if (
@@ -871,6 +907,8 @@ class GenerationPipeline:
                         fashion_clip_response.outfits
                     )[:settings.outfit_count]
                 )
+                if trace.enabled():
+                    trace.record("backend", "retained_outfits", response=fashion_clip_response.model_dump(mode="json"))
                 if not fashion_clip_response.outfits:
                     if settings.catalog_provider == "bhapi_wb":
                         raise ProviderError(
@@ -1087,9 +1125,12 @@ class GenerationPipeline:
 
                 size_shift_client = SizeShiftClient()
 
+                if trace.enabled():
+                    trace.record("backend", "size_shift_request", payload=size_shift_request.model_dump(mode="json"))
                 try:
                     size_shift_response = await size_shift_client.predict(size_shift_request)
-                except SizeShiftError:
+                except SizeShiftError as error:
+                    trace.record("backend", "size_shift_error", error_type=type(error).__name__)
                     logger.warning("fit_service_unavailable generation=%s", generation.id)
                     # Outfits have already been saved; do not refund/re-run a successful search.
                     size_shift_response = SizeShiftResponse(
@@ -1102,6 +1143,8 @@ class GenerationPipeline:
                         item.fit_explanation = "Анализ посадки временно недоступен."
 
 
+                if trace.enabled():
+                    trace.record("backend", "size_shift_response", payload=size_shift_response.model_dump(mode="json"))
                 if (
                     size_shift_response.generation_id
                     != generation.id
@@ -1184,6 +1227,8 @@ class GenerationPipeline:
             except Exception as error:
                 stage = generation.__dict__.get("status") if generation is not None else None
                 error_code = failure_for_exception(error, stage)
+                trace.record("backend", "pipeline_error", backend_stage=stage,
+                             error_type=type(error).__name__, error_code=error_code)
                 if office is not None:
                     from dataclasses import asdict
                     from app.services.office.runtime import provider_outcome

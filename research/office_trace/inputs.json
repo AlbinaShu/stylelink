@@ -1,0 +1,269 @@
+{
+  "source": "office-ab-final-resume-20261220 private frozen O01–O06 inputs",
+  "scenarios": [
+    {
+      "source_sha256": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+      "input": {
+        "id": "O01",
+        "prompt": "Офис, брюки, без юбок, спокойный smart casual",
+        "required_categories": [
+          "top",
+          "bottom",
+          "shoes"
+        ],
+        "required_terms": {
+          "bottom": [
+            "брюк"
+          ]
+        },
+        "forbidden_terms": [
+          "юбк"
+        ],
+        "profile": {
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "casual",
+          "season": "spring-autumn",
+          "budget": 20000,
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39,
+          "prompt": "Офис, брюки, без юбок, спокойный smart casual"
+        }
+      }
+    },
+    {
+      "source_sha256": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+      "input": {
+        "id": "O02",
+        "prompt": "Деловое платье, обувь без каблука",
+        "required_categories": [
+          "dress",
+          "shoes"
+        ],
+        "required_terms": {
+          "dress": [
+            "плать"
+          ]
+        },
+        "forbidden_categories": [
+          "top",
+          "bottom"
+        ],
+        "profile": {
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "business",
+          "season": "winter",
+          "budget": 20000,
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39,
+          "prompt": "Деловое платье, обувь без каблука"
+        }
+      }
+    },
+    {
+      "source_sha256": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+      "input": {
+        "id": "O03",
+        "prompt": "Пиджак, брюки и лоферы; без аксессуаров",
+        "required_categories": [
+          "top",
+          "bottom",
+          "shoes",
+          "outerwear"
+        ],
+        "required_terms": {
+          "bottom": [
+            "брюк"
+          ],
+          "shoes": [
+            "лофер"
+          ],
+          "outerwear": [
+            "пиджак",
+            "жакет"
+          ]
+        },
+        "forbidden_categories": [
+          "accessory"
+        ],
+        "profile": {
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "business",
+          "season": "spring-autumn",
+          "budget": 25000,
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39,
+          "prompt": "Пиджак, брюки и лоферы; без аксессуаров"
+        }
+      }
+    },
+    {
+      "source_sha256": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+      "input": {
+        "id": "O04",
+        "prompt": "Мужской офис, свободный крой, никаких пиджаков",
+        "required_categories": [
+          "top",
+          "bottom",
+          "shoes"
+        ],
+        "forbidden_terms": [
+          "пиджак",
+          "жакет"
+        ],
+        "profile": {
+          "city": "Краснодар",
+          "gender": "male",
+          "height": 182,
+          "weight": 91,
+          "chest": 108,
+          "waist": 96,
+          "hips": 108,
+          "shoe_size": 43
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "casual",
+          "season": "spring-autumn",
+          "budget": 20000,
+          "city": "Краснодар",
+          "gender": "male",
+          "height": 182,
+          "weight": 91,
+          "chest": 108,
+          "waist": 96,
+          "hips": 108,
+          "shoe_size": 43,
+          "prompt": "Мужской офис, свободный крой, никаких пиджаков"
+        }
+      }
+    },
+    {
+      "source_sha256": "7139c249bcabb8bce070e9bcd62a6d6bd4e943a40e2fec726b6ce3ff96c3a227",
+      "input": {
+        "id": "O05",
+        "prompt": "Яркий прилегающий образ для офиса, без коррекции фигуры",
+        "required_categories": [],
+        "profile": {
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 166,
+          "weight": 112,
+          "chest": 124,
+          "waist": 112,
+          "hips": 134,
+          "shoe_size": 40
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "casual",
+          "season": "spring-autumn",
+          "budget": 20000,
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 166,
+          "weight": 112,
+          "chest": 124,
+          "waist": 112,
+          "hips": 134,
+          "shoe_size": 40,
+          "prompt": "Яркий прилегающий образ для офиса, без коррекции фигуры"
+        }
+      }
+    },
+    {
+      "source_sha256": "9cb2e8f605be5d0c55068a4c2c1b494ad41f58b928888d36efa44f81eefcd2c6",
+      "input": {
+        "id": "O06",
+        "prompt": "Офисный образ: брюки из хлопка, шерсть запрещена",
+        "required_categories": [
+          "top",
+          "bottom",
+          "shoes"
+        ],
+        "required_terms": {
+          "bottom": [
+            "брюк"
+          ]
+        },
+        "required_query_terms": {
+          "bottom": [
+            "хлоп"
+          ]
+        },
+        "profile": {
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39
+        },
+        "generation": {
+          "occasion": "office",
+          "style": "casual",
+          "season": "spring-autumn",
+          "budget": 20000,
+          "city": "Краснодар",
+          "gender": "female",
+          "height": 168,
+          "weight": 86,
+          "chest": 108,
+          "waist": 92,
+          "hips": 116,
+          "shoe_size": 39,
+          "prompt": "Офисный образ: брюки из хлопка, шерсть запрещена"
+        }
+      }
+    }
+  ]
+}

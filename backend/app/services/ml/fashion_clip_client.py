@@ -32,7 +32,18 @@ class FashionClipClient:
         self,
         request: FashionClipRequest,
     ) -> FashionClipResponse:
+        from app.services.office import trace
+
         url = f"{self.base_url}/api/v1/outfits"
+
+        payload = request.model_dump(
+            mode="json",
+            exclude_none=True,
+            # Existing production ML rejects unknown request fields.
+            exclude=({'outfit_count', 'required_categories'}
+                     if settings.catalog_provider == 'yandex_market' else set()),
+        )
+        trace.record("fashionclip", "http_request", url=url, payload=payload)
 
         try:
             async with httpx.AsyncClient(
@@ -40,25 +51,23 @@ class FashionClipClient:
             ) as client:
                 response = await client.post(
                     url,
-                    json=request.model_dump(
-                        mode="json",
-                        exclude_none=True,
-                        # Existing production ML rejects unknown request fields.
-                        exclude=({'outfit_count', 'required_categories'}
-                                 if settings.catalog_provider == 'yandex_market' else set()),
-                    ),
+                    json=payload,
                 )
 
         except httpx.TimeoutException as exc:
+            trace.record("fashionclip", "http_error", error_type=type(exc).__name__)
             raise FashionClipError(
                 "FashionCLIP request timed out"
             ) from exc
 
         except httpx.RequestError as exc:
+            trace.record("fashionclip", "http_error", error_type=type(exc).__name__)
             raise FashionClipError(
                 f"FashionCLIP connection error: {exc}"
             ) from exc
 
+        if trace.enabled():
+            trace.record("fashionclip", "http_response", status=response.status_code, raw_body=response.text)
         if response.status_code >= 400:
             raise FashionClipError(
                 "FashionCLIP returned "

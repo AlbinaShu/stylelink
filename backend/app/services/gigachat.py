@@ -270,17 +270,25 @@ class GigaChatService:
 
     def generate_office_plan(self, generation, task, variant: str):
         from app.services.office.plan import StrictItems, PlanValidation, validate_plan
+        from app.services.office import trace
 
         prompt = self.build_office_prompt(generation,task,variant)
+        trace.record("gigachat", "request", prompt=prompt, variant=variant, model=settings.gigachat_model)
         try:
             response, parsed = self.client.chat_parse(prompt,response_format=StrictItems,strict=True)
-        except (TimeoutError, ConnectionError, ResponseError, TransportError):
+        except (TimeoutError, ConnectionError, ResponseError, TransportError) as error:
+            trace.record("gigachat", "error", error_type=type(error).__name__)
             raise
-        except Exception:
+        except Exception as error:
+            trace.record("gigachat", "error", error_type=type(error).__name__, reason="PARSE_INVALID")
             # SDK errors may embed the user prompt or raw response; persist only a redacted code.
             return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID","unavailable")
         choices = getattr(response,"choices",None) or []
         raw = getattr(getattr(choices[0],"message",None),"content",None) if choices else None
+        if trace.enabled():
+            trace.record("gigachat", "response", raw_content=raw,
+                         sdk_response=response.model_dump(mode="json") if hasattr(response, "model_dump") else None,
+                         sdk_parsed=parsed.model_dump(mode="json") if isinstance(parsed, StrictItems) else None)
         if isinstance(raw,str):
             return validate_plan(raw,task)
         if isinstance(parsed,StrictItems):
