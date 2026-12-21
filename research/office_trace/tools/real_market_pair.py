@@ -5,6 +5,7 @@ import json
 import math
 import shutil
 import sys
+import time
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qsl, urlsplit
@@ -17,7 +18,7 @@ def pairwise_tool_hashes():
     return {name: stand.sha(Path(__file__).resolve().parent / name) for name in ("real_market_pair.py", "publish_pairs.py", "blind_criteria.py")}
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -33,6 +34,9 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None):
             raise ValueError("Interval must be in the supported 1–60-second range")
         manifest["settings"]["interval_min"] = interval_seconds
         manifest["settings"]["interval_max"] = interval_seconds
+    if scenario_pause_seconds < 0:
+        raise ValueError("Scenario pause must be nonnegative")
+    manifest["settings"]["scenario_pause_seconds"] = scenario_pause_seconds
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -83,6 +87,9 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None):
             previous = resume / "private" / directory
             if previous.exists():
                 shutil.copytree(previous, private / directory, dirs_exist_ok=True)
+        prior_pause = resume / "private/scenario_pause.json"
+        if prior_pause.exists():
+            shutil.copyfile(prior_pause, private / "scenario_pause.json")
     stand.write(private / "manifest.json", manifest)
 
 
@@ -155,6 +162,35 @@ class PrefixReplay:
 
 def scoped_scenarios(manifest):
     return manifest["scope"].get("scenarios") or [manifest["scope"].get("scenario", "O01")]
+
+
+class ScenarioPause:
+    """Persist the extra pause across process restarts, without pausing between arms."""
+
+    def __init__(self, run, seconds, *, clock=time.time, sleep=time.sleep):
+        self.path = run / "private/scenario_pause.json"
+        self.seconds = seconds
+        self.clock = clock
+        self.sleep = sleep
+
+    def before(self, scenario):
+        if not self.seconds or not self.path.exists():
+            return
+        record = stand.read(self.path)
+        if record["after_scenario"] == scenario:
+            return
+        remaining = record["completed_at_epoch"] + self.seconds - self.clock()
+        if remaining > 0:
+            print(f"Scenario pause before {scenario}: {math.ceil(remaining)} seconds", flush=True)
+        while remaining > 0:
+            self.sleep(min(30, remaining))
+            remaining = record["completed_at_epoch"] + self.seconds - self.clock()
+
+    def after(self, scenario, http_before, http_after):
+        if self.seconds and http_after > http_before:
+            stand.write(self.path, {"after_scenario": scenario, "completed_at_epoch": self.clock(),
+                                    "completed_at": stand.now(), "pause_seconds": self.seconds,
+                                    "http_attempts_in_pair": http_after-http_before})
 
 
 def market_attempt(run, manifest, budget, entry):
@@ -232,23 +268,25 @@ def run_market(run, pairwise=False):
     stand.configure(manifest)
     budget = stand.MarketBudget(run, math.inf, manifest["settings"].get("interval_min", 5))
     scope = scoped_scenarios(manifest)
-    if not pairwise:
-        for entry in manifest["execution_order"]:
-            if entry["scenario"] in scope:
-                market_attempt(run, manifest, budget, entry)
-        return
-
-    from tools.publish_pairs import publish
+    pause = ScenarioPause(run, manifest["settings"].get("scenario_pause_seconds", 0))
+    if pairwise:
+        from tools.publish_pairs import publish
 
     order = list(dict.fromkeys(entry["scenario"] for entry in manifest["execution_order"] if entry["scenario"] in scope))
     for scenario in order:
-        for entry in manifest["execution_order"]:
-            if entry["scenario"] != scenario:
-                continue
+        entries = [entry for entry in manifest["execution_order"] if entry["scenario"] == scenario]
+        states = [stand.read(run / "private" / scenario / entry["variant"] / "state.json") for entry in entries]
+        if any(s["plans"]["status"] == "ready_for_next_stage" and s["market"]["status"] == "not_run" for s in states) and not budget.state["stop_reason"]:
+            pause.before(scenario)
+        before = budget.state["http_count"]
+        for entry in entries:
             market_attempt(run, manifest, budget, entry)
-            if not budget.state["stop_reason"]:
+            if pairwise and not budget.state["stop_reason"]:
                 outfit_attempt(run, entry)
-        publish(run)
+        if not budget.state["stop_reason"]:
+            pause.after(scenario, before, budget.state["http_count"])
+        if pairwise:
+            publish(run)
         if budget.state["stop_reason"]:
             break
 
@@ -262,11 +300,13 @@ if __name__ == "__main__":
     parser.add_argument("--scenario", action="append", choices=[f"O{i:02}" for i in range(1, 7)])
     parser.add_argument("--all-scenarios", action="store_true")
     parser.add_argument("--interval-seconds", type=float)
+    parser.add_argument("--scenario-pause-seconds", type=float, default=0)
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
-        initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None, scenarios, args.interval_seconds)
+        initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:
