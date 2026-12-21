@@ -1,0 +1,203 @@
+{
+  "app_sha": "a52f3d48a7742d150514eb030383bd2c99085b12",
+  "registry_version": "2026-12-21.1",
+  "brand_pools_sha256": "4b6285ecd50295215d4de00cf4de4986409f691ac3faa6ae748e285367b9c092",
+  "region_id": 35,
+  "intended_delivery": "pickup",
+  "exact_pickup_point": null,
+  "region_policy": "verify GLOBAL_DELIVERY_POINT on every successful search/card; stop mismatch/unknown",
+  "provider": "unchanged YandexMarketMarketplace.search_products",
+  "transport_limit": 18,
+  "stage_limit": 9,
+  "role_limit": 3,
+  "search_limit": 2,
+  "max_search_pages": 1,
+  "interval_seconds": [
+    5,
+    10
+  ],
+  "price_policy": "P2 total budget as per-item upper bound, no extra price fallback",
+  "source": "H0 frozen inputs and archived O01 A raw plan, no model calls",
+  "source_hashes": {
+    "brand_pools": "4b6285ecd50295215d4de00cf4de4986409f691ac3faa6ae748e285367b9c092",
+    "O01/A/queries_raw.json": "505c038cce9ffbb9fd4156a189548b470367ac75976dd64fb9105e97d1cf7b71",
+    "O01/A/input.json": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+    "O02/A/input.json": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+    "O03/A/input.json": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+    "O04/A/input.json": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+    "brand_registry.json": "af00de781013bc980009a313cd63a61c3ee0092162bcf56f4de37bb9b57aa8d7",
+    "yandex_size_registry.json": "3bf09d78b5dbf7b5fc6cbfbf2115e6a005ebdbdfb84ffe13a2c15a1b103a96ea",
+    "yandex_gender_registry.json": "944b68ff6669121bbc491db7c5f3213aa36353b7dd3624bad761c7d1d92c1f6e"
+  },
+  "o01_plan": {
+    "plan_id": "39ca311ea5e40a404a5b508e43cb125feb09dcfd15d9b35ab8397f15ce202a3b",
+    "generation_id": "p0-p2-O01",
+    "task_id": "443f7a0a88cdfa7edf14eb10940629a4b6bf567c62030e39d31a6bb5e7f529b4",
+    "context_version": "office-context-3",
+    "clean_version": "office-clean-3",
+    "type_version": "office-types-1",
+    "scheme": "split",
+    "slots": [
+      {
+        "role_id": "bottom",
+        "category": "bottom",
+        "proposed_type": "trousers",
+        "compatible_types": [
+          "trousers",
+          "suit_trousers",
+          "jeans",
+          "chinos",
+          "culottes",
+          "joggers"
+        ],
+        "source_query": "классические брюки женские smart casual весна осень",
+        "required_constraints": [
+          "c01",
+          "c02"
+        ]
+      },
+      {
+        "role_id": "top",
+        "category": "top",
+        "proposed_type": "blouse",
+        "compatible_types": [
+          "blouse"
+        ],
+        "source_query": "блузка женская офисная smart casual весна осень",
+        "required_constraints": [
+          "c02"
+        ]
+      },
+      {
+        "role_id": "shoes",
+        "category": "shoes",
+        "proposed_type": "pumps",
+        "compatible_types": [
+          "pumps"
+        ],
+        "source_query": "туфли женские классические smart casual весна осень",
+        "required_constraints": [
+          "c02"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "stage": "P1",
+      "case_id": "male_top",
+      "scenario": "O04",
+      "role": "top",
+      "query": "офисная рубашка",
+      "line": "male",
+      "target_size": "54",
+      "search_sizes": [
+        "52",
+        "54",
+        "56"
+      ],
+      "size_filter": "73979747:83727992,83728006,83728010",
+      "gender_filter": "14805991:14805992,14805994",
+      "brand_pool": "apparel",
+      "brand_count": 40,
+      "price_to": null
+    },
+    {
+      "stage": "P1",
+      "case_id": "female_dress",
+      "scenario": "O02",
+      "role": "dress",
+      "query": "деловое платье",
+      "line": "female",
+      "target_size": "54",
+      "search_sizes": [
+        "52",
+        "54",
+        "56"
+      ],
+      "size_filter": "73979747:83727992,83728006,83728010",
+      "gender_filter": "14805991:14805993,14805994",
+      "brand_pool": "apparel",
+      "brand_count": 40,
+      "price_to": null
+    },
+    {
+      "stage": "P1",
+      "case_id": "female_outerwear",
+      "scenario": "O03",
+      "role": "outerwear",
+      "query": "офисный пиджак",
+      "line": "female",
+      "target_size": "54",
+      "search_sizes": [
+        "52",
+        "54",
+        "56"
+      ],
+      "size_filter": "73979747:83727992,83728006,83728010",
+      "gender_filter": "14805991:14805993,14805994",
+      "brand_pool": "apparel",
+      "brand_count": 40,
+      "price_to": null
+    },
+    {
+      "stage": "P2",
+      "case_id": "O01_top",
+      "scenario": "O01",
+      "role": "top",
+      "query": "блузка женская офисная smart casual весна осень",
+      "line": "female",
+      "target_size": "54",
+      "search_sizes": [
+        "52",
+        "54",
+        "56"
+      ],
+      "size_filter": "73979747:83727992,83728006,83728010",
+      "gender_filter": "14805991:14805993,14805994",
+      "brand_pool": "apparel",
+      "brand_count": 40,
+      "price_to": 20000
+    },
+    {
+      "stage": "P2",
+      "case_id": "O01_bottom",
+      "scenario": "O01",
+      "role": "bottom",
+      "query": "классические брюки женские smart casual весна осень",
+      "line": "female",
+      "target_size": "54",
+      "search_sizes": [
+        "52",
+        "54",
+        "56"
+      ],
+      "size_filter": "73979747:83727992,83728006,83728010",
+      "gender_filter": "14805991:14805993,14805994",
+      "brand_pool": "apparel",
+      "brand_count": 40,
+      "price_to": 20000
+    },
+    {
+      "stage": "P2",
+      "case_id": "O01_shoes",
+      "scenario": "O01",
+      "role": "shoes",
+      "query": "туфли женские классические smart casual весна осень",
+      "line": "female",
+      "target_size": "39",
+      "search_sizes": [
+        "38",
+        "38.5",
+        "39",
+        "39.5",
+        "40"
+      ],
+      "size_filter": "73979751:83865245,83865054,83865193,83865135,83865025",
+      "gender_filter": "14805991:14805993,14805994",
+      "brand_pool": "shoes",
+      "brand_count": 18,
+      "price_to": 20000
+    }
+  ]
+}
