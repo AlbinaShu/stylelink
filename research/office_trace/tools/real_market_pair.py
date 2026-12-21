@@ -128,6 +128,11 @@ class PrefixReplay:
             elif event["event"] == "http_response" and (event["http_attempt"] in blocked_attempts or 300 <= event["status"] < 400 or event["status"] in (403, 429)):
                 request = requests[event["http_attempt"]]
                 self.expected_next = request_signature(request["method"], request["url"])
+            elif event["event"] == "offline_cache_miss":
+                # The offline probe records the first request for which no exact,
+                # previously successful response exists. It never sends it.
+                self.expected_next = ("GET", "https", "market.yandex.ru", event["path"],
+                                      [tuple(pair) for pair in event["query"]])
         if self.prefix and not self.expected_next:
             raise ValueError("Interrupted request not identified; live replay cannot be verified")
 
