@@ -13,15 +13,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stand
 
 
-def initialize(run, source, resume=None):
+def pairwise_tool_hashes():
+    return {name: stand.sha(Path(__file__).resolve().parent / name) for name in ("real_market_pair.py", "publish_pairs.py", "blind_criteria.py")}
+
+
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
     manifest = stand.read(private / "manifest.json")
     manifest["model"] = old_manifest["model"]
+    manifest["pairwise_tool_sha256"] = pairwise_tool_hashes()
     manifest["protocol"] = "actual Yandex Market O01 pair; reuse identical GigaChat plans; office-v0.1.3 common strict Backend"
     manifest["settings"]["http_budget"] = "no added ceiling; normal Backend search/page/retry limits; stop on access challenge"
-    manifest["scope"] = {"scenario": "O01", "arms": ["A", "B"]}
+    scenarios = scenarios or ["O01"]
+    manifest["scope"] = {"scenarios": scenarios, "arms": ["A", "B"]}
+    if interval_seconds is not None:
+        if not 1 <= interval_seconds <= 60:
+            raise ValueError("Interval must be in the supported 1–60-second range")
+        manifest["settings"]["interval_min"] = interval_seconds
+        manifest["settings"]["interval_max"] = interval_seconds
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -31,9 +42,9 @@ def initialize(run, source, resume=None):
         old_state = stand.read(old / "state.json")
         state = stand.read(trial / "state.json")
         state["plans"] = {**old_state["plans"], "reused_from": source.name}
-        if entry["scenario"] != "O01":
-            state["market"] = {"status": "not_run", "reason": "scope_O01_pair"}
-            state["outfits"] = {"status": "not_run", "reason": "scope_O01_pair"}
+        if entry["scenario"] not in scenarios:
+            state["market"] = {"status": "not_run", "reason": "outside_run_scope"}
+            state["outfits"] = {"status": "not_run", "reason": "outside_run_scope"}
         stand.write(trial / "state.json", state)
         hashes = {}
         for name in ("generation.json", "generation.sqlite", "plans.jsonl", "plans_result.json"):
@@ -52,7 +63,26 @@ def initialize(run, source, resume=None):
         manifest["continuation"] = {"source_run": resume.name, "source_path": str(resume),
                                     "prior_http_count": prior_budget["http_count"] + (prior.get("continuation") or {}).get("prior_http_count", 0),
                                     "prior_stop_reason": prior_budget["stop_reason"],
+                                    "prior_interval": [prior["settings"].get("interval_min", 5), prior["settings"].get("interval_max", 10)],
                                     "mode": "replay prior successful responses, resume at interrupted request"}
+        prior_ratings = resume / "blind_report/ratings.csv"
+        if prior_ratings.exists():
+            (run / "blind_report").mkdir(exist_ok=True)
+            shutil.copyfile(prior_ratings, run / "blind_report/ratings.csv")
+        completed_trials = []
+        for entry in manifest["execution_order"]:
+            relative = Path(entry["scenario"]) / entry["variant"]
+            old = resume / "private" / relative
+            old_state = stand.read(old / "state.json")
+            market = old_state["market"]
+            if entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
+                shutil.copytree(old, private / relative, dirs_exist_ok=True)
+                completed_trials.append(relative.as_posix())
+        manifest["continuation"]["preserved_completed_trials"] = completed_trials
+        for directory in ("ml_trace", "image_archive"):
+            previous = resume / "private" / directory
+            if previous.exists():
+                shutil.copytree(previous, private / directory, dirs_exist_ok=True)
     stand.write(private / "manifest.json", manifest)
 
 
@@ -123,62 +153,121 @@ class PrefixReplay:
         market._get_html = get_html
 
 
-def run_market(run):
+def scoped_scenarios(manifest):
+    return manifest["scope"].get("scenarios") or [manifest["scope"].get("scenario", "O01")]
+
+
+def market_attempt(run, manifest, budget, entry):
     import requests
 
+    trial = run / "private" / entry["scenario"] / entry["variant"]
+    state = stand.read(trial / "state.json")
+    if state["market"]["status"] != "not_run":
+        return
+    if budget.state["stop_reason"] or state["plans"]["status"] != "ready_for_next_stage":
+        state["market"] = {"status": "not_run", "reason": budget.state["stop_reason"] or "plan_not_ready"}
+        stand.write(trial / "state.json", state)
+        return
+    budget.trial = trial
+    state["market"] = {"status": "running", "started_at": stand.now(), "http_before": budget.state["http_count"]}
+    stand.write(trial / "state.json", state)
+    try:
+        settings = manifest["settings"]
+        catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10))
+        replay = None
+        if manifest.get("continuation"):
+            source_trial = Path(manifest["continuation"]["source_path"]) / "private" / entry["scenario"] / entry["variant"]
+            old_state = stand.read(source_trial / "state.json")
+            if old_state["market"].get("stop_reason"):
+                replay = PrefixReplay(source_trial, trial)
+                for market in catalog.markets.values():
+                    replay.install(market)
+        with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
+            outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "market", catalog))
+        state["market"] = {"status": outcome["status"], "error_type": outcome["error_type"], "finished_at": stand.now()}
+        if replay:
+            state["market"]["replayed_http_responses"] = replay.index
+    except Exception as error:
+        state["market"] = {"status": "failed", "error_type": type(error).__name__, "finished_at": stand.now()}
+    state["market"]["http_count_cumulative"] = budget.state["http_count"]
+    state["market"]["stop_reason"] = budget.state["stop_reason"]
+    stand.write(trial / "state.json", state)
+    print(entry["scenario"], "attempt ended", state["market"]["status"], "cumulative HTTP", budget.state["http_count"], flush=True)
+
+
+def outfit_attempt(run, entry):
+    import requests
+
+    trial = run / "private" / entry["scenario"] / entry["variant"]
+    state = stand.read(trial / "state.json")
+    if state["market"]["status"] != "ready_for_next_stage" or state["outfits"]["status"] != "not_run":
+        return
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            health = session.get(stand.ML_URL + "/health", timeout=3)
+        ready = health.status_code == 200 and health.json() == {"status": "ok", "mode": "pretrained", "fit_backend": "b2"}
+    except (requests.RequestException, ValueError):
+        ready = False
+    if not ready or not (run / "private/ml_launch.json").exists():
+        state["outfits"] = {"status": "not_run", "reason": "local_ml_not_ready"}
+        stand.write(trial / "state.json", state)
+        return
+    state["outfits"] = {"status": "running", "started_at": stand.now()}
+    stand.write(trial / "state.json", state)
+    try:
+        outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "outfits", stand.ReplayCatalog(stand.read(trial / "market_calls.json"))))
+        state["outfits"] = {"status": outcome["status"], "error_type": outcome["error_type"], "finished_at": stand.now()}
+    except Exception as error:
+        state["outfits"] = {"status": "failed", "error_type": type(error).__name__, "finished_at": stand.now()}
+    stand.write(trial / "state.json", state)
+
+
+def run_market(run, pairwise=False):
     manifest = stand.read(run / "private/manifest.json")
     if manifest["hashes"] != stand.source_hashes():
         raise RuntimeError("Frozen application changed")
+    if manifest.get("pairwise_tool_sha256") and manifest["pairwise_tool_sha256"] != pairwise_tool_hashes():
+        raise RuntimeError("Frozen pairwise experiment scripts changed")
     stand.configure(manifest)
-    budget = stand.MarketBudget(run, math.inf)
-    for entry in manifest["execution_order"]:
-        if entry["scenario"] != "O01":
-            continue
-        trial = run / "private/O01" / entry["variant"]
-        state = stand.read(trial / "state.json")
-        if state["market"]["status"] != "not_run":
-            continue
-        if budget.state["stop_reason"] or state["plans"]["status"] != "ready_for_next_stage":
-            state["market"] = {"status": "not_run", "reason": budget.state["stop_reason"] or "plan_not_ready"}
-            stand.write(trial / "state.json", state)
-            continue
-        budget.trial = trial
-        state["market"] = {"status": "running", "started_at": stand.now(), "http_before": budget.state["http_count"]}
-        stand.write(trial / "state.json", state)
-        try:
-            catalog = stand.LiveCatalog(trial)
-            replay = None
-            if manifest.get("continuation"):
-                source_trial = Path(manifest["continuation"]["source_path"]) / "private/O01" / entry["variant"]
-                old_state = stand.read(source_trial / "state.json")
-                if old_state["market"].get("stop_reason"):
-                    replay = PrefixReplay(source_trial, trial)
-                    for market in catalog.markets.values():
-                        replay.install(market)
-            with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
-                outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "market", catalog))
-            state["market"] = {"status": outcome["status"], "error_type": outcome["error_type"], "finished_at": stand.now()}
-            if replay:
-                state["market"]["replayed_http_responses"] = replay.index
-        except Exception as error:
-            state["market"] = {"status": "failed", "error_type": type(error).__name__, "finished_at": stand.now()}
-        state["market"]["http_count_cumulative"] = budget.state["http_count"]
-        state["market"]["stop_reason"] = budget.state["stop_reason"]
-        stand.write(trial / "state.json", state)
-        print("O01 attempt ended", state["market"]["status"], "cumulative HTTP", budget.state["http_count"], flush=True)
+    budget = stand.MarketBudget(run, math.inf, manifest["settings"].get("interval_min", 5))
+    scope = scoped_scenarios(manifest)
+    if not pairwise:
+        for entry in manifest["execution_order"]:
+            if entry["scenario"] in scope:
+                market_attempt(run, manifest, budget, entry)
+        return
+
+    from tools.publish_pairs import publish
+
+    order = list(dict.fromkeys(entry["scenario"] for entry in manifest["execution_order"] if entry["scenario"] in scope))
+    for scenario in order:
+        for entry in manifest["execution_order"]:
+            if entry["scenario"] != scenario:
+                continue
+            market_attempt(run, manifest, budget, entry)
+            if not budget.state["stop_reason"]:
+                outfit_attempt(run, entry)
+        publish(run)
+        if budget.state["stop_reason"]:
+            break
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("init", "market"))
+    parser.add_argument("stage", choices=("init", "market", "pairs"))
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--scenario", action="append", choices=[f"O{i:02}" for i in range(1, 7)])
+    parser.add_argument("--all-scenarios", action="store_true")
+    parser.add_argument("--interval-seconds", type=float)
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
-        initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None)
+        scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
+        initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None, scenarios, args.interval_seconds)
     elif args.approve:
-        run_market(args.run.resolve())
+        run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:
         parser.error("Real Market stage requires explicit authorization")

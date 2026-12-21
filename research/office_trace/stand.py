@@ -100,6 +100,9 @@ def initialize(run):
 
 
 def configure(manifest):
+    settings = manifest.get("settings", {})
+    interval_min = settings.get("interval_min", 5)
+    interval_max = settings.get("interval_max", 10)
     os.environ.update({"DATABASE_URL": "sqlite+aiosqlite:///:memory:", "APP_ENV": "development", "DEBUG": "false",
                        "JWT_SECRET": "local-office-trace", "SMTP_USER": "", "SMTP_PASSWORD": "", "SMTP_FROM": "local@example.invalid",
                        "GIGACHAT_CREDENTIALS": os.getenv("OFFICE_AB_GIGACHAT_CREDENTIALS", "unused-local"),
@@ -108,8 +111,8 @@ def configure(manifest):
                        "YANDEX_GENDER_FILTER_ENABLED": "true", "REVIEWS_PROVIDER": "none", "POLZA_API_KEY": "",
                        "BHAPI_WB_TOKEN": "", "MPDOWN_API_KEY": "", "APIFY_API_TOKEN": "", "OUTFIT_RESULTS_LAYOUT": "cards",
                        "FASHION_CLIP_URL": ML_URL, "SIZE_SHIFT_URL": ML_URL, "OUTFIT_COUNT": "3", "MARKETPLACE_MAX_SEARCHES": "6",
-                       "MARKETPLACE_SEARCH_LIMIT": "20", "YANDEX_SEARCH_MAX_PAGES": "3", "YANDEX_REQUEST_INTERVAL_SECONDS": "5",
-                       "YANDEX_REQUEST_INTERVAL_MAX_SECONDS": "10", "FASHION_CLIP_TIMEOUT_SECONDS": "60", "SIZE_SHIFT_TIMEOUT_SECONDS": "60"})
+                       "MARKETPLACE_SEARCH_LIMIT": "20", "YANDEX_SEARCH_MAX_PAGES": "3", "YANDEX_REQUEST_INTERVAL_SECONDS": str(interval_min),
+                       "YANDEX_REQUEST_INTERVAL_MAX_SECONDS": str(interval_max), "FASHION_CLIP_TIMEOUT_SECONDS": "60", "SIZE_SHIFT_TIMEOUT_SECONDS": "60"})
     sys.path.insert(0, str(ROOT / "backend"))
 
 
@@ -137,10 +140,11 @@ class MarketStop(RuntimeError):
 
 
 class MarketBudget:
-    def __init__(self, run, limit):
+    def __init__(self, run, limit, interval_seconds=5):
         self.path = run / "private/market_budget.json"
         self.state = read(self.path)
         self.limit = limit
+        self.interval_seconds = interval_seconds
         self.last_request = 0
         self.trial = None
 
@@ -161,7 +165,7 @@ class MarketBudget:
             url = urlsplit(request.url)
             if url.scheme != "https" or url.hostname != "market.yandex.ru" or url.path.rstrip("/") in {"/captcha", "/showcaptcha"}:
                 self.stop("unexpected_host_or_captcha")
-            time.sleep(max(0, 5 - (time.monotonic() - self.last_request)))
+            time.sleep(max(0, self.interval_seconds - (time.monotonic() - self.last_request)))
             self.state["http_count"] += 1
             attempt = self.state["http_count"]
             write(self.path, self.state)
@@ -200,7 +204,7 @@ class MarketBudget:
 
 
 class LiveCatalog:
-    def __init__(self, trial):
+    def __init__(self, trial, interval_min=5, interval_max=10):
         from app.services.marketplaces.yandex_market import YandexMarketMarketplace
         from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
         from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
@@ -219,7 +223,7 @@ class LiveCatalog:
             self.markets[name] = YandexMarketMarketplace(allowed_brands=brands,
                 size_registry=load_yandex_size_registry(data / "yandex_size_registry.json"),
                 gender_registry=load_yandex_gender_registry(data / "yandex_gender_registry.json"),
-                office_contract_enabled=True, min_request_interval_seconds=5, max_request_interval_seconds=10,
+                office_contract_enabled=True, min_request_interval_seconds=interval_min, max_request_interval_seconds=interval_max,
                 search_limit=20, max_search_pages=3)
 
     async def search_products(self, query, **options):
@@ -366,7 +370,9 @@ def run_stage(run, stage, max_http):
         if health.status_code != 200 or health.json() != {"status": "ok", "mode": "pretrained", "fit_backend": "b2"}:
             raise RuntimeError("Local frozen FashionCLIP/B2 service is not ready")
     configure(manifest)
-    budget = MarketBudget(run, max_http) if stage == "market" else None
+    interval_min = manifest.get("settings", {}).get("interval_min", 5)
+    interval_max = manifest.get("settings", {}).get("interval_max", 10)
+    budget = MarketBudget(run, max_http, interval_min) if stage == "market" else None
     for entry in manifest["execution_order"]:
         trial = run / "private" / entry["scenario"] / entry["variant"]
         state = read(trial / "state.json")
@@ -389,7 +395,7 @@ def run_stage(run, stage, max_http):
             elif stage == "market":
                 budget.trial = trial
                 with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
-                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial)))
+                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial, interval_min, interval_max)))
             else:
                 result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, ReplayCatalog(read(trial / "market_calls.json"))))
             state[stage] = {"status": result["status"], "error_type": result["error_type"], "finished_at": now()}
