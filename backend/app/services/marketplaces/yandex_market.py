@@ -14,6 +14,13 @@ import requests
 
 from app.services.marketplaces.base import MarketplaceService
 from app.services.marketplaces.yandex_size_registry import build_yandex_size_filter
+from app.services.marketplaces.providers import ProviderError
+from app.services.marketplaces.yandex_gender_registry import (
+    YandexGenderRegistry,
+    card_gender_evidence,
+    gender_filter_snapshots,
+    evaluate_gender_evidence,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -73,6 +80,7 @@ class YandexMarketMarketplace(MarketplaceService):
         max_request_interval_seconds: float | None = None,
         search_limit: int = 20,
         max_search_pages: int = 1,
+        gender_registry: YandexGenderRegistry | None = None,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -85,6 +93,7 @@ class YandexMarketMarketplace(MarketplaceService):
         self._search_limit = search_limit
         self._max_search_pages = max_search_pages
         self._size_registry = size_registry
+        self._gender_registry = gender_registry
         self._allowed_brands = (
             None if allowed_brands is None
             else frozenset(normalize_brand(brand) for brand in allowed_brands)
@@ -100,7 +109,7 @@ class YandexMarketMarketplace(MarketplaceService):
                 raise ValueError("Yandex brand filter requires positive numeric value IDs")
             self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
         self._access_blocked = False
-        self._strict_access = allowed_brands is not None or size_registry is not None
+        self._strict_access = allowed_brands is not None or size_registry is not None or gender_registry is not None
     async def _wait_for_rate_limit(self, slot: _MarketRequestSlot) -> None:
         """
         Не позволяет новым HTTP-запросам стартовать
@@ -893,6 +902,8 @@ class YandexMarketMarketplace(MarketplaceService):
         price_to: float | None = None,
         fallback_category: str | None = None,
         target_size: str | None = None,
+        target_gender: str | None = None,
+        gender_source: str | None = None,
     ) -> list[dict[str, Any]]:
         """
         Ищет товары на Яндекс Маркете и загружает
@@ -921,6 +932,17 @@ class YandexMarketMarketplace(MarketplaceService):
         if self._brand_filter_value is not None:
             filters.append(self._brand_filter_value)
 
+        gender_filter = None
+        gender_checks = {"PASS": 0, "REJECTED": 0, "UNVERIFIED": 0}
+        if self._gender_registry is not None:
+            logger.info("yandex_gender_target category=%s target=%s source=%s mapping=%s mapping_sources=%s",
+                        fallback_category, target_gender, gender_source or "explicit_parameter",
+                        self._gender_registry.version, self._gender_registry.sources)
+            gender_filter = self._gender_registry.filter_for(fallback_category, target_gender)
+            if gender_filter is None:
+                logger.info("yandex_gender_scope status=NA category=%s reason=%s", fallback_category,
+                            self._gender_registry.neutral_categories[fallback_category])
+
         if self._size_registry is not None and target_size is not None:
             if fallback_category in {"top", "bottom", "dress", "outerwear", "shoes"}:
                 size_filter = build_yandex_size_filter(self._size_registry, fallback_category, target_size)
@@ -928,6 +950,9 @@ class YandexMarketMarketplace(MarketplaceService):
                     logger.warning("yandex_size_filter_unmapped category=%s size=%s", fallback_category, target_size)
                     return []
                 filters.append(size_filter)
+
+        if gender_filter is not None:
+            filters.append(gender_filter)
 
         if filters:
             # Requests encodes a list as repeated glfilter parameters, as verified in Market UI.
@@ -942,6 +967,27 @@ class YandexMarketMarketplace(MarketplaceService):
                 product = self._parse_product_card(
                     card_html
                 )
+
+                if gender_filter is not None:
+                    evidence = card_gender_evidence(card_html, product.get("external_id"))
+                    status = evaluate_gender_evidence(evidence, target_gender)
+                    gender_checks[status] += 1
+                    product.setdefault("raw_data", {})["gender_evidence"] = {
+                        **evidence, "status": status, "target": target_gender,
+                        "mapping_version": self._gender_registry.version,
+                        "target_source": gender_source or "explicit_parameter",
+                        "requested_filter": gender_filter, "search_category": fallback_category,
+                    }
+                    logger.info("yandex_gender_card sku=%s status=%s target=%s evidence=%s mapping=%s",
+                                product.get("external_id"), status, target_gender, evidence,
+                                self._gender_registry.version)
+                    if status != "PASS":
+                        return None
+                elif self._gender_registry is not None:
+                    product.setdefault("raw_data", {})["gender_evidence"] = {
+                        "status": "NA", "reason": self._gender_registry.neutral_categories[fallback_category],
+                        "mapping_version": self._gender_registry.version,
+                    }
 
                 if self._allowed_brands is not None:
                     brand = product.get("brand")
@@ -1001,6 +1047,9 @@ class YandexMarketMarketplace(MarketplaceService):
             ):
                 # Одна проблемная карточка
                 # не должна ронять весь поиск.
+                if gender_filter is not None:
+                    gender_checks["UNVERIFIED"] += 1
+                    logger.info("yandex_gender_card status=UNVERIFIED reason=card_unavailable url=%s", url)
                 return None
 
         pattern = re.compile(r'href="([^"]*/card/[^"]*/\d+(?:\?[^"]*)?)"')
@@ -1012,8 +1061,28 @@ class YandexMarketMarketplace(MarketplaceService):
         reason = "page_limit"
 
         for current_page in range(page, page + self._max_search_pages):
-            search_html = await self._get_html(self.SEARCH_URL, params={**params, "page": current_page})
+            page_params = {**params, "page": current_page}
+            if self._gender_registry is not None:
+                logger.info("yandex_gender_search category=%s mapping=%s params=%s",
+                            fallback_category, self._gender_registry.version, page_params)
+            search_html = await self._get_html(self.SEARCH_URL, params=page_params)
             page_info = self._search_page_info(search_html)
+            if gender_filter is not None:
+                expected = set(gender_filter.split(":", 1)[1].split(","))
+                required = self._gender_registry.values[target_gender]
+                snapshots = gender_filter_snapshots(search_html, self._gender_registry.filter_id)
+                # A narrowed facet can omit the optional unisex value entirely. The required
+                # line must still be checked, and available requested values must be selected.
+                verified = bool(snapshots) and all(
+                    required in snapshot["checked"]
+                    and set(snapshot["checked"]) == expected.intersection(snapshot["available"])
+                    for snapshot in snapshots
+                )
+                omitted = sorted(expected - set.intersection(*(set(s["available"]) for s in snapshots))) if snapshots else sorted(expected)
+                logger.info("yandex_gender_filter_response page=%s expected=%s snapshots=%s omitted=%s verified=%s",
+                            current_page, sorted(expected), snapshots, omitted, verified)
+                if not verified:
+                    raise ProviderError("yandex_gender_filter_unverified")
             new_urls = []
             for href in pattern.findall(html.unescape(search_html)):
                 href = href.split("?", 1)[0]
@@ -1051,6 +1120,13 @@ class YandexMarketMarketplace(MarketplaceService):
                 reason = "market_no_next_page"
                 break
 
+        if gender_filter is not None:
+            logger.info("yandex_gender_completed target=%s category=%s checks=%s reason=%s",
+                        target_gender, fallback_category, gender_checks, reason)
+            if not products and gender_checks["UNVERIFIED"]:
+                raise ProviderError("yandex_gender_evidence_unknown")
+            if not products and page_info.get("hasNextPage") is not False and page_info.get("total") != 0:
+                raise ProviderError("yandex_gender_search_incomplete")
         logger.info("yandex_search_completed accepted=%s target=%s attempted=%s reason=%s",
                     len(products), self._search_limit, attempted, reason)
         return products

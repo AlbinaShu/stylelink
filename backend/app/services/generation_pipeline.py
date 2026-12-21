@@ -272,6 +272,14 @@ class GenerationPipeline:
                 )
                 profile = profile_result.scalar_one_or_none()
 
+                gender_target = None
+                if settings.catalog_provider == "yandex_market" and settings.yandex_gender_filter_enabled:
+                    from app.services.marketplaces.yandex_gender_registry import resolve_gender_target
+
+                    gender_target = resolve_gender_target(
+                        generation.gender or getattr(profile, "gender", None), generation.prompt,
+                    )
+
                 # -------------------------------------------------
                 # 1. GigaChat формирует поисковые запросы
                 # -------------------------------------------------
@@ -379,6 +387,15 @@ class GenerationPipeline:
                     for search_item in search_items:
                         products = []
                         search_options = {"fallback_category": search_item.category}
+                        if gender_target is not None:
+                            search_options.update(target_gender=gender_target.line, gender_source=gender_target.source)
+                            diagnostic(
+                                "yandex_search_gender_target",
+                                generation_id=generation_id,
+                                category=search_item.category,
+                                target=gender_target.line,
+                                source=gender_target.source,
+                            )
                         if settings.catalog_provider == "yandex_market" and settings.yandex_size_filter_enabled:
                             target_size = SizeRecommendationService.target_size_for_category(
                                 category=search_item.category,

@@ -468,6 +468,7 @@ class ProviderRegistry:
             from app.services.marketplaces.yandex_market import YandexMarketMarketplace
             from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
             from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
+            from app.services.marketplaces.yandex_gender_registry import load_yandex_gender_registry
             allowed_brands = (
                 load_yandex_brand_allowlist(s.brand_registry_path)
                 if s.catalog_provider == "yandex_market" and s.yandex_brand_filter_enabled
@@ -478,9 +479,15 @@ class ProviderRegistry:
                 if s.catalog_provider == "yandex_market" and s.yandex_size_filter_enabled
                 else None
             )
+            gender_registry = (
+                load_yandex_gender_registry(s.yandex_gender_registry_path)
+                if s.catalog_provider == "yandex_market" and s.yandex_gender_filter_enabled
+                else None
+            )
             legacy = YandexMarketMarketplace(
                 allowed_brands=allowed_brands,
                 size_registry=size_registry,
+                gender_registry=gender_registry,
                 min_request_interval_seconds=s.yandex_request_interval_seconds,
                 max_request_interval_seconds=s.yandex_request_interval_max_seconds,
                 search_limit=s.marketplace_search_limit,

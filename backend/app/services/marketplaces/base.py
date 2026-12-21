@@ -12,6 +12,8 @@ class MarketplaceService(ABC):
         price_to: float | None = None,
         fallback_category: str | None = None,
         target_size: str | None = None,
+        target_gender: str | None = None,
+        gender_source: str | None = None,
     ) -> list[dict]:
         """
         Ищет товары на маркетплейсе.
