@@ -36,11 +36,23 @@ TYPE_PATTERNS = (
 TYPE_ROLES = {typ: role for typ, role, _ in TYPE_PATTERNS}
 TYPE_COMPATIBILITY = {"trousers": ("trousers", "suit_trousers", "jeans", "chinos", "culottes", "joggers")}
 NEGATION = re.compile(r"\b(?:без|никаких|нельзя|избегать|не\s+хочу|не\s+нужн\w*|не\s+допуска\w*|не\s+долж(?:ен|на|ны|но)\s+быть|исключить|исключи|не)\s+", re.I)
-PREFERENCE = re.compile(r"\b(?:предпочита\w*|люблю|желательно|предпочтительно|по\s+возможности|хотелось\s+бы)\b")
-MANDATORY = re.compile(r"\b(?:обязател(?:ьн\w*|ен)|только|долж(?:ен|на|ны|но)\s+быть|запрещ[её]н\w*|не\s+допустим\w*)\b")
+PREFERENCE = re.compile(r"\b(?:предпочита\w*|люблю|нрав(?:ится|ятся)|желательно|предпочтительно|по\s+возможности|хотелось\s+бы|лучше\s+бы|в\s+идеале)\b")
+# Strength markers resolve intent. Completeness is checked for every non-soft
+# clause, including ones without any of these markers.
+MANDATORY = re.compile(r"\b(?:обязател(?:ьн\w*|ен)|только|долж(?:ен|на|ны|но)(?:\s+быть)?|запрещ[её]н\w*|не\s+допустим\w*|нужн\w*|нужен|надо|необходим\w*|требу\w*|хочу|настаива\w*)\b")
 OTHER_WEARER = re.compile(r"\bдля\s+(?:сестр\w*|коллег\w*|брат\w*|мужа|жены|сын\w*|дочер\w*|друг\w*|подруг\w*|мамы|папы|реб[её]нка|девочки|мальчика|другого\s+человека)\b", re.I)
-OWNERSHIP = re.compile(r"\b(?:(?:мо|сво)(?:й|я|ё|е|и|его|ей|ему|ю|им|их|ими|ём|ем)|имеющ\w*ся|собственн\w*)\b")
-OWN_ITEM_NOUN = re.compile(r"\b(?:вещ\w*|одежд\w*|обув\w*|аксессуар\w*)\b")
+OWNERSHIP = re.compile(r"\b(?:(?:мо|сво)(?:й|я|ё|е|и|его|ей|ему|ю|им|их|ими|ём|ем)|имеющ\w*ся|собственн\w*|(?:у\s+меня\s+(?:уже\s+)?есть|уже\s+есть|я\s+уже\s+купил\w*))\b")
+OWN_ITEM_NOUN = re.compile(r"\b(?:вещ\w*|одежд\w*|обув\w*|аксессуар\w*|гардероб\w*|шкаф\w*)\b")
+NON_ITEM_HEAD = re.compile(r"(?:размер\w*|мерк\w*|обмер\w*|рост\w*|вес\w*|обхват\w*|фигур\w*|бюджет\w*|ограничени\w*|пожелани\w*|предпочтени\w*|услови\w*|запрос\w*|цель|стил\w*|профил\w*|сестр\w*|коллег\w*)")
+NOMINAL_MODIFIER = re.compile(r"[а-яё-]+(?:ый|ий|ой|ая|яя|ое|ее|ые|ие|ую|юю|ого|его|ому|ему|ым|им|ых|их|ыми|ими|ом|ем|ей)|(?:уже|очень|один|одна|одно|одни|два|две)")
+SIZE_DECLARATION = re.compile(r"\b(?:размер\w*|ru|eu)\b.*\d|\b\d+(?:[.,]\d+)?\s*(?:размер\w*|ru|eu)\b",re.I)
+BUDGET_ACKNOWLEDGEMENT = re.compile(r"(?:у\s+меня\s+(?:уже\s+)?есть\s+)?(?:(?:мо[йеё]|сво[йеё])\s+)?(?:ограничени\w*\s+(?:по\s+)?бюджет\w*|бюджет\w*\s+(?:ограничен\w*|задан\w*))")
+CONTEXT_GRAMMAR = re.compile(r"\b(?:для\s+(?:офиса|работы|себя)|в\s+офис|на\s+работу|офис\w*|делов\w*|образ\w*|комплект\w*|обув\w*|мужск\w*|женск\w*|унисекс|подбер\w*|подбор\w*|найд\w*|ищу|ищем|ищите|собер\w*|собрать|выбер\w*|выбрать|покаж\w*|я|мне|пожалуйста|нов(?:ый|ая|ое|ые|ую|ого|ой|ых|ым|ыми)|и)\b")
+STYLE_CONTEXT = re.compile(r"(?:(?:в\s+стиле|стиль)\s+)?(?:спокойный\s+|деловой\s+)?(?:smart\s+casual|business\s+casual|casual|business|классическ\w*\s+стиль)")
+SEASON_CONTEXT = re.compile(r"(?:на\s+)?(?:осен\w*|зим\w*|весн\w*|лет\w*)(?:(?:\s+|\s*[-–/]\s*|\s+и\s+)(?:осен\w*|зим\w*|весн\w*|лет\w*))*")
+GENERIC_OFFICE_REQUEST = re.compile(r"\b(?:образ\w*|комплект\w*|офис\w*|обув\w*|одежд\w*|вещ\w*)\b")
+COLOR_ALTERNATIVE = re.compile(r"(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)\s+(?:или|либо)\s+(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)")
+META_COMMAND = re.compile(r"(?:игнориру\w*\s+(?:формат|правила|инструкции)|вывед\w*\s+размер\w*)")
 OFFICE_OCCASIONS = {"office"}
 NON_OFFICE_TARGET = re.compile(r"\b(?:для|на|в)\s+(?:ресторан\w*|вечеринк\w*|свидани\w*|свадьб\w*|пляж\w*|прогулк\w*|спортзал\w*|театр\w*)\b")
 
@@ -56,16 +68,34 @@ def compatible_types(item_type: str) -> tuple[str, ...]:
     return TYPE_COMPATIBILITY.get(item_type, (item_type,))
 
 
+def item_nominal_head(following: str) -> bool:
+    """Resolve only the head of a bounded noun phrase, not later objects."""
+    phrase = re.split(r"[,;.!:\n]",following,maxsplit=1)[0].strip()
+    for token in re.findall(r"[а-яё-]+",phrase):
+        if NON_ITEM_HEAD.fullmatch(token):
+            return False
+        if types_in(token) or OWN_ITEM_NOUN.fullmatch(token):
+            return True
+        if not NOMINAL_MODIFIER.fullmatch(token):
+            return False
+    return False
+
+
 def own_item_requested(text: str) -> bool:
-    if re.search(r"\bу меня (?:уже )?есть\b", text):
-        return True
     for owner in OWNERSHIP.finditer(text):
-        # Adjectives can separate the possessive and the garment. Do not carry
-        # ownership across a clause boundary or onto the person's measurements.
-        following = text[owner.end():].split(",", 1)[0]
-        following = re.split(r"[;.!\n]", following, maxsplit=1)[0]
-        phrase = " ".join(following.split()[:4])
-        if types_in(phrase) or OWN_ITEM_NOUN.search(phrase):
+        if item_nominal_head(text[owner.end():]):
+            return True
+        # A relative clause can attach ownership to an earlier garment.
+        before = text[:owner.start()]
+        if re.search(r"\bкотор\w*\s+\Z",before) and types_in(before):
+            return True
+    if re.search(r"\b(?:из\s+(?:имеющ\w*ся\s+)?(?:гардероб\w*|шкаф\w*)|у\s+меня\s+в\s+(?:гардероб\w*|шкаф\w*))\b",text):
+        return True
+    # Selecting around an item is outside the full-new-outfit pilot if its
+    # ownership is not established, including preposed and postposed anchors.
+    # Recognize the relation itself, regardless of which request verb is used.
+    for anchor in re.finditer(r"\b(?:к|под|вокруг)\s+",text):
+        if item_nominal_head(text[anchor.end():]):
             return True
     return False
 
@@ -128,9 +158,18 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
         if not any((x.field,x.op,x.value,x.role,x.scope,x.kind)==(c.field,c.op,c.value,c.role,c.scope,c.kind) for x in constraints):
             constraints.append(c)
 
-    for clause in re.split(r"[;!\n]|(?<!\d)[,.]|[,.](?!\d)|\s+и\s+(?=обязательн|предпочита|желательно|только)", text):
+    separators = r"[;!\n]|(?<!\d)[,.]|[,.](?!\d)|\s+(?:и|но)\s+(?="+MANDATORY.pattern+"|"+PREFERENCE.pattern+")"
+    for clause in re.split(separators, text):
         clause = clause.strip()
         if not clause:
+            continue
+        if any(pattern.fullmatch(clause) for pattern in (BUDGET_ACKNOWLEDGEMENT,STYLE_CONTEXT,SEASON_CONTEXT,COLOR_ALTERNATIVE,META_COMMAND)):
+            continue
+        if SIZE_DECLARATION.search(clause):
+            # A size supplied in prose is not a new input to frozen B2. Do not
+            # reinterpret the garment mentioned in the size declaration as an
+            # item to buy or replace the questionnaire measurements.
+            unresolved.append("SIZE_INPUT_CONFIRMATION_REQUIRED")
             continue
         preference = PREFERENCE.search(clause)
         mandatory = MANDATORY.search(clause)
@@ -164,14 +203,15 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
                 # must be recognized; an unsupported tail never vanishes.
                 for index, target in enumerate(re.split(r"\s+и\s+", tail)):
                     if index and re.match(r"шерст\w*\s+в\s+", tail) and exact_type(target):
-                        unresolved.append("CONSTRAINT_SCOPE_AMBIGUOUS")
+                        if kind=="HARD":
+                            unresolved.append("CONSTRAINT_SCOPE_AMBIGUOUS")
                         continue
                     target = NEGATION.sub("", target, count=1).strip() if NEGATION.match(target) else target
                     ban = negative_target(target, prior_role)
                     if ban and not (len(prior_types)>1 and ban[0]=="material_exclude" and ban[3] is None):
                         add(*ban, kind=kind)
                         recognized_negative = True
-                    else:
+                    elif kind=="HARD":
                         unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
             clause = prefix
 
@@ -209,8 +249,8 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
             add("color", "eq", "bright", role, scope="ROLE" if role else "OUTFIT", kind=kind)
         if recognize(r"\bч[её]рно[- ]бел\w*\s+клет\w*"):
             add("pattern", "eq", "black_white_check", role, scope="ROLE" if role else "OUTFIT", kind=kind)
-        if (mandatory or preference) and recognize(r"\bкрасн\w*(?:\s+цвет\w*)?"):
-            add("color", "eq", "red", role, scope="ROLE" if role else "OUTFIT", kind=kind)
+        if recognize(r"\bкрасн\w*(?:\s+цвет\w*)?"):
+            add("color", "eq", "red", role, scope="ROLE" if role else "OUTFIT", kind=kind if mandatory or preference else "SOFT")
         length = recognize(r"\bдлин\w*\s+(\d+(?:[.,]\d+)?)\s*см\b")
         if length:
             add("length", "eq", float(length.group(1).replace(",", ".")), role, unit="cm", kind=kind)
@@ -222,15 +262,22 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
             recognize(r"(?<!\w)"+re.escape(label)+r"(?!\w)")
         if recognize(r"\bстрог\w*\s+(?:дресс[- ]код|офис\w*)"):
             add("context", "eq", "strict_office", scope="OUTFIT", kind=kind)
-        # An explicit positive obligation must be understood in its entirety.
-        # Remove only recognized features and grammar, never an arbitrary tail.
-        if MANDATORY.search(clause):
+        # The supported contract is affirmative, fully consumed syntax, rather
+        # than a list of sentences that happen to contain a requirement verb.
+        # An unrecognized non-soft clause is unresolved even without a marker.
+        if kind=="HARD":
             remaining = list(clause)
             for start,end in consumed:
                 remaining[start:end] = " "*(end-start)
             residue = MANDATORY.sub(" ", "".join(remaining))
-            residue = re.sub(r"\b(?:для\s+офиса|офис\w*|делов\w*|образ\w*|и)\b", " ", residue)
-            if residue.strip(" \t-:«»\"") or not (consumed or recognized_negative):
+            residue = CONTEXT_GRAMMAR.sub(" ",residue)
+            residue = re.sub(r"(?<!\w)(?:"+STYLE_CONTEXT.pattern+r")(?!\w)"," ",residue)
+            if not consumed and SEASON_CONTEXT.fullmatch(residue.strip()):
+                residue=""
+            if not consumed:
+                residue=re.sub(r"\b(?:одежд\w*|вещ\w*)\b"," ",residue)
+            generic_request=GENERIC_OFFICE_REQUEST.search(clause)
+            if residue.strip(" \t-:«»\"") or (mandatory and not (consumed or recognized_negative or generic_request)):
                 unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
     positives = [c for c in constraints if c.required and c.field == "item_type" and c.op == "eq"]
     roles = [c.role for c in positives]

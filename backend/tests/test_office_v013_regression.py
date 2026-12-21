@@ -30,6 +30,7 @@ SPEC='https://github.com/bva12/stylelink-research/blob/afe8d118ba0101b4eb365d1c0
 ARCH='https://github.com/bva12/stylelink-research/pull/23'
 GENDER='https://github.com/AlbinaShu/stylelink/pull/36'
 REVIEW37='https://github.com/bva12/stylelink-research/blob/919f90d509d040bb250345c08d1f1ccd10831eca/01_stylist_methodology/pr37_v013_independent_implementation_review_20261221.md'
+REVIEW37D='https://github.com/bva12/stylelink-research/blob/f27d8c42d066f9e156f370e99f215d66b9fd2e03/01_stylist_methodology/pr37_v013_independent_delta2_review_20261221.md'
 NOW='2026-12-21T00:00:00Z'
 
 def generation(prompt='офис',gender='female',budget=30,**overrides):
@@ -399,7 +400,7 @@ add('C12.c',READY,final_default,'Exact current plan/UUID/SKU/variant/role','fina
 # These remain subcases of existing groups, not new experimental scenarios.
 def review_plan(prompt, rows=None, *, occasion="office"):
     t=task(prompt,occasion=occasion)
-    return {**pre(t),**plan_result(t,rows),"scope":t.scope,
+    return {**pre(t),**plan_result(t,rows),"scope":t.scope,"budget_state":t.budget_state,
             "unresolved":list(t.unresolved_constraints),
             "constraints":[[c.field,c.op,c.value,c.role,c.kind,c.required] for c in t.constraints]}
 
@@ -498,6 +499,87 @@ def outfit_evidence_delta(value):
     return {'state':r.state,'status':r.gates[0].status,'reason':r.gates[0].reason_code}
 add('X16.r37_07_outfit_contradiction',{'state':'UNVERIFIED','status':'UNKNOWN','reason':'EVIDENCE_STATUS_MISMATCH'},lambda:outfit_evidence_delta(['fitted']),'R37-07 final outfit typed evidence disagrees with producer','final','S',REVIEW37)
 add('X16.r37_07_outfit_positive',{'state':'ELIGIBLE','status':'PASS'},lambda:outfit_evidence_delta([None,'loose']),'R37-07 positive scoped final typed evidence','final','S',REVIEW37)
+
+# PR30 class-level controls. Run through the same task/raw/effective interface
+# and predeclare both the negative and affirmative outcomes.
+for label,prompt in (
+    ('d01','нужны брюки с карманами'),('d02','требую брюки с высокой посадкой'),
+    ('bare','брюки с карманами'),('implicit','мне брюки с высокой посадкой'),
+    ('search_verb','ищу брюки на резинке'),('request_verb','подбери брюки с защипами'),
+    ('obligation','брюки должны иметь карманы'),('standalone','карманы'),
+    ('separate_clause','брюки, высокая посадка'),('mixed','предпочитаю свободный крой, требую брюки с карманами'),
+    ('unknown_brand_tail','обязательный жакет с необычной застёжкой'),('unknown_after_type','брюки длина 70 см с карманами'),
+):
+    add('X09.r37d_01_'+label,{**NEED('ATTR_UNKNOWN'),'allow_http':False,'raw':'NOT_RUN','unresolved':['UNSUPPORTED_EXPLICIT_CONSTRAINT']},
+        lambda p=prompt:review_plan('офис, '+p),'R37D-01 full non-soft clause consumption: '+prompt,'precheck','S',REVIEW37D)
+for label,prompt,rows in (
+    ('need_type','нужны брюки',split()),('search_type','ищу брюки',split()),
+    ('explicit_known','требую брюки длина 70 см',[split()[0],item('брюки','bottom','брюки длина 70 см'),split()[2]]),
+    ('implicit_known','брюки свободного кроя',[split()[0],item('брюки','bottom','брюки свободного кроя'),split()[2]]),
+    ('soft_unknown','желательно карманы',split()),('soft_garment','предпочитаю брюки с карманами',split()),
+    ('soft_negative','предпочитаю без карманов',split()),('soft_nravitsya','мне нравятся брюки с высокой посадкой',split()),
+    ('style','спокойный smart casual',split()),('choice_soft','серый или бежевый',split()),
+    ('generic_request','хочу образ для офиса',split()),('generic_needed','нужен комплект для офиса в стиле smart casual',split()),
+    ('season_context','офис осень - зима - весна',split()),('personal_request','я ищу брюки',split()),
+):
+    add('X09.r37d_01_'+label,{**PASS,'unresolved':[]},lambda p=prompt,r=rows:review_plan('офис, '+p,r),
+        'R37D-01 supported or explicitly soft clause: '+prompt,'plan','S',REVIEW37D)
+
+new_jacket=[*split(),item('куртка','outerwear')]
+for label,prompt in (
+    ('d03','подбери к куртке из моего гардероба'),('wardrobe_post','куртка из моего шкафа'),
+    ('wardrobe_pre','из моего гардероба куртка'),('relative','платье, которое у меня есть'),
+    ('have','у меня уже есть кожаная сумка'),('possessive','подбери к моей любимой куртке'),
+    ('anchored','подбери к куртке'),('anchor_around','собери образ вокруг пальто'),
+    ('anchor_without_verb','брюки к куртке'),('soft_anchor','предпочитаю к куртке брюки'),('wardrobe_without_possessive','предпочитаю куртку из гардероба'),
+):
+    add('X13.r37d_02_'+label,{**NEED('UNSUPPORTED_SCOPE'),'scope':'UNSUPPORTED','constraints':[],'raw':'NOT_RUN','allow_http':False},
+        lambda p=prompt:review_plan('офис, '+p,new_jacket),'R37D-02 ownership/anchor scope: '+prompt,'precheck','S',REVIEW37D)
+add('X13.r37d_02_new',PASS,lambda:review_plan('офис, подбери новую куртку',new_jacket),'R37D-02 purchase of new garment allowed','plan','S',REVIEW37D)
+
+for label,prompt in (
+    ('d04','мой размер для брюк 54'),('own_size_with_modifier','мой обычный размер для брюк 54'),
+    ('already_size','у меня есть размер 54'),('size_before_unit','54 размер брюк'),('shoe_size','мой размер обуви 39'),
+):
+    add('X13.r37d_04_'+label,{**NEED('ATTR_UNKNOWN'),'scope':'OFFICE','budget_state':'KNOWN_LIMIT','constraints':[],
+        'unresolved':['SIZE_INPUT_CONFIRMATION_REQUIRED'],'allow_http':False,'raw':'NOT_RUN'},
+        lambda p=prompt:review_plan('офис, '+p),'R37D-04 size assertion uses B2 input policy, not ownership: '+prompt,'precheck','S',REVIEW37D)
+for label,prompt in (
+    ('d05','у меня есть ограничение по бюджету'),('budget_then_garment','у меня есть ограничение по бюджету, брюки'),
+    ('my_budget','мой бюджет ограничен'),('for_self','подбери брюки для себя'),
+):
+    add('X13.r37d_04_'+label,{**PASS,'scope':'OFFICE','budget_state':'KNOWN_LIMIT','unresolved':[]},
+        lambda p=prompt:review_plan('офис, '+p),'R37D-04 normal supported context: '+prompt,'plan','S',REVIEW37D)
+add('X13.r37d_04_budget_conflict',{'scope':'OFFICE','budget_state':'KNOWN_LIMIT','allow_http':False,'reason':'ATTR_UNKNOWN'},
+    lambda:review_plan('офис, у меня есть ограничение по бюджету 5000'),'R37D-04 free-text budget does not replace structured limit','precheck','S',REVIEW37D)
+
+def bottom_query(prompt,query,*,cleaner=None):
+    rows=[split()[0],item('брюки','bottom',query),split()[2]]
+    return plan_result(task('офис, '+prompt),rows,cleaner=cleaner)
+
+for label,prompt,affirmed,negated in (
+    ('length','брюки длина 70 см','брюки длина 70 см',('брюки не длина 70 см','брюки длина не 70 см','брюки длина 70 см или 90 см','брюки длина 70 см или длина 90 см','брюки длина 70 см и длина 90 см','брюки примерно длина 70 см','брюки длина 70 см не подходит','брюки длина 70 см максимум')),
+    ('color','обязательны красные брюки','брюки красные',('не красные брюки','брюки не красные','некрасные брюки','брюки красные, не красные','брюки красные или синие','брюки без красного цвета','красные брюки исключить','красные брюки не нужны')),
+    ('cut','брюки свободного кроя','брюки свободного кроя',('брюки не свободного кроя','брюки несвободного кроя','брюки свободного кроя или прилегающего')),
+    ('cotton','брюки с хлопком','брюки с хлопком без шерсти',('брюки без хлопка','брюки не хлопковые','брюки с хлопком, без хлопка','брюки без шерсти и хлопка','брюки без шерсти, хлопка','брюки отсутствие хлопка')),
+    ('percentage','брюки 100% хлопок','брюки 100% хлопок',('брюки не 100% хлопок','брюки 100% хлопок или 80% хлопок','брюки 100% хлопок и 80% хлопок')),
+):
+    add('T20.r37d_03_'+label+'_positive',PASS,lambda p=prompt,q=affirmed:bottom_query(p,q),'R37D-03 affirmed feature: '+affirmed,'plan','S',REVIEW37D)
+    for index,query in enumerate(negated,1):
+        add('T20.r37d_03_'+label+'_'+str(index),INVALID,lambda p=prompt,q=query:bottom_query(p,q),'R37D-03 negated/contradictory/ambiguous feature: '+query,'plan','S',REVIEW37D)
+add('T20.r37d_03_unrelated_absence',PASS,lambda:bottom_query('обязательны красные брюки','брюки без шерсти красные'),'R37D-03 bounded unrelated absence does not negate red','plan','S',REVIEW37D)
+add('T20.r37d_03_separate_assertion',PASS,lambda:bottom_query('брюки с хлопком','брюки без шерсти; с хлопком'),'R37D-03 explicit independent affirmative clause','plan','S',REVIEW37D)
+add('T20.r37d_03_brand_negative',INVALID,lambda:review_plan('офис, жакет бренда ZARINA',[*split(),item('жакет','outerwear','жакет не ZARINA')]),'R37D-03 brand name under negation','plan','S',REVIEW37D)
+add('T20.r37d_03_brand_positive',PASS,lambda:review_plan('офис, жакет бренда ZARINA',[*split(),item('жакет','outerwear','жакет ZARINA')]),'R37D-03 asserted brand','plan','S',REVIEW37D)
+add('X03.r37d_03_pattern_negative',INVALID,lambda:review_plan('офис, чёрно-белая клетка',[item('рубашка','top','рубашка не чёрно-белая клетка'),*split()[1:]]),'R37D-03 negated pattern','plan','S',REVIEW37D)
+add('T06.r37d_03_heel_positive',PASS,lambda:review_plan('офис, обувь без каблука',[*split()[:2],item('лоферы','shoes','без каблука лоферы')]),'R37D-03 explicitly affirmed absence of heel before product type','plan','S',REVIEW37D)
+add('T06.r37d_03_heel_double_negation',INVALID,lambda:review_plan('офис, обувь без каблука',[*split()[:2],item('лоферы','shoes','лоферы не без каблука')]),'R37D-03 double negation of absence','plan','S',REVIEW37D)
+add('T19.r37d_03_wool_negative',PASS,lambda:bottom_query('без шерсти в брюках','брюки без шерсти'),'R37D-03 legitimate negative material query','plan','S',REVIEW37D)
+add('T19.r37d_03_wool_adjective',PASS,lambda:bottom_query('без шерсти в брюках','не шерстяные брюки'),'R37D-03 negative material adjective does not negate the garment','plan','S',REVIEW37D)
+add('T19.r37d_03_wool_positive',INVALID,lambda:bottom_query('без шерсти в брюках','брюки шерсть'),'R37D-03 bare asserted prohibited material','plan','S',REVIEW37D)
+add('X07.r37d_03_type_negative',INVALID,lambda:bottom_query('офис','не брюки'),'R37D-03 negated concrete type even without user-hard type','plan','S',REVIEW37D)
+add('X15.r37d_03_effective_negation',{'raw':'PASS','effective':'FAIL','allow_http':False,'reason':'CLEAN_SEMANTIC_LOSS'},
+    lambda:bottom_query('брюки длина 70 см','брюки длина 70 см',cleaner=lambda q:q.replace('длина 70 см','не длина 70 см')),'R37D-03 effective phrase independently checked after mutation','plan','S',REVIEW37D)
 
 def subset(expected,actual):
     if isinstance(expected,dict):return isinstance(actual,dict) and all(key in actual and subset(value,actual[key]) for key,value in expected.items())

@@ -262,3 +262,68 @@ async def test_r37_prefers_verified_soft_match_without_rejecting_other_valid_out
     assert g.office_contract["assembler"]["preference_order"]==[
         {"original_rank":2,"output_rank":1,"soft_relevance":2},{"original_rank":1,"output_rank":2,"soft_relevance":-2}]
     assert len((await db.scalars(select(Outfit).where(Outfit.generation_id==g.id))).all())==2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+@pytest.mark.parametrize("prompt,reason,scope",[
+    ("офис, нужны брюки с карманами","ATTR_UNKNOWN","OFFICE"),
+    ("офис, требую брюки с высокой посадкой","ATTR_UNKNOWN","OFFICE"),
+    ("офис, подбери к куртке из моего гардероба","UNSUPPORTED_SCOPE","UNSUPPORTED"),
+    ("офис, мой размер для брюк 54","ATTR_UNKNOWN","OFFICE"),
+])
+async def test_r37d_precheck_for_unknown_requirements_ownership_and_size(db,monkeypatch,variant,prompt,reason,scope):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt=prompt)
+    planner=Mock();monkeypatch.setattr(pipeline,"GigaChatService",planner)
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code==reason
+    planner.assert_not_called();catalog.search_products.assert_not_awaited()
+    assert g.office_contract["task"]["scope"]==scope
+    assert g.office_contract["retrieval"]==[]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+@pytest.mark.parametrize("prompt,query",[
+    ("офис, брюки длина 70 см","брюки не длина 70 см"),
+    ("офис, обязательны красные брюки","не красные брюки"),
+    ("офис, брюки длина 70 см","брюки длина 70 см или длина 90 см"),
+])
+async def test_r37d_negated_or_ambiguous_feature_no_catalog(db,monkeypatch,variant,prompt,query):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt=prompt)
+    rows=[split()[0],item("брюки","bottom",query),split()[2]]
+    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=planner))
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code=="PLAN_INVALID"
+    planner.assert_called_once();catalog.search_products.assert_not_awaited()
+    assert g.office_contract["plan"]["allow_http"] is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+@pytest.mark.parametrize("prompt,query",[
+    ("офис, у меня есть ограничение по бюджету","брюки"),
+    ("офис, нужны брюки длина 70 см","брюки длина 70 см"),
+])
+async def test_r37d_supported_context_reaches_unchanged_catalog_policy(db,monkeypatch,variant,prompt,query):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt=prompt)
+    rows=[split()[0],item("брюки","bottom",query),split()[2]]
+    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=planner))
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":True,"proof":"verified_zero_total","pages":[{"total":0}],"unknown":0,"rejected":0})
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.request_state=="NO_MATCH"
+    planner.assert_called_once()
+    assert catalog.search_products.await_count==12
+    assert all(c.kwargs["target_gender"]=="female" and c.kwargs["target_size"] for c in catalog.search_products.await_args_list)
+    assert all(c.args[0]==query for c in catalog.search_products.await_args_list if c.kwargs["fallback_category"]=="bottom")
+    assert g.office_contract["task"]["budget_state"]=="KNOWN_LIMIT"

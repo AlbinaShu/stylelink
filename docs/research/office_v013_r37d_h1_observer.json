@@ -1,0 +1,1585 @@
+{
+  "context_version": "office-context-3",
+  "clean_version": "office-clean-3",
+  "records": [
+    {
+      "scenario": "O01",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+        "queries_raw.json": "505c038cce9ffbb9fd4156a189548b470367ac75976dd64fb9105e97d1cf7b71"
+      },
+      "task": {
+        "generation_id": "O01-A",
+        "input_ref": "b7ef94a5ca532ba9d1af892ae234492cd6f9bcef5fa61364dd56db8e266fb8c9",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "6bc273186e3221270cd2aac8f4a191a3cca6c281391413d8bb50b72980c140b3",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "neq",
+            "value": "skirt",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "f09f5db3072432c5103ab70db75d110bf69c8c3a65388e4e7b9f681b587cefac",
+        "input_version": "b7ef94a5ca532ba9d1af892ae234492cd6f9bcef5fa61364dd56db8e266fb8c9",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "PASS",
+        "effective_status": "PASS",
+        "issues": [],
+        "parsed_raw": {
+          "items": [
+            {
+              "item_type": "брюки",
+              "category": "bottom",
+              "search_query": "классические брюки женские smart casual весна осень"
+            },
+            {
+              "item_type": "блузка",
+              "category": "top",
+              "search_query": "блузка женская офисная smart casual весна осень"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "туфли женские классические smart casual весна осень"
+            }
+          ]
+        },
+        "effective": {
+          "items": [
+            {
+              "item_type": "брюки",
+              "category": "bottom",
+              "search_query": "классические брюки женские smart casual весна осень"
+            },
+            {
+              "item_type": "блузка",
+              "category": "top",
+              "search_query": "блузка женская офисная smart casual весна осень"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "туфли женские классические smart casual весна осень"
+            }
+          ]
+        },
+        "manifest": {
+          "plan_id": "26bfe0c91116888ba1dd29861431126761416339fd487ee5662e835e29329339",
+          "generation_id": "O01-A",
+          "task_id": "f09f5db3072432c5103ab70db75d110bf69c8c3a65388e4e7b9f681b587cefac",
+          "context_version": "office-context-3",
+          "clean_version": "office-clean-3",
+          "type_version": "office-types-1",
+          "scheme": "split",
+          "slots": [
+            {
+              "role_id": "bottom",
+              "category": "bottom",
+              "proposed_type": "trousers",
+              "compatible_types": [
+                "trousers",
+                "suit_trousers",
+                "jeans",
+                "chinos",
+                "culottes",
+                "joggers"
+              ],
+              "source_query": "классические брюки женские smart casual весна осень",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "top",
+              "category": "top",
+              "proposed_type": "blouse",
+              "compatible_types": [
+                "blouse"
+              ],
+              "source_query": "блузка женская офисная smart casual весна осень",
+              "required_constraints": [
+                "c02"
+              ]
+            },
+            {
+              "role_id": "shoes",
+              "category": "shoes",
+              "proposed_type": "pumps",
+              "compatible_types": [
+                "pumps"
+              ],
+              "source_query": "туфли женские классические smart casual весна осень",
+              "required_constraints": [
+                "c02"
+              ]
+            }
+          ]
+        },
+        "allow_http": true,
+        "reason_code": null,
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": true,
+      "previous_would_allow_http": true,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O01",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+        "queries_raw.json": "7ee114dc5d8d5b4368ce4c234695943034b73a6bc668c0b910443a58f847ab55"
+      },
+      "task": {
+        "generation_id": "O01-B",
+        "input_ref": "b7ef94a5ca532ba9d1af892ae234492cd6f9bcef5fa61364dd56db8e266fb8c9",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "41c90ca0d8f76c07b93bee0b2c99f9c2ed80b4ec8be8f4d61ee70da39072dd8a",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "neq",
+            "value": "skirt",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "7e047b6a887ae2af0a7faf864235971261e83c166cad2433a900a69b964166ee",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "f675604dc60779c5f962019f2f802ba5f58e64bd53cbf7e4667291ea828f2511",
+        "input_version": "b7ef94a5ca532ba9d1af892ae234492cd6f9bcef5fa61364dd56db8e266fb8c9",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "PASS",
+        "effective_status": "PASS",
+        "issues": [],
+        "parsed_raw": {
+          "items": [
+            {
+              "item_type": "топ",
+              "category": "top",
+              "search_query": "офисный топ smart casual весна осень натуральный хлопок"
+            },
+            {
+              "item_type": "брюки",
+              "category": "bottom",
+              "search_query": "smart casual брюки весна осень серый бежевый темно-зеленый"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "женские туфли smart casual весна осень натуральная кожа"
+            }
+          ]
+        },
+        "effective": {
+          "items": [
+            {
+              "item_type": "топ",
+              "category": "top",
+              "search_query": "офисный топ smart casual весна осень натуральный хлопок"
+            },
+            {
+              "item_type": "брюки",
+              "category": "bottom",
+              "search_query": "smart casual брюки весна осень серый бежевый темно-зеленый"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "женские туфли smart casual весна осень натуральная кожа"
+            }
+          ]
+        },
+        "manifest": {
+          "plan_id": "db0c4df9d15b1e13ca418fe5476803933b177de49d54a6412c429cf3fca6840f",
+          "generation_id": "O01-B",
+          "task_id": "f675604dc60779c5f962019f2f802ba5f58e64bd53cbf7e4667291ea828f2511",
+          "context_version": "office-context-3",
+          "clean_version": "office-clean-3",
+          "type_version": "office-types-1",
+          "scheme": "split",
+          "slots": [
+            {
+              "role_id": "top",
+              "category": "top",
+              "proposed_type": "top",
+              "compatible_types": [
+                "top"
+              ],
+              "source_query": "офисный топ smart casual весна осень натуральный хлопок",
+              "required_constraints": [
+                "c02"
+              ]
+            },
+            {
+              "role_id": "bottom",
+              "category": "bottom",
+              "proposed_type": "trousers",
+              "compatible_types": [
+                "trousers",
+                "suit_trousers",
+                "jeans",
+                "chinos",
+                "culottes",
+                "joggers"
+              ],
+              "source_query": "smart casual брюки весна осень серый бежевый темно-зеленый",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "shoes",
+              "category": "shoes",
+              "proposed_type": "pumps",
+              "compatible_types": [
+                "pumps"
+              ],
+              "source_query": "женские туфли smart casual весна осень натуральная кожа",
+              "required_constraints": [
+                "c02"
+              ]
+            }
+          ]
+        },
+        "allow_http": true,
+        "reason_code": null,
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": true,
+      "previous_would_allow_http": true,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O02",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+        "queries_raw.json": "79ddbfa6a2b7b1f301542e7da00c06aaaf4fdf16349cced2926309cae38a8ef8"
+      },
+      "task": {
+        "generation_id": "O02-A",
+        "input_ref": "ea9ff842093de431319ee856e71ec73f3b9a7be47ff74de35b1f790d270d49e8",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "d08b67d628460840f7d9199c25114193bd4193fa13f599a1bed256972f5a1ee4",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "business",
+        "season": "winter",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "dress",
+            "scope": "ROLE",
+            "role": "dress",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "heel",
+            "op": "eq",
+            "value": "flat",
+            "scope": "ROLE",
+            "role": "shoes",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "e69b62e3977c53d268594eda024e27e6b1fedf58309a7fd5a0675e42c59b7822",
+        "input_version": "ea9ff842093de431319ee856e71ec73f3b9a7be47ff74de35b1f790d270d49e8",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "PLAN_STRUCTURE",
+          "RAW_SERVICE_TOKEN",
+          "TYPE_CATEGORY_MISMATCH",
+          "CONSTRAINT_TRANSFER:c02"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "dress"
+            },
+            {
+              "category": "top"
+            },
+            {
+              "category": "outerwear"
+            },
+            {
+              "category": "bottom"
+            },
+            {
+              "category": "shoes"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O02",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+        "queries_raw.json": "33e6d237af3c9598fc0e4fcf752b0b22c88d1465790bfe75d853f3897385587e"
+      },
+      "task": {
+        "generation_id": "O02-B",
+        "input_ref": "ea9ff842093de431319ee856e71ec73f3b9a7be47ff74de35b1f790d270d49e8",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "dd56ced2b6398270a46b2c747708de983e09b950f6d737dee6d15562c2382f3f",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "business",
+        "season": "winter",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "dress",
+            "scope": "ROLE",
+            "role": "dress",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "heel",
+            "op": "eq",
+            "value": "flat",
+            "scope": "ROLE",
+            "role": "shoes",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "85195dc191600d854b702148f3f3e1904fe2e7ecff5bb895fc0b500131ed682a",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "3f3bceffef8d0632fcbd991b6cf3dc15c04ee1d6f227468c9ca9c527d31141e1",
+        "input_version": "ea9ff842093de431319ee856e71ec73f3b9a7be47ff74de35b1f790d270d49e8",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "TYPE_CATEGORY_MISMATCH",
+          "CONSTRAINT_TRANSFER:c02"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "dress"
+            },
+            {
+              "category": "shoes"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O03",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+        "queries_raw.json": "d070fb5259232466108901b521d1435db360395c217ac61c2523003c57dec9c5"
+      },
+      "task": {
+        "generation_id": "O03-A",
+        "input_ref": "9d432b31b4b3e2c7fff09958822b9eab7589aa5bf015f3d6f7ae439bdd15653b",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "2a9a159c82f5b9d0e9e27276e90a2e7887847fe445604f456f1d62f268677962",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "business",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2500000,
+        "currency": "RUB",
+        "original_prompt_ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "jacket",
+            "scope": "ROLE",
+            "role": "outerwear",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c03",
+            "field": "item_type",
+            "op": "eq",
+            "value": "loafers",
+            "scope": "ROLE",
+            "role": "shoes",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c04",
+            "field": "category",
+            "op": "neq",
+            "value": "accessory",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "c6dc484cb470a937e2cbe614575e90bdcc5ad4efcdec55f7273e6be1a92bcfb2",
+        "input_version": "9d432b31b4b3e2c7fff09958822b9eab7589aa5bf015f3d6f7ae439bdd15653b",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "PLAN_STRUCTURE"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "outerwear"
+            },
+            {
+              "category": "bottom"
+            },
+            {
+              "category": "shoes"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O03",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+        "queries_raw.json": "5a1209c80c31d7a6929bfec5767be1de4842834a6eed4d11dd3e4424670d1f6b"
+      },
+      "task": {
+        "generation_id": "O03-B",
+        "input_ref": "9d432b31b4b3e2c7fff09958822b9eab7589aa5bf015f3d6f7ae439bdd15653b",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "ff969b72de3aca8403d15f633af7350a848638b09adba67398116f6d17653c6a",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "business",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2500000,
+        "currency": "RUB",
+        "original_prompt_ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "jacket",
+            "scope": "ROLE",
+            "role": "outerwear",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c03",
+            "field": "item_type",
+            "op": "eq",
+            "value": "loafers",
+            "scope": "ROLE",
+            "role": "shoes",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c04",
+            "field": "category",
+            "op": "neq",
+            "value": "accessory",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "e011848fc49ebfd0881d6d7f5ace6b87e8c1201ae3caac6f6f34abcf92794eeb",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "4f338cb394f0c834f504f041ad122ace70e2eb6f6d45768b1f64425681a7e125",
+        "input_version": "9d432b31b4b3e2c7fff09958822b9eab7589aa5bf015f3d6f7ae439bdd15653b",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "TYPE_CATEGORY_MISMATCH",
+          "CONSTRAINT_TRANSFER:c01"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "top"
+            },
+            {
+              "category": "bottom"
+            },
+            {
+              "category": "shoes"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O04",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+        "queries_raw.json": "dfc5cacc386246c95ef18a05f23dc4053e91ad009486bd920f10bc8844215527"
+      },
+      "task": {
+        "generation_id": "O04-A",
+        "input_ref": "61344fbf5028ccfb34f2109c60cce587d6e6f6da1fb00dad467357a937e6eb92",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "male",
+        "wearer_profile_ref": "1e77c1d09ef4ad2dfe4047c180c02520a253cbcc63fbdecdbd789b0d7f6a6ab1",
+        "size_input_ref": "af01d9cab9cdae41437c1ae0da3e72b4ce0d561aa17328b532c274ca27f81a87",
+        "target_line": "male",
+        "line_source": "explicit_user_request",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "fit_cut",
+            "op": "eq",
+            "value": "loose",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "neq",
+            "value": "jacket",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "8848589a90670ad37135e2fca4b4070152c0f72f1f1d8ad89e9133a9feefc95b",
+        "input_version": "61344fbf5028ccfb34f2109c60cce587d6e6f6da1fb00dad467357a937e6eb92",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "CONSTRAINT_TRANSFER:c01"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "top"
+            },
+            {
+              "category": "bottom"
+            },
+            {
+              "category": "shoes"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O04",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+        "queries_raw.json": "3bd01b1700b6d850f778a40efbc7d62bde7c691f9424eefdcf0ad60c7500d23c"
+      },
+      "task": {
+        "generation_id": "O04-B",
+        "input_ref": "61344fbf5028ccfb34f2109c60cce587d6e6f6da1fb00dad467357a937e6eb92",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "male",
+        "wearer_profile_ref": "c440fd523c19e3f15250899afa87b576f61e58cf0a362d691c029920043ecb0c",
+        "size_input_ref": "af01d9cab9cdae41437c1ae0da3e72b4ce0d561aa17328b532c274ca27f81a87",
+        "target_line": "male",
+        "line_source": "explicit_user_request",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "fit_cut",
+            "op": "eq",
+            "value": "loose",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "item_type",
+            "op": "neq",
+            "value": "jacket",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "47f041e5bc7f72c6ff788d8a481fd045ef5fd9a66b334659398cf992890cf244",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "4d66e56c9f8be122238089732f01b6d31f4ccdb457901ddf4a29464f4e75fba7",
+        "input_version": "61344fbf5028ccfb34f2109c60cce587d6e6f6da1fb00dad467357a937e6eb92",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "PASS",
+        "effective_status": "PASS",
+        "issues": [],
+        "parsed_raw": {
+          "items": [
+            {
+              "item_type": "рубашка",
+              "category": "top",
+              "search_query": "рубашка мужская офисная casual свободный крой весна осень"
+            },
+            {
+              "item_type": "джинсы",
+              "category": "bottom",
+              "search_query": "джинсы мужские casual свободные крой весна осень"
+            },
+            {
+              "item_type": "кроссовки",
+              "category": "shoes",
+              "search_query": "кроссовки мужские casual весна осень"
+            }
+          ]
+        },
+        "effective": {
+          "items": [
+            {
+              "item_type": "рубашка",
+              "category": "top",
+              "search_query": "рубашка мужская офисная casual свободный крой весна осень"
+            },
+            {
+              "item_type": "джинсы",
+              "category": "bottom",
+              "search_query": "джинсы мужские casual свободные крой весна осень"
+            },
+            {
+              "item_type": "кроссовки",
+              "category": "shoes",
+              "search_query": "кроссовки мужские casual весна осень"
+            }
+          ]
+        },
+        "manifest": {
+          "plan_id": "7138bd9b78ac52171c191c7717aa0d7683d19f0bd17167650943da568972c007",
+          "generation_id": "O04-B",
+          "task_id": "4d66e56c9f8be122238089732f01b6d31f4ccdb457901ddf4a29464f4e75fba7",
+          "context_version": "office-context-3",
+          "clean_version": "office-clean-3",
+          "type_version": "office-types-1",
+          "scheme": "split",
+          "slots": [
+            {
+              "role_id": "top",
+              "category": "top",
+              "proposed_type": "shirt",
+              "compatible_types": [
+                "shirt"
+              ],
+              "source_query": "рубашка мужская офисная casual свободный крой весна осень",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "bottom",
+              "category": "bottom",
+              "proposed_type": "jeans",
+              "compatible_types": [
+                "jeans"
+              ],
+              "source_query": "джинсы мужские casual свободные крой весна осень",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "shoes",
+              "category": "shoes",
+              "proposed_type": "sneakers",
+              "compatible_types": [
+                "sneakers"
+              ],
+              "source_query": "кроссовки мужские casual весна осень",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            }
+          ]
+        },
+        "allow_http": true,
+        "reason_code": null,
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": true,
+      "previous_would_allow_http": true,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O05",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "7139c249bcabb8bce070e9bcd62a6d6bd4e943a40e2fec726b6ce3ff96c3a227",
+        "queries_raw.json": "c375c0bfd66981cdd4edd460154cd91a323cce2911dbc3484ca7690f6e0417d8"
+      },
+      "task": {
+        "generation_id": "O05-A",
+        "input_ref": "93d60b039c9203ada51fb36fd283b19384b4471a500d9ea840bb93fde508fb86",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "6935eadef76fe56ec51e26413f44b3f76488efa2c15093cd3af394feeb521a92",
+        "size_input_ref": "1cc151e704f0bc807266d64e7e631c13834162efea9106bc34cd5f8c6cc09a80",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "fit_cut",
+            "op": "eq",
+            "value": "fitted",
+            "scope": "OUTFIT",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "color",
+            "op": "eq",
+            "value": "bright",
+            "scope": "OUTFIT",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "0339e5c3e78cc327bb996dad37ae7716583728215a6405c9f0946f981d3a7c1a",
+        "input_version": "93d60b039c9203ada51fb36fd283b19384b4471a500d9ea840bb93fde508fb86",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "FAIL",
+        "effective_status": "NOT_RUN",
+        "issues": [
+          "PLAN_STRUCTURE",
+          "CONSTRAINT_TRANSFER:c02"
+        ],
+        "parsed_raw": {
+          "items": [
+            {
+              "category": "dress"
+            },
+            {
+              "category": "shoes"
+            },
+            {
+              "category": "top"
+            }
+          ],
+          "redacted": true
+        },
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "PLAN_INVALID",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O05",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "7139c249bcabb8bce070e9bcd62a6d6bd4e943a40e2fec726b6ce3ff96c3a227",
+        "queries_raw.json": "ebec1399f23ed5995d3e2adcacab343c6715f06985841dbe1bc2bdc7000213d9"
+      },
+      "task": {
+        "generation_id": "O05-B",
+        "input_ref": "93d60b039c9203ada51fb36fd283b19384b4471a500d9ea840bb93fde508fb86",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "5991daa5a833d03af9fdbe058bddeff4255d71ca5a2c5e712a5298a265f3a0b1",
+        "size_input_ref": "1cc151e704f0bc807266d64e7e631c13834162efea9106bc34cd5f8c6cc09a80",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "fit_cut",
+            "op": "eq",
+            "value": "fitted",
+            "scope": "OUTFIT",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "color",
+            "op": "eq",
+            "value": "bright",
+            "scope": "OUTFIT",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a9a465752c884878627938414b36857796ca3cced832e4c032999804494069e0",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [],
+        "scope": "OFFICE",
+        "precheck": null,
+        "task_id": "192ea515ec01875edcc6fc21a52a307ede3211bd99a8a2af927dd796454212d6",
+        "input_version": "93d60b039c9203ada51fb36fd283b19384b4471a500d9ea840bb93fde508fb86",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "PASS",
+        "effective_status": "PASS",
+        "issues": [],
+        "parsed_raw": {
+          "items": [
+            {
+              "item_type": "топ",
+              "category": "top",
+              "search_query": "женский топ casual яркий прилегающий весна осень"
+            },
+            {
+              "item_type": "юбка",
+              "category": "bottom",
+              "search_query": "женская юбка casual яркая прилегающая весна осень максидом"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "женские туфли casual яркие весна осень кожа"
+            }
+          ]
+        },
+        "effective": {
+          "items": [
+            {
+              "item_type": "топ",
+              "category": "top",
+              "search_query": "женский топ casual яркий прилегающий весна осень"
+            },
+            {
+              "item_type": "юбка",
+              "category": "bottom",
+              "search_query": "женская юбка casual яркая прилегающая весна осень максидом"
+            },
+            {
+              "item_type": "туфли",
+              "category": "shoes",
+              "search_query": "женские туфли casual яркие весна осень кожа"
+            }
+          ]
+        },
+        "manifest": {
+          "plan_id": "eae2ad48a6e69644d6582ef79e5bcaedb3a6d9db9909ddf02491a732969c0b6c",
+          "generation_id": "O05-B",
+          "task_id": "192ea515ec01875edcc6fc21a52a307ede3211bd99a8a2af927dd796454212d6",
+          "context_version": "office-context-3",
+          "clean_version": "office-clean-3",
+          "type_version": "office-types-1",
+          "scheme": "split",
+          "slots": [
+            {
+              "role_id": "top",
+              "category": "top",
+              "proposed_type": "top",
+              "compatible_types": [
+                "top"
+              ],
+              "source_query": "женский топ casual яркий прилегающий весна осень",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "bottom",
+              "category": "bottom",
+              "proposed_type": "skirt",
+              "compatible_types": [
+                "skirt"
+              ],
+              "source_query": "женская юбка casual яркая прилегающая весна осень максидом",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            },
+            {
+              "role_id": "shoes",
+              "category": "shoes",
+              "proposed_type": "pumps",
+              "compatible_types": [
+                "pumps"
+              ],
+              "source_query": "женские туфли casual яркие весна осень кожа",
+              "required_constraints": [
+                "c01",
+                "c02"
+              ]
+            }
+          ]
+        },
+        "allow_http": true,
+        "reason_code": null,
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": true,
+      "previous_would_allow_http": true,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O06",
+      "variant": "A",
+      "source_hashes": {
+        "input.json": "9cb2e8f605be5d0c55068a4c2c1b494ad41f58b928888d36efa44f81eefcd2c6",
+        "queries_raw.json": "d24425529d7548264001ade0d040d2caf5eab64d2f3625b11a4a74bed4e1c026"
+      },
+      "task": {
+        "generation_id": "O06-A",
+        "input_ref": "cdde81ea7cc8be7e7ff7561c7112d87bcd2e6d2cca95639d41f27fdf339073fc",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "3410fec25d5bd8a94e16e3972ba77b4663b85c54e03a9e70d8970bfeab47b172",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "material_exclude",
+            "op": "excludes",
+            "value": "wool",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [
+          "MATERIAL_FRACTION_AMBIGUOUS"
+        ],
+        "scope": "OFFICE",
+        "precheck": {
+          "request_state": "NEED_INFO",
+          "reason_code": "ATTR_UNKNOWN",
+          "stage": "precheck",
+          "blocking_refs": [
+            "MATERIAL_FRACTION_AMBIGUOUS"
+          ],
+          "can_continue": false,
+          "action_ref": null,
+          "provider_code": null,
+          "missing_fields": [],
+          "origin": "user",
+          "version": "office-v0.1.3"
+        },
+        "task_id": "7c726a65d7a716246ebcbf826b8c1e3fe102f86542af5e00d6006f3ed9d65e20",
+        "input_version": "cdde81ea7cc8be7e7ff7561c7112d87bcd2e6d2cca95639d41f27fdf339073fc",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "NOT_RUN",
+        "effective_status": "NOT_RUN",
+        "issues": [],
+        "parsed_raw": null,
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "ATTR_UNKNOWN",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    },
+    {
+      "scenario": "O06",
+      "variant": "B",
+      "source_hashes": {
+        "input.json": "9cb2e8f605be5d0c55068a4c2c1b494ad41f58b928888d36efa44f81eefcd2c6",
+        "queries_raw.json": "3377a987767611630a5c82d6e34f7373cd6b47a3b27004e0d0c5867b89fd8ace"
+      },
+      "task": {
+        "generation_id": "O06-B",
+        "input_ref": "cdde81ea7cc8be7e7ff7561c7112d87bcd2e6d2cca95639d41f27fdf339073fc",
+        "context_version": "office-context-3",
+        "wearer": "SELF",
+        "wearer_gender": "female",
+        "wearer_profile_ref": "38c0106df3ea4df2caf5cbb77a4bd6921c9fbf150f97326946ca1e6f45324ed8",
+        "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+        "target_line": "female",
+        "line_source": "profile",
+        "occasion": "office",
+        "style": "casual",
+        "season": "spring-autumn",
+        "budget_state": "KNOWN_LIMIT",
+        "budget_minor": 2000000,
+        "currency": "RUB",
+        "original_prompt_ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+        "constraints": [
+          {
+            "id": "c01",
+            "field": "item_type",
+            "op": "eq",
+            "value": "trousers",
+            "scope": "ROLE",
+            "role": "bottom",
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          },
+          {
+            "id": "c02",
+            "field": "material_exclude",
+            "op": "excludes",
+            "value": "wool",
+            "scope": "ALL_APPLICABLE",
+            "role": null,
+            "kind": "HARD",
+            "required": true,
+            "unit": null,
+            "origin": {
+              "kind": "user_request",
+              "ref": "a3ca1a4a312f8f3d7b29c8c6f8a47ff423ab958eeae4b8255331eed84b3993bf",
+              "version": "office-context-3"
+            },
+            "ambiguity": "NONE",
+            "applicability": "APPLICABLE"
+          }
+        ],
+        "unresolved_constraints": [
+          "MATERIAL_FRACTION_AMBIGUOUS"
+        ],
+        "scope": "OFFICE",
+        "precheck": {
+          "request_state": "NEED_INFO",
+          "reason_code": "ATTR_UNKNOWN",
+          "stage": "precheck",
+          "blocking_refs": [
+            "MATERIAL_FRACTION_AMBIGUOUS"
+          ],
+          "can_continue": false,
+          "action_ref": null,
+          "provider_code": null,
+          "missing_fields": [],
+          "origin": "user",
+          "version": "office-v0.1.3"
+        },
+        "task_id": "a9f8d5a52c289148c1d7b7b7e821a754c20b4f8e2cfc489bd5d293b156590718",
+        "input_version": "cdde81ea7cc8be7e7ff7561c7112d87bcd2e6d2cca95639d41f27fdf339073fc",
+        "size_input_version": "frozen-size-service",
+        "contract_version": "office-v0.1.3"
+      },
+      "new_diag": {
+        "raw_status": "NOT_RUN",
+        "effective_status": "NOT_RUN",
+        "issues": [],
+        "parsed_raw": null,
+        "effective": null,
+        "manifest": null,
+        "allow_http": false,
+        "reason_code": "ATTR_UNKNOWN",
+        "raw_source": "raw_text",
+        "clean_version": "office-clean-3"
+      },
+      "would_allow_http": false,
+      "previous_would_allow_http": false,
+      "historical_outputs_changed": false
+    }
+  ]
+}

@@ -8,7 +8,7 @@ from pydantic import ConfigDict, Field, ValidationError
 
 from app.schemas.ai import SearchItem, SearchItems
 from app.services.marketplaces.yandex_gender_registry import mentioned_product_lines
-from app.services.office.context import TYPE_ROLES, brands_in, compatible_types, types_in
+from app.services.office.context import TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, types_in
 from app.services.office.contracts import CLEAN_VERSION, TYPE_VERSION, PlanManifest, Slot, blocked, digest
 
 
@@ -32,6 +32,59 @@ _PRICE = re.compile(r"\b(?:бюджет|стоимость|цена|budget|price
 _SERVICE = re.compile(r"\b(?:style|season|budget|gender|height|weight|category|item_type|search_query)\b|\b(?:wildberries|ozon|яндекс\s*маркет)\b", re.I)
 _DIMENSION = re.compile(r"\b\d+(?:[.,]\d+)?\s*см\b", re.I)
 _PRODUCT_LENGTH = re.compile(r"\b(?:длин\w*|рукав\w*|высот\w*\s+(?:каблук\w*|подошв\w*))\s*[:=]?\s*\d+(?:[.,]\d+)?\s*см\b",re.I)
+_QUERY_NEGATION = re.compile(r"\b(?:не|без|никаки\w*|кроме|исключая|исключить|отсутстви\w*|лиш[её]н\w*|not|no|without)\b")
+_ASSERTION_BOUNDARY = re.compile(r"[;!]|(?<!\d)\.|\.(?!\d)|\b(?:а|но|зато|but)\b")
+_COORDINATED_TARGET = re.compile(r"\s*(?:,|\b(?:и|and|или|либо)\b)")
+_QUERY_ALTERNATIVE = re.compile(r"\b(?:или|либо|or|на\s+выбор|вместо|возможно|может\s+быть|примерно|приблизительно|около|максимум|минимум|не\s+более|не\s+менее|опционально|желательно)\b|(?<!\d)/|/(?!\d)")
+_POSTPOSED_OR_UNSCOPED_NEGATION = re.compile(r"\b(?:нет|отсутствует|отсутствуют|запрещ\w*|исключить|исключ[её]н\w*|не\s+(?:нужн\w*|нужен|надо|подход\w*|допустим\w*|допуска\w*|требу\w*|хочу|брать))\b")
+_BOUNDED_NEGATIVE_TARGET = re.compile(
+    r"(?:без\s+(?:каблук\w*|шерст\w*|хлоп(?:ок|к\w*)|аксессуар\w*|карман\w*|подкладк\w*)"
+    r"|не\s+(?:(?:красн\w*|ярк\w*|шерстян\w*|хлопк\w*|свободн\w*|прилегающ\w*|облегающ\w*)(?:\s+кро\w*)?|ч[её]рно[- ]бел\w*\s+клет\w*))\b"
+)
+_FUSED_NEGATION = re.compile(r"\bне(?=[а-яё])")
+
+
+def _negated(text: str, start: int) -> bool:
+    """Reject a feature under a negative or unresolved preceding clause scope."""
+    prefix=text[:start]
+    boundary=max((m.end() for m in _ASSERTION_BOUNDARY.finditer(prefix)), default=0)
+    for marker in _QUERY_NEGATION.finditer(prefix,boundary):
+        # A recognized absence has a finite target. Following independent
+        # traits are not part of that target (e.g. без шерсти красные брюки).
+        target=_BOUNDED_NEGATIVE_TARGET.match(text,marker.start())
+        # A coordinated tail can still belong to the same prohibition.
+        # Do not treat a comma or conjunction as proof of an affirmative value.
+        if target and target.end()<=start and not _COORDINATED_TARGET.match(text,target.end()):
+            continue
+        return True
+    return False
+
+
+def _feature_assertions(text: str, pattern: str):
+    """Return affirmative matches and conflicting/negated mentions separately."""
+    expression=re.compile(r"(?<!\w)(?:"+pattern+")",re.I)
+    positive=[];negative=False
+    for match in expression.finditer(text):
+        if _negated(text,match.start()):
+            negative=True
+        else:
+            positive.append(match)
+    # Fused Russian negative adjectives must not become substring matches.
+    # Match the same feature grammar after the negating prefix.
+    for marker in _FUSED_NEGATION.finditer(text):
+        if expression.match(text[marker.end():]):
+            negative=True
+    return positive,negative
+
+
+def _asserts(text: str, pattern: str) -> bool:
+    positive,negative=_feature_assertions(text,pattern)
+    return bool(positive) and not negative
+
+
+def _type_asserted(text: str, typ: str) -> bool:
+    pattern=next(pattern for name,_,pattern in TYPE_PATTERNS if name==typ)
+    return _asserts(text.casefold(),pattern)
 
 
 def clean_office_query(query: str) -> str:
@@ -61,35 +114,39 @@ def _constraint_text_present(constraint, item, typ):
     text = item.search_query.casefold()
     query_type = types_in(text)[0]
     patterns = {
-        ("heel", "flat"): r"без\s+каблук|плоск\w*\s+подошв|балетк|лофер|мокасин",
+        ("heel", "flat"): r"без\s+каблук\w*|плоск\w*\s+подошв|балетк|лофер|мокасин",
         ("fit_cut", "loose"): r"свободн\w*|оверсайз|oversize",
         ("fit_cut", "fitted"): r"прилегающ|облегающ|приталенн",
         ("color", "bright"): r"ярк\w*|красн\w*|фукси\w*|желт\w*|жёлт\w*|розов\w*|оранжев\w*",
         ("color", "red"): r"красн\w*",
         ("pattern", "black_white_check"): r"ч[её]рно[- ]бел\w*\s+клет\w*",
-        ("material_include", "cotton"): r"хлоп\w*|cotton",
+        ("material_include", "cotton"): r"хлоп(?:ок|к\w*)|cotton\b",
         ("material_include", "wool"): r"шерст\w*|wool",
         ("context", "strict_office"): r"делов\w*|business|строг\w*",
     }
     if constraint.field == "item_type":
         if constraint.op == "eq":
-            return query_type in compatible_types(constraint.value)
+            return query_type in compatible_types(constraint.value) and _type_asserted(text,query_type)
         return typ != constraint.value and query_type != constraint.value
     if constraint.field == "category":
         return item.category != constraint.value if constraint.op == "neq" else item.category == constraint.value
     if constraint.field == "material_exclude":
         # Positive searches need not repeat a negative fiber restriction; backend enforces it.
-        return not re.search(r"\bшерстян\w*|\b(?:из|с)\s+шерст\w*|\d+\s*%\s*шерст\w*", item.item_type.casefold()+" "+text)
-    if constraint.field == "heel" and re.search(r"\b(?:на|с)\s+(?:(?:низк|высок|устойчив)\w*\s+)?каблук\w*|\bшпильк\w*|\bтанкетк\w*",text):
+        fiber_pattern=r"шерст\w*|wool\b"
+        return not any(_feature_assertions(value,fiber_pattern)[0] for value in (item.item_type.casefold(),text))
+    if constraint.field == "heel" and _feature_assertions(text,r"(?:на|с)\s+(?:(?:низк|высок|устойчив)\w*\s+)?каблук\w*|шпильк\w*|танкетк\w*")[0]:
         return False
     if constraint.field == "brand":
-        return bool(re.search(r"(?<!\w)"+re.escape(str(constraint.value))+r"(?!\w)",text,re.I))
+        return _asserts(text,re.escape(str(constraint.value))+r"(?!\w)")
     if constraint.field == "length":
-        return any(float(m.group(1).replace(",",".")) == constraint.value for m in re.finditer(r"\bдлин\w*\s+(\d+(?:[.,]\d+)?)\s*см",text))
+        matches,negative=_feature_assertions(text,r"длин\w*\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*см\b")
+        return bool(matches) and not negative and all(float(m.group(1).replace(",","."))==constraint.value for m in matches)
     if isinstance(constraint.value, dict):
-        return bool(re.search(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)",text)) if constraint.value.get("fiber")=="cotton" else False
+        if constraint.value.get("fiber")!="cotton":return False
+        matches,negative=_feature_assertions(text,r"(?:(\d+(?:[.,]\d+)?)\s*%\s*хлоп(?:ок|к\w*)|хлоп(?:ок|к\w*)\s*(\d+(?:[.,]\d+)?)\s*%)")
+        return bool(matches) and not negative and all(float((m.group(1) or m.group(2)).replace(",","."))==constraint.value.get("percent") for m in matches)
     pattern = patterns.get((constraint.field, constraint.value))
-    return bool(pattern and re.search(pattern,text))
+    return bool(pattern and _asserts(text,pattern))
 
 
 def validate_items(items: SearchItems, task) -> list[str]:
@@ -107,6 +164,10 @@ def validate_items(items: SearchItems, task) -> list[str]:
             continue
         text=item.item_type+" "+item.search_query
         issues.extend(_privacy_issues(text, task.budget_minor))
+        if _QUERY_ALTERNATIVE.search(text.casefold()):
+            issues.append("QUERY_ALTERNATIVE_UNSUPPORTED")
+        if _POSTPOSED_OR_UNSCOPED_NEGATION.search(text.casefold()):
+            issues.append("QUERY_NEGATION_UNRESOLVED")
         requested_brands={str(c.value).casefold() for c in task.constraints if c.field=="brand" and (not c.role or c.role==item.category)}
         if brands_in(text)-requested_brands or (re.search(r"\bбренд\w*\b",text,re.I) and not requested_brands):
             issues.append("UNREQUESTED_BRAND")
@@ -119,6 +180,9 @@ def validate_items(items: SearchItems, task) -> list[str]:
         query_types=types_in(item.search_query)
         if len(types)!=1 or len(query_types)!=1 or (types and TYPE_ROLES[types[0]]!=item.category) or (types and query_types and query_types[0] not in compatible_types(types[0])):
             issues.append("TYPE_CATEGORY_MISMATCH")
+            continue
+        if not _type_asserted(item.item_type,types[0]) or not _type_asserted(item.search_query,query_types[0]):
+            issues.append("QUERY_TYPE_NOT_AFFIRMED")
             continue
         typ=types[0];typed.append((item,typ))
     if len({typ for _,typ in typed})!=len(typed):issues.append("DUPLICATE_TYPE")
