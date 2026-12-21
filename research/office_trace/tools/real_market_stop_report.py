@@ -4,6 +4,7 @@ import csv
 from collections import Counter
 from pathlib import Path
 import sys
+from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stand
@@ -18,13 +19,27 @@ def report(run):
     render_technical(run)
     technical = run / "technical_report"
     private = run / "private"
-    rows, pages, http, responses, errors = [], [], [], [], []
+    rows, pages, http, responses, errors, replays = [], [], [], [], [], []
     for variant in ("A", "B"):
         trial = private / "O01" / variant
         log = events(trial, "market")
         requests = {e["http_attempt"]: e for e in log if e["event"] == "http_request"}
         http.extend(requests.values())
         errors.extend(e for e in log if e["event"] == "http_error")
+        for replay in (e for e in log if e["event"] == "http_replay"):
+            raw = trial / replay["raw_file"]
+            assert stand.sha(raw) == replay["sha256"], "Replayed response hash mismatch"
+            replays.append(replay)
+            parsed = urlsplit(replay["url"])
+            if parsed.path == "/search":
+                filters = []
+                document = raw.read_text(encoding="utf-8", errors="replace")
+                for key, value in parse_qsl(parsed.query):
+                    if key == "glfilter":
+                        ident, requested = value.split(":", 1)
+                        filters.append({"filter_id": ident, "requested": requested.split(","), "observed": facet_observations(document, ident)})
+                pages.append({"variant": variant, "source_http_attempt": replay["source_http_attempt"], "source_run": replay["source_run"],
+                              "replayed": True, "filters": filters, "raw_sha256": replay["sha256"]})
         for response in (e for e in log if e["event"] == "http_response"):
             raw = trial / response["raw_file"]
             assert stand.sha(raw) == response["sha256"], "Raw response hash mismatch"
@@ -55,6 +70,8 @@ def report(run):
     budget = stand.read(private / "market_budget.json")
     summary = {"scope": "O01 pair on actual Backend; previous GigaChat plans reused", "http_attempts": len(http),
                "http_status_counts": dict(Counter(str(e["status"]) for e in responses)),
+               "replayed_http_success_responses": len(replays),
+               "prior_http_attempts": (manifest.get("continuation") or {}).get("prior_http_count", 0),
                "redirect_targets": [{"http_attempt": e["http_attempt"], "target": e.get("redirect_target")} for e in responses if 300 <= e["status"] < 400],
                "transport_errors": dict(Counter(e.get("error_type") for e in errors)), "stop_reason": budget["stop_reason"],
                "provider_retained_cards": len(rows), "unique_skus": len({r["sku"] for r in rows}),
