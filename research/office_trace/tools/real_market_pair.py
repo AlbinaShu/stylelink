@@ -18,6 +18,27 @@ def pairwise_tool_hashes():
     return {name: stand.sha(Path(__file__).resolve().parent / name) for name in ("real_market_pair.py", "publish_pairs.py", "blind_criteria.py")}
 
 
+def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
+    """Find the latest interrupted response sequence for this individual arm."""
+    visited = set()
+    while source_run is not None:
+        source_run = source_run.resolve()
+        if source_run in visited:
+            raise ValueError("Cyclic Market continuation provenance")
+        visited.add(source_run)
+        manifest = stand.read(source_run / "private/manifest.json")
+        if manifest["settings"].get("allow_unknown_unit_contents", False) != allow_unknown_unit_contents:
+            return None
+        trial = source_run / "private" / relative
+        state = stand.read(trial / "state.json")["market"]
+        if state.get("stop_reason") and (trial / "market.jsonl").is_file():
+            return trial
+        continuation = manifest.get("continuation") or {}
+        parent = continuation.get("source_path")
+        source_run = Path(parent) if parent else None
+    return None
+
+
 def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
@@ -79,6 +100,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             (run / "blind_report").mkdir(exist_ok=True)
             shutil.copyfile(prior_ratings, run / "blind_report/ratings.csv")
         completed_trials = []
+        replay_sources = {}
         for entry in manifest["execution_order"]:
             relative = Path(entry["scenario"]) / entry["variant"]
             old = resume / "private" / relative
@@ -87,7 +109,12 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             if entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
                 shutil.copytree(old, private / relative, dirs_exist_ok=True)
                 completed_trials.append(relative.as_posix())
+            elif entry["scenario"] in scenarios:
+                interrupted = interrupted_trial(resume, relative, allow_unknown_unit_contents)
+                if interrupted is not None:
+                    replay_sources[relative.as_posix()] = str(interrupted)
         manifest["continuation"]["preserved_completed_trials"] = completed_trials
+        manifest["continuation"]["replay_sources"] = replay_sources
         for directory in ("ml_trace", "image_archive"):
             previous = resume / "private" / directory
             if previous.exists():
@@ -222,9 +249,15 @@ def market_attempt(run, manifest, budget, entry):
         catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10))
         replay = None
         if manifest.get("continuation"):
-            source_trial = Path(manifest["continuation"]["source_path"]) / "private" / entry["scenario"] / entry["variant"]
-            old_state = stand.read(source_trial / "state.json")
-            if old_state["market"].get("stop_reason"):
+            relative = Path(entry["scenario"]) / entry["variant"]
+            continuation = manifest["continuation"]
+            if "replay_sources" in continuation:
+                source = continuation["replay_sources"].get(relative.as_posix())
+                source_trial = Path(source) if source else None
+            else:
+                source_trial = interrupted_trial(Path(continuation["source_path"]), relative,
+                                                 settings.get("allow_unknown_unit_contents", False))
+            if source_trial is not None:
                 replay = PrefixReplay(source_trial, trial)
                 for market in catalog.markets.values():
                     replay.install(market)
