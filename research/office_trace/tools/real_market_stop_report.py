@@ -1,0 +1,83 @@
+"""Offline audit of a bounded or access-stopped real Backend Market attempt."""
+import argparse
+import csv
+from collections import Counter
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import stand
+from reports import doc, details, esc, events, money, render_technical
+
+
+def report(run):
+    manifest = stand.read(run / "private/manifest.json")
+    stand.configure(manifest)
+    from scripts.office_market_p0_p2 import facet_observations
+
+    render_technical(run)
+    technical = run / "technical_report"
+    private = run / "private"
+    rows, pages, http, responses, errors = [], [], [], [], []
+    for variant in ("A", "B"):
+        trial = private / "O01" / variant
+        log = events(trial, "market")
+        requests = {e["http_attempt"]: e for e in log if e["event"] == "http_request"}
+        http.extend(requests.values())
+        errors.extend(e for e in log if e["event"] == "http_error")
+        for response in (e for e in log if e["event"] == "http_response"):
+            raw = trial / response["raw_file"]
+            assert stand.sha(raw) == response["sha256"], "Raw response hash mismatch"
+            responses.append(response)
+            request = requests[response["http_attempt"]]
+            if request["path"] != "/search" or response["status"] != 200:
+                continue
+            document = raw.read_text(encoding="utf-8", errors="replace")
+            filters = []
+            for key, value in request["query"]:
+                if key == "glfilter":
+                    ident, requested = value.split(":", 1)
+                    observed = facet_observations(document, ident)
+                    filters.append({"filter_id": ident, "requested": requested.split(","), "observed": observed})
+            pages.append({"variant": variant, "http_attempt": response["http_attempt"], "filters": filters,
+                          "region": response["region"], "raw_sha256": response["sha256"]})
+        for event in log:
+            if event["event"] != "card_decision" or event.get("decision") != "retained":
+                continue
+            product = event["product"]
+            raw = product.get("raw_data") or {}
+            facts = raw.get("office_facts", [])
+            values = {field: [f["value"] for f in facts if f["field"] == field] for field in {f["field"] for f in facts}}
+            rows.append({"variant": variant, "role": event.get("role"), "sku": str(product["external_id"]), "brand": product.get("brand"),
+                         "name": product.get("name"), "price": product.get("price"), "product_url": product.get("product_url"),
+                         "image_url": product.get("image_url"), "gender_evidence": raw.get("gender_evidence"),
+                         "verified_card_facts": values, "strict_backend_guard": "NOT_RUN_FOR_INTERRUPTED_SEARCH"})
+    budget = stand.read(private / "market_budget.json")
+    summary = {"scope": "O01 pair on actual Backend; previous GigaChat plans reused", "http_attempts": len(http),
+               "http_status_counts": dict(Counter(str(e["status"]) for e in responses)),
+               "transport_errors": dict(Counter(e.get("error_type") for e in errors)), "stop_reason": budget["stop_reason"],
+               "provider_retained_cards": len(rows), "unique_skus": len({r["sku"] for r in rows}),
+               "verified_product_line_counts": dict(Counter((r["gender_evidence"] or {}).get("line") for r in rows)),
+               "gender_evidence_status_counts": dict(Counter((r["gender_evidence"] or {}).get("status") for r in rows)),
+               "exact_variant_identity_count": sum(r["verified_card_facts"].get("variant_identity") == [True] for r in rows),
+               "brands": dict(Counter(r["brand"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": 0,
+               "complete_outfits": 0, "status": "BLOCKED"}
+    stand.write(technical / "real_market_partial.json", {"summary": summary, "filter_pages": pages, "products": rows})
+    with (technical / "real_market_partial.csv").open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.writer(file, delimiter=";")
+        writer.writerow(["SKU", "Бренд", "Название", "Цена", "Линия", "Точный размер из карточки", "Ссылка", "Фото URL"])
+        for row in rows:
+            writer.writerow([row["sku"], row["brand"], row["name"], row["price"], (row["gender_evidence"] or {}).get("line"),
+                             str(row["verified_card_facts"].get("variant_sizes", "UNKNOWN")), row["product_url"], row["image_url"]])
+    cards = "".join(f'<tr><td>{esc(row["sku"])}</td><td><a href="{esc(row["product_url"])}" target="_blank" rel="noopener noreferrer">{esc(row["brand"])} · {esc(row["name"])}</a></td><td>{money(row["price"])}</td><td>{esc((row["gender_evidence"] or {}).get("line"))}</td><td>{esc(row["verified_card_facts"].get("variant_sizes"))}</td><td>{details("Факты и источник пола", row)}</td></tr>' for row in rows)
+    (technical / "real_market_partial.html").write_text(doc("Частичный результат реального поиска O01", '<p>Поиск прерван при отказе доступа. Карточки приняты провайдером с независимой проверкой линии товара; строгий отбор и формирование образов не завершены.</p>'+details("Сводка", summary)+details("Фактически переданные и выбранные фильтры", pages)+f'<table><tr><th>SKU</th><th>Товар</th><th>Цена</th><th>Линия</th><th>Метка размера</th><th>Доказательства</th></tr>{cards}</table>'), encoding="utf-8")
+    index = technical / "index.html"
+    text = index.read_text(encoding="utf-8")
+    index.write_text(text.replace("</main>", f'<h2>Остановка реального поиска</h2><p><a href="real_market_partial.html">{len(rows)} сохранившихся карточек и проверка фактических фильтров</a> · <a href="real_market_partial.json">JSON</a> · <a href="real_market_partial.csv">CSV</a></p></main>'), encoding="utf-8")
+    print(summary)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, required=True)
+    report(parser.parse_args().run.resolve())
