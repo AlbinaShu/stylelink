@@ -1,6 +1,10 @@
 import re
+from pathlib import Path
+from types import SimpleNamespace
 
 from gigachat import GigaChat
+from gigachat.exceptions import ResponseError
+from httpx import TransportError
 
 from app.core.config import settings
 from app.models.generation import Generation
@@ -177,15 +181,16 @@ class GigaChatService:
             credentials=settings.gigachat_credentials,
             model=settings.gigachat_model,
             verify_ssl_certs=False,
+            **({"max_retries": 0} if settings.office_v013_enabled else {}),
         )
 
     def chat(self, prompt: str) -> str:
         response = self.client.chat(prompt)
         return response.choices[0].message.content
 
-    def build_search_items_prompt(self, generation: Generation) -> str:
+    def build_search_items_prompt(self, generation: Generation, *, system_prompt=None, wearer_context="") -> str:
         return f"""
-{SEARCH_ITEMS_SYSTEM_PROMPT}
+{SEARCH_ITEMS_SYSTEM_PROMPT if system_prompt is None else system_prompt}
 
 Данные пользователя:
 
@@ -197,7 +202,7 @@ class GigaChatService:
     if generation.budget is not None
     else "не указан"
 } рублей
-Пол: {generation.gender or "не указан"}
+Пол: {generation.gender or "не указан"}{wearer_context}
 
 Параметры фигуры:
 Рост: {
@@ -248,3 +253,36 @@ class GigaChatService:
             item.search_query = clean_search_query(item.search_query, budget=generation.budget)
 
         return result
+
+    def build_office_prompt(self, generation, task, variant: str) -> str:
+        # The same read-only effective values and builder are used for both arms.
+        from app.services.office.contracts import CONTEXT_VERSION
+
+        effective = SimpleNamespace(**{k: getattr(generation,k,None) for k in (
+            "occasion","style","season","budget","height","weight","chest","waist","hips","prompt"
+        )}, gender=task.target_line)
+        if task.budget_state == "CONFIRMED_NO_CEILING":
+            effective.budget = "без ограничения"
+        candidate = Path(__file__).resolve().parents[1] / "data/office/prompt_v013.txt"
+        system = candidate.read_text(encoding="utf-8").rstrip("\n") if variant == "B" else SEARCH_ITEMS_SYSTEM_PROMPT
+        wearer = f"\nКонтекст {CONTEXT_VERSION}: пол выше — целевая товарная линия. Носитель: {task.wearer}, исходный пол носителя: {task.wearer_gender or 'не указан'}. Мерки относятся к этому носителю."
+        return self.build_search_items_prompt(effective,system_prompt=system,wearer_context=wearer)
+
+    def generate_office_plan(self, generation, task, variant: str):
+        from app.services.office.plan import StrictItems, PlanValidation, validate_plan
+
+        prompt = self.build_office_prompt(generation,task,variant)
+        try:
+            response, parsed = self.client.chat_parse(prompt,response_format=StrictItems,strict=True)
+        except (TimeoutError, ConnectionError, ResponseError, TransportError):
+            raise
+        except Exception:
+            # SDK errors may embed the user prompt or raw response; persist only a redacted code.
+            return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID","unavailable")
+        choices = getattr(response,"choices",None) or []
+        raw = getattr(getattr(choices[0],"message",None),"content",None) if choices else None
+        if isinstance(raw,str):
+            return validate_plan(raw,task)
+        if isinstance(parsed,StrictItems):
+            return validate_plan(parsed,task,raw_source="sdk_parsed_only")
+        return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID","unavailable")

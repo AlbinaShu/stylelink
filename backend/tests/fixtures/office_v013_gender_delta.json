@@ -1,0 +1,342 @@
+{
+  "date_msk": "2026-12-21",
+  "mapping_version": "2026-12-21.1",
+  "prior_evidence": "PR36 e7dd663",
+  "planned": [
+    {
+      "case": "female_top",
+      "query": "офисная рубашка",
+      "line": "female",
+      "expected": "checked_required_line_and_independent_compatible_card"
+    },
+    {
+      "case": "male_top",
+      "query": "офисная рубашка",
+      "line": "male",
+      "expected": "checked_required_line_and_independent_compatible_card"
+    },
+    {
+      "case": "male_shoes",
+      "query": "лоферы",
+      "line": "male",
+      "expected": "checked_required_line_and_independent_compatible_card"
+    },
+    {
+      "case": "female_dress",
+      "query": "деловое платье",
+      "line": "female",
+      "expected": "checked_required_line_and_independent_compatible_card"
+    },
+    {
+      "case": "female_outerwear",
+      "query": "офисный пиджак",
+      "line": "female",
+      "expected": "checked_required_line_and_independent_compatible_card"
+    }
+  ],
+  "actual": [
+    {
+      "case": "female_top",
+      "cards": [
+        {
+          "sku": "5986518148",
+          "url": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+          "evidence": {
+            "line": "female",
+            "evidence": [
+              {
+                "source": "@card/AboutFullSpecsListV2",
+                "display": "full",
+                "sku": "5986518148",
+                "value": "женский"
+              }
+            ],
+            "reason": "matched_sku_attribute"
+          },
+          "sizes_count": 3
+        }
+      ],
+      "params": {
+        "text": "офисная рубашка",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805993,14805994"
+      },
+      "search_sha256": "cd958765cf4be8d30f9a3fef1643d177522cf890edc5a11cd9f4129c9c3e7633",
+      "pagination": {
+        "total": 1206,
+        "page": 1,
+        "pageCount": 30,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805993",
+            "14805992",
+            "25295150"
+          ],
+          "checked": [
+            "14805993"
+          ]
+        }
+      ],
+      "card_sha256": "8f923cd4d8ec9c788d4ab58b333ccdf9386f64822a073087fb86df5c9540ff18",
+      "outcome": "completed",
+      "retained": [
+        "5986518148"
+      ]
+    },
+    {
+      "case": "male_top",
+      "cards": [
+        {
+          "sku": "5594477632",
+          "url": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+          "evidence": {
+            "line": null,
+            "evidence": [
+              {
+                "source": "@card/AboutFullSpecsListV2",
+                "display": "full",
+                "sku": "5594477632",
+                "value": "женский, мужской"
+              }
+            ],
+            "reason": "missing_or_conflicting_sku_attribute"
+          },
+          "sizes_count": 5
+        }
+      ],
+      "params": {
+        "text": "офисная рубашка",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805992,14805994"
+      },
+      "search_sha256": "7590d57c891ddd8b81c73a923dd30337579f441442a9c538b2124aa4c646596f",
+      "pagination": {
+        "total": 382,
+        "page": 1,
+        "pageCount": 30,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805992",
+            "14805993",
+            "25295150"
+          ],
+          "checked": [
+            "14805992"
+          ]
+        }
+      ],
+      "card_sha256": "d64cc9f015d4d9566dac0a621c2c46e8f442d25ab63ed41ec2423dd66b48cfc5",
+      "outcome": "blocked",
+      "reason": "ProviderError: yandex_gender_evidence_unknown"
+    },
+    {
+      "case": "male_shoes",
+      "cards": [
+        {
+          "sku": "103569167298",
+          "url": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+          "evidence": {
+            "line": "male",
+            "evidence": [
+              {
+                "source": "@card/AboutFullSpecsListV2",
+                "display": "full",
+                "sku": "103569167298",
+                "value": "мужской"
+              }
+            ],
+            "reason": "matched_sku_attribute"
+          },
+          "sizes_count": 6
+        }
+      ],
+      "params": {
+        "text": "лоферы",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805992,14805994"
+      },
+      "search_sha256": "84fa62b0c074b3143f34ff26b14d98226b950bb48e0f2f789d6a26686db3ca5d",
+      "pagination": {
+        "total": 1212,
+        "page": 1,
+        "pageCount": 30,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805992",
+            "14805994",
+            "14805993",
+            "25295170",
+            "25295150"
+          ],
+          "checked": [
+            "14805992",
+            "14805994"
+          ]
+        }
+      ],
+      "card_sha256": "0e88cf296e06a7e783c241a96932959651253691a0860968b66eb029adf20862",
+      "outcome": "completed",
+      "retained": [
+        "103569167298"
+      ]
+    },
+    {
+      "case": "female_dress",
+      "cards": [
+        {
+          "sku": "5986363740",
+          "url": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+          "evidence": {
+            "line": null,
+            "evidence": [],
+            "reason": "missing_or_conflicting_sku_attribute"
+          },
+          "sizes_count": 5
+        }
+      ],
+      "params": {
+        "text": "деловое платье",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805993,14805994"
+      },
+      "search_sha256": "6a40967f1547dacfb8aa6c75c76ef5abe384be025de170601976a2dcfc58b9dd",
+      "pagination": {
+        "total": 822,
+        "page": 1,
+        "pageCount": 30,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805993",
+            "14805992",
+            "25295170"
+          ],
+          "checked": [
+            "14805993"
+          ]
+        }
+      ],
+      "card_sha256": "6b5f41f109cb2810c4fded2706afe1b5ff5db67f5912f5590972bc1c29ff8009",
+      "outcome": "blocked",
+      "reason": "ProviderError: yandex_gender_evidence_unknown"
+    },
+    {
+      "case": "female_outerwear",
+      "cards": [],
+      "outcome": "blocked",
+      "reason": "YandexMarketAccessBlocked: HTTP 302"
+    }
+  ],
+  "http": [
+    {
+      "url": "https://market.yandex.ru/search",
+      "params": {
+        "text": "офисная рубашка",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805993,14805994"
+      },
+      "status": 200,
+      "elapsed_ms": 1750
+    },
+    {
+      "url": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+      "params": null,
+      "status": 200,
+      "elapsed_ms": 890
+    },
+    {
+      "url": "https://market.yandex.ru/search",
+      "params": {
+        "text": "офисная рубашка",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805992,14805994"
+      },
+      "status": 200,
+      "elapsed_ms": 906
+    },
+    {
+      "url": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+      "params": null,
+      "status": 200,
+      "elapsed_ms": 1110
+    },
+    {
+      "url": "https://market.yandex.ru/search",
+      "params": {
+        "text": "лоферы",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805992,14805994"
+      },
+      "status": 200,
+      "elapsed_ms": 1078
+    },
+    {
+      "url": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+      "params": null,
+      "status": 200,
+      "elapsed_ms": 922
+    },
+    {
+      "url": "https://market.yandex.ru/search",
+      "params": {
+        "text": "деловое платье",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805993,14805994"
+      },
+      "status": 200,
+      "elapsed_ms": 2469
+    },
+    {
+      "url": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+      "params": null,
+      "status": 200,
+      "elapsed_ms": 891
+    },
+    {
+      "url": "https://market.yandex.ru/search",
+      "params": {
+        "text": "офисный пиджак",
+        "page": 1,
+        "how": "dpop",
+        "glfilter": "14805991:14805993,14805994"
+      },
+      "status": 302,
+      "elapsed_ms": 516
+    }
+  ],
+  "request_limit": 10,
+  "stopped_on_access_redirect": true,
+  "source_hashes": {
+    "female_dress_card.html": "6b5f41f109cb2810c4fded2706afe1b5ff5db67f5912f5590972bc1c29ff8009",
+    "female_dress_search.html": "6a40967f1547dacfb8aa6c75c76ef5abe384be025de170601976a2dcfc58b9dd",
+    "female_top_card.html": "8f923cd4d8ec9c788d4ab58b333ccdf9386f64822a073087fb86df5c9540ff18",
+    "female_top_search.html": "cd958765cf4be8d30f9a3fef1643d177522cf890edc5a11cd9f4129c9c3e7633",
+    "male_shoes_card.html": "0e88cf296e06a7e783c241a96932959651253691a0860968b66eb029adf20862",
+    "male_shoes_search.html": "84fa62b0c074b3143f34ff26b14d98226b950bb48e0f2f789d6a26686db3ca5d",
+    "male_top_card.html": "d64cc9f015d4d9566dac0a621c2c46e8f442d25ab63ed41ec2423dd66b48cfc5",
+    "male_top_search.html": "7590d57c891ddd8b81c73a923dd30337579f441442a9c538b2124aa4c646596f"
+  }
+}

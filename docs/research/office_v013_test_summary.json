@@ -1,0 +1,823 @@
+{
+  "date_msk": "2026-12-21",
+  "spec_commit": "afe8d118ba0101b4eb365d1c00c07ed4bcef7776",
+  "review_commit": "22badd75e237148fd56bda453f0ef0f58ce1ccd8",
+  "base_app_commit": "e7dd66376379079c69cd06970defac4654c4c2c0",
+  "test_command": "python -m pytest tests -q --junitxml=office_v013_test_run.xml (cwd backend, OFFICE_REGRESSION_OUTPUT set to a fresh JSONL path)",
+  "source_sha256": {
+    "backend/app/data/office/prompt_v013.txt": "0434cf86cc21c93154c9b620e9308268cfd2d9ad6c170c9c7b237e9ef16c3fde",
+    "backend/app/services/gigachat.py": "b52f3765e5d01120757a5c20992ad598bfabda7c06350d0c30b752140f5c963e",
+    "backend/app/services/generation_pipeline.py": "b6d2395e45b64f84a6c32b1e9e8ad1acb56cffd2ac3a0f3a4f6414e6d95b4d95",
+    "backend/app/services/marketplaces/yandex_market.py": "4a6de6a71fb46ffb77c231863a740d0ef3f96b731408460013bb438a8b8dc50b",
+    "backend/app/data/yandex_gender_registry.json": "37d8e54c40b15a621f16b657d4c9292d6bd02e1512dd8d3a02c1d145a94802b1",
+    "backend/tests/test_office_v013_regression.py": "1616ac315236456259b64b6050c17cf7667304d2f167d383a98e75b7b0d2619a",
+    "backend/tests/test_office_v013_integration.py": "c364efa4a1bca4a7f6d0752e43cf581c7cdda144bd3be8b501edee2ef4f677c0",
+    "backend/tests/fixtures/office_v013_history.json": "3c46b99b98ef1600e588d4dd368c2ad601d8995158906a548811f9ec6c85fa3a",
+    "backend/tests/fixtures/office_v013_gender_delta.json": "51f98d7010ffe4c116653c09bd7f4bdf9206826dfdb8fc3076bf9c76019f44a1",
+    "backend/app/services/office/context.py": "4718669b944a7115927c07f204563d2c40e75e6b814b8f4ca60db75e03725c1d",
+    "backend/app/services/office/contracts.py": "8b870aa61a76ef71b52aee4972187f27d156d51264ce7a9bce08c21e1b2424ca",
+    "backend/app/services/office/guard.py": "7fd7b6d86e5176d952e32174e3507fea3bb89d6335a0fc550e88268f3e147917",
+    "backend/app/services/office/market_evidence.py": "159acd03d2154e4ad7a7245994ad04e03d7b944261264b0aa5728e4f19a51cfc",
+    "backend/app/services/office/plan.py": "2e9f864768eda646467d8be6d510b24d96136d08a78762175c2d9d29eb523011",
+    "backend/app/services/office/runtime.py": "dec1bf86d9dad15cd9639794d6159a141c01c8b23d56aa25c82423f2417fb3b0",
+    "backend/app/services/office/__init__.py": "e211a678f8dc05d92681c252d2b3c9db6526f368e7c3c8474d4000b5aa09409f"
+  },
+  "regression_subcases": 224,
+  "regression_status": {
+    "PASS": 221,
+    "BLOCKED": 3
+  },
+  "groups": {
+    "C01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "C01.a",
+        "C01.b"
+      ]
+    },
+    "C02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "C02.a",
+        "C02.b"
+      ]
+    },
+    "C03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C03.a",
+        "C03.b",
+        "C03.c"
+      ]
+    },
+    "C04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C04.a",
+        "C04.b",
+        "C04.c"
+      ]
+    },
+    "C05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "C05.a",
+        "C05.b"
+      ]
+    },
+    "C06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C06.a",
+        "C06.b",
+        "C06.c"
+      ]
+    },
+    "C07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C07.a",
+        "C07.b",
+        "C07.c"
+      ]
+    },
+    "C08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C08.a",
+        "C08.b",
+        "C08.c"
+      ]
+    },
+    "C09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C09.a",
+        "C09.b",
+        "C09.c"
+      ]
+    },
+    "C10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C10.a",
+        "C10.b",
+        "C10.c"
+      ]
+    },
+    "C11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "C11.a",
+        "C11.b"
+      ]
+    },
+    "C12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "C12.a",
+        "C12.b",
+        "C12.c"
+      ]
+    },
+    "G01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "G01.a",
+        "G01.b"
+      ]
+    },
+    "G02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "G02.a",
+        "G02.b",
+        "G02.c",
+        "G02.d"
+      ]
+    },
+    "G03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "G03.a",
+        "G03.b",
+        "G03.c"
+      ]
+    },
+    "G04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1
+      },
+      "fixtures": [
+        "G04.a"
+      ]
+    },
+    "G05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "G05.a",
+        "G05.b",
+        "G05.c"
+      ]
+    },
+    "G06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "G06.a",
+        "G06.b",
+        "G06.c"
+      ]
+    },
+    "G07": {
+      "status": "BLOCKED",
+      "counts": {
+        "PASS": 5,
+        "BLOCKED": 3
+      },
+      "fixtures": [
+        "G07.a",
+        "G07.b",
+        "G07.c",
+        "G07.delta_female_top",
+        "G07.delta_male_top",
+        "G07.delta_male_shoes",
+        "G07.delta_female_dress",
+        "G07.delta_female_outerwear"
+      ]
+    },
+    "T01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "T01.a",
+        "T01.b",
+        "T01.c"
+      ]
+    },
+    "T02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "T02.a",
+        "T02.b",
+        "T02.c"
+      ]
+    },
+    "T03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 5
+      },
+      "fixtures": [
+        "T03.a",
+        "T03.b",
+        "T03.c",
+        "T03.d",
+        "T03.e"
+      ]
+    },
+    "T04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 5
+      },
+      "fixtures": [
+        "T04.a",
+        "T04.b",
+        "T04.c",
+        "T04.d",
+        "T04.e"
+      ]
+    },
+    "T05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "T05.a",
+        "T05.b"
+      ]
+    },
+    "T06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 5
+      },
+      "fixtures": [
+        "T06.a",
+        "T06.b",
+        "T06.c",
+        "T06.d",
+        "T06.e"
+      ]
+    },
+    "T07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "T07.a",
+        "T07.b"
+      ]
+    },
+    "T08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "T08.a",
+        "T08.b"
+      ]
+    },
+    "T09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "T09.a",
+        "T09.b"
+      ]
+    },
+    "T10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T10.a",
+        "T10.b",
+        "T10.c",
+        "T10.d"
+      ]
+    },
+    "T11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T11.a",
+        "T11.b",
+        "T11.c",
+        "T11.d"
+      ]
+    },
+    "T12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T12.a",
+        "T12.b",
+        "T12.c",
+        "T12.d"
+      ]
+    },
+    "T13": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "T13.a",
+        "T13.b",
+        "T13.c"
+      ]
+    },
+    "T14": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "T14.a",
+        "T14.b"
+      ]
+    },
+    "T15": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "T15.a",
+        "T15.b",
+        "T15.c"
+      ]
+    },
+    "T16": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T16.a",
+        "T16.b",
+        "T16.c",
+        "T16.d"
+      ]
+    },
+    "T17": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "T17.a",
+        "T17.b",
+        "T17.c"
+      ]
+    },
+    "T18": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1
+      },
+      "fixtures": [
+        "T18.a"
+      ]
+    },
+    "T19": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T19.a",
+        "T19.b",
+        "T19.c",
+        "T19.d"
+      ]
+    },
+    "T20": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 6
+      },
+      "fixtures": [
+        "T20.a",
+        "T20.2",
+        "T20.3",
+        "T20.4",
+        "T20.5",
+        "T20.6"
+      ]
+    },
+    "T21": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 9
+      },
+      "fixtures": [
+        "T21.a",
+        "T21.b",
+        "T21.c",
+        "T21.d",
+        "T21.e",
+        "T21.f",
+        "T21.g",
+        "T21.h",
+        "T21.i"
+      ]
+    },
+    "T22": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4
+      },
+      "fixtures": [
+        "T22.a",
+        "T22.b",
+        "T22.c",
+        "T22.d"
+      ]
+    },
+    "X01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1
+      },
+      "fixtures": [
+        "X01.a"
+      ]
+    },
+    "X02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1
+      },
+      "fixtures": [
+        "X02.a"
+      ]
+    },
+    "X03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "X03.a",
+        "X03.b"
+      ]
+    },
+    "X04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 10
+      },
+      "fixtures": [
+        "X04.a",
+        "X04.b",
+        "X04.c",
+        "X04.d",
+        "X04.e",
+        "X04.f",
+        "X04.g",
+        "X04.h",
+        "X04.i",
+        "X04.j"
+      ]
+    },
+    "X05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "X05.a",
+        "X05.b"
+      ]
+    },
+    "X06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 7
+      },
+      "fixtures": [
+        "X06.a",
+        "X06.b",
+        "X06.c",
+        "X06.d",
+        "X06.e",
+        "X06.f",
+        "X06.g"
+      ]
+    },
+    "X07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 7
+      },
+      "fixtures": [
+        "X07.a",
+        "X07.b",
+        "X07.c",
+        "X07.d",
+        "X07.e",
+        "X07.f",
+        "X07.g"
+      ]
+    },
+    "X08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 9
+      },
+      "fixtures": [
+        "X08.a",
+        "X08.b",
+        "X08.c",
+        "X08.d",
+        "X08.e",
+        "X08.f",
+        "X08.g",
+        "X08.h",
+        "X08.i"
+      ]
+    },
+    "X09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "X09.a",
+        "X09.b"
+      ]
+    },
+    "X10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2
+      },
+      "fixtures": [
+        "X10.a",
+        "X10.b"
+      ]
+    },
+    "X11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "X11.a",
+        "X11.b",
+        "X11.c"
+      ]
+    },
+    "X12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 7
+      },
+      "fixtures": [
+        "X12.a",
+        "X12.b",
+        "X12.c",
+        "X12.d",
+        "X12.e",
+        "X12.f",
+        "X12.g"
+      ]
+    },
+    "X13": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 5
+      },
+      "fixtures": [
+        "X13.a",
+        "X13.b",
+        "X13.c",
+        "X13.d",
+        "X13.e"
+      ]
+    },
+    "X14": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3
+      },
+      "fixtures": [
+        "X14.a",
+        "X14.b",
+        "X14.c"
+      ]
+    },
+    "X15": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 8
+      },
+      "fixtures": [
+        "X15.a",
+        "X15.b",
+        "X15.c",
+        "X15.d",
+        "X15.e",
+        "X15.f",
+        "X15.g",
+        "X15.h"
+      ]
+    },
+    "X16": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 19
+      },
+      "fixtures": [
+        "X16.a",
+        "X16.remove_variant_identity",
+        "X16.remove_policy_filter",
+        "X16.remove_product_line",
+        "X16.remove_category",
+        "X16.remove_item_type",
+        "X16.remove_unit_contents",
+        "X16.remove_stock",
+        "X16.remove_size_eligibility",
+        "X16.remove_price",
+        "X16.remove_currency",
+        "X16.b",
+        "X16.c",
+        "X16.d",
+        "X16.e",
+        "X16.f",
+        "X16.g",
+        "X16.h",
+        "X16.i"
+      ]
+    }
+  },
+  "group_status": {
+    "PASS": 56,
+    "BLOCKED": 1
+  },
+  "C_subcases": {
+    "PASS": 32
+  },
+  "scope_status": {
+    "E": {
+      "PASS": 16
+    },
+    "L": {
+      "PASS": 4,
+      "BLOCKED": 3
+    },
+    "M": {
+      "PASS": 15
+    },
+    "S": {
+      "PASS": 186
+    }
+  },
+  "full_backend_suite": {
+    "tests": 422,
+    "passed": 419,
+    "failed": 0,
+    "skipped": 3,
+    "time_seconds": 17.491
+  },
+  "integration": [
+    {
+      "id": "test_common_prompt_builder_preserves_same_effective_context_and_original_wearer",
+      "expected": "A and B use same context; target line and original wearer separate; no Q02",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.014
+    },
+    {
+      "id": "test_raw_sdk_parse_exception_not_reconstructed_or_logged",
+      "expected": "PARSE_INVALID, null raw, no HTTP, no private data in ledger",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.001
+    },
+    {
+      "id": "test_precheck_blocks_other_wearer_before_planner_and_catalog",
+      "expected": "WEARER_DATA_MISSING with no planner or retrieval call",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.076
+    },
+    {
+      "id": "test_invalid_raw_plan_stops_before_search_for_both_variants[A]",
+      "expected": "Invalid raw plan before catalog; redacted metadata for A and B",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.081
+    },
+    {
+      "id": "test_invalid_raw_plan_stops_before_search_for_both_variants[B]",
+      "expected": "Invalid raw plan before catalog; redacted metadata for A and B",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.073
+    },
+    {
+      "id": "test_common_price_fallback_keeps_line_size_and_proven_empty[A]",
+      "expected": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.187
+    },
+    {
+      "id": "test_common_price_fallback_keeps_line_size_and_proven_empty[B]",
+      "expected": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.096
+    },
+    {
+      "id": "test_unmapped_size_stops_role_without_interpreting_empty_as_exhaustion",
+      "expected": "INTEGRATION_BLOCKED after first provider invocation, never NO_MATCH",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.078
+    },
+    {
+      "id": "test_stale_persisted_plan_without_current_manifest_blocks_before_catalog",
+      "expected": "PLAN_INVALID; no planner or catalog",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.074
+    },
+    {
+      "id": "test_pipeline_final_guard_and_empty_assembler_not_no_match[False]",
+      "expected": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.168
+    },
+    {
+      "id": "test_pipeline_final_guard_and_empty_assembler_not_no_match[True]",
+      "expected": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles",
+      "actual": "All assertions satisfied",
+      "status": "PASS",
+      "elapsed_seconds": 0.153
+    }
+  ],
+  "H4": "BLOCKED_PENDING_INDEPENDENT_REVIEW_AND_REQUIRED_MARKET_EVIDENCE",
+  "hash_basis": "Git index blob bytes (LF-normalized where configured)"
+}

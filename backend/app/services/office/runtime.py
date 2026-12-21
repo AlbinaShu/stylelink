@@ -1,0 +1,170 @@
+"""Generation-pipeline integration for one immutable office plan and its evidence ledger."""
+from copy import deepcopy
+from dataclasses import asdict, replace
+from types import SimpleNamespace
+
+from app.services.office.contracts import OfficeBlocked, blocked, CONTRACT_VERSION
+from app.services.office.context import build_task
+from app.services.office.guard import Coverage, assess_candidate, check_final, exhaustion_proof, request_outcome
+from app.services.office.market_evidence import candidate_from_product
+
+
+def provider_outcome(error,stage):
+    code=str(error)
+    reasons={
+        "yandex_gender_target_unknown":"TARGET_UNKNOWN", "yandex_gender_target_conflict":"TARGET_CONFLICT",
+        "yandex_gender_mapping_unavailable":"INTEGRATION_BLOCKED", "yandex_gender_filter_unverified":"FILTER_UNVERIFIED",
+        "yandex_gender_evidence_unknown":"ATTR_UNKNOWN", "yandex_gender_search_incomplete":"SEARCH_LIMIT_BLOCKED",
+    }
+    if code in reasons:return blocked(reasons[code],stage,provider_code=code)
+    if type(error).__name__ in {"YandexMarketAccessBlocked","TimeoutError","TimeoutException","ReadTimeout","ConnectTimeout","RequestException","HTTPError","ConnectionError","SSLError"}:
+        return blocked("TRANSPORT_BLOCKED",stage,provider_code=type(error).__name__)
+    return blocked("FINAL_CONSTRAINT_FAIL" if stage=="forming_outfits" else "TRANSPORT_BLOCKED",stage,provider_code=code if code.startswith("provider_") else type(error).__name__)
+
+
+class OfficeRuntime:
+    def __init__(self,generation,profile,settings):
+        self.generation=generation
+        self.task=build_task(generation,profile)
+        self.variant=settings.office_v013_prompt_variant
+        self.plan=None
+        self.ledger={"version":CONTRACT_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
+        self.pending={}
+        self.candidates={}
+        self.conflicting_ids=set()
+        self.snapshots={}
+        self.submitted={}
+        self.precheck=self.task.precheck
+        if self.precheck is None and (settings.catalog_provider!="yandex_market" or not all((settings.yandex_brand_filter_enabled,settings.yandex_size_filter_enabled,settings.yandex_gender_filter_enabled))):
+            self.precheck=blocked("INTEGRATION_BLOCKED","precheck",refs=("common_catalog_configuration",))
+
+    def save(self):
+        self.generation.office_contract=deepcopy(self.ledger)
+
+    def stop(self,outcome):
+        self.ledger["outcome"]=asdict(outcome)
+        self.save()
+        raise OfficeBlocked(outcome)
+
+    def accept_plan(self,validation):
+        self.ledger["plan"]=validation.record()
+        if not validation.allow_http:self.stop(blocked(validation.reason_code or "PLAN_INVALID","plan",refs=validation.issues))
+        self.plan=validation.manifest
+        self.save()
+
+    def select_cards(self,search_item,products,coverage,search_options):
+        source_role=search_item.category
+        observation={"role":source_role,"source_query_id":str(search_item.id),"coverage":deepcopy(coverage),"price_from":search_options.get("price_from"),"price_to":search_options.get("price_to"),"retained_by_provider":len(products),"eligible":0,"rejected":0,"unknown":0}
+        self.ledger["retrieval"].append(observation)
+        if coverage and coverage.get("reason")=="size_mapping_unavailable":
+            self.stop(blocked("INTEGRATION_BLOCKED","retrieval",refs=("size_mapping_unavailable",)))
+        self.pending={}
+        accepted=[]
+        for item in products:
+            candidate=candidate_from_product(item,self.task,self.generation,source_role,search_item.id)
+            slot=next((s for s in self.plan.slots if s.category==candidate.category),None)
+            if slot is None or not candidate.actual_type:
+                observation["unknown" if not candidate.category or not candidate.actual_type else "rejected"]+=1
+                self.ledger["candidate_checks"].append({"sku":candidate.sku,"source_role":source_role,"actual_category":candidate.category,"state":"UNVERIFIED" if not candidate.category or not candidate.actual_type else "REJECTED","reason":"RETRIEVAL_MISMATCH"})
+                continue
+            candidate=replace(candidate,role=slot.role_id)
+            assessment=assess_candidate(self.task,self.plan,slot,candidate)
+            self.ledger["candidate_checks"].append({"sku":candidate.sku,"variant":candidate.variant,"source_role":source_role,"role":slot.role_id,"assessment":assessment.record(),"facts":[asdict(f) for f in candidate.facts]})
+            if assessment.state!="ELIGIBLE":
+                observation["rejected" if assessment.state=="REJECTED" else "unknown"]+=1
+                continue
+            observation["eligible"]+=1
+            row=deepcopy(item)
+            row["category"]=candidate.category
+            # Keep the current proven variant sizes only. Existing size algorithm is still applied below.
+            if candidate.value("variant_sizes") is not None:row["sizes"]=candidate.value("variant_sizes")
+            self.pending[candidate.sku]=candidate
+            accepted.append(row)
+        self.save()
+        return accepted
+
+    async def search(self, marketplace, search_item, options):
+        try:
+            products=await marketplace.search_products(search_item.search_query,**options)
+        except Exception as error:
+            self.ledger["retrieval"].append({"role":search_item.category,"source_query_id":str(search_item.id),
+                "coverage":deepcopy(getattr(marketplace,"last_search_coverage",None)),"price_from":options.get("price_from"),
+                "price_to":options.get("price_to"),"retained_by_provider":0,"eligible":0,"rejected":0,"unknown":1,
+                "error":asdict(provider_outcome(error,"retrieval"))})
+            self.save()
+            raise
+        return self.select_cards(search_item,products,getattr(marketplace,"last_search_coverage",None),options)
+
+    def bind_saved(self,saved_products):
+        for p in saved_products:
+            candidate=self.pending.get(str(p.external_id))
+            if candidate is None:continue
+            candidate=replace(candidate,product_uuid=str(p.id))
+            previous=self.candidates.get(str(p.id))
+            # Duplicate source edges are different provenance, not different physical variants.
+            fields={fact.field for fact in candidate.facts} | ({fact.field for fact in previous.facts} if previous else set())
+            if previous and (previous.variant!=candidate.variant or previous.role!=candidate.role or any(previous.value(name)!=candidate.value(name) for name in fields)):
+                self.conflicting_ids.add(str(p.id))
+                self.ledger.setdefault("duplicate_conflicts",[]).append({"uuid":str(p.id),"first":previous.fingerprint,"second":candidate.fingerprint})
+            if not previous:self.candidates[str(p.id)]=candidate
+            edge={"generation_id":self.task.generation_id,"plan_id":self.plan.plan_id,"role_id":candidate.role,"source_query_id":candidate.source_query_id,"product_uuid":str(p.id),"sku":candidate.sku,"variant_id":candidate.variant,"category":candidate.category,"type":candidate.actual_type,"eligibility_ref":candidate.fingerprint}
+            if edge not in self.ledger["edges"]:self.ledger["edges"].append(edge)
+            if str(p.id) not in self.snapshots:
+                self.snapshots[str(p.id)]=SimpleNamespace(**{column.key:deepcopy(getattr(p,column.key)) for column in p.__table__.columns})
+        self.save()
+
+    def products(self):
+        return [p for key,p in self.snapshots.items() if key not in self.conflicting_ids]
+
+    def coverage(self):
+        rows=[]
+        for slot in self.plan.slots:
+            attempts=[a for a in self.ledger["retrieval"] if a["role"]==slot.role_id]
+            full=next((a for a in reversed(attempts) if a["price_from"] is None and a["price_to"] is None),None)
+            complete=bool(full and full["coverage"] and full["coverage"].get("complete"))
+            unknown=sum(a["unknown"]+(a["coverage"] or {}).get("unknown",0) for a in attempts)
+            rows.append(Coverage(slot.role_id,complete,(full["coverage"].get("proof") if complete else None),
+                sum(c.role==slot.role_id for key,c in self.candidates.items() if key not in self.conflicting_ids),
+                sum(a["rejected"]+(a["coverage"] or {}).get("rejected",0) for a in attempts),unknown,
+                sum(len((a["coverage"] or {}).get("pages",[])) for a in attempts),"verified_zero_total" if complete else "bounded_or_unverified"))
+        return rows
+
+    def no_candidates(self, reason="ROLE_MISSING",*,assembler=False):
+        coverage=self.coverage()
+        pools={s.role_id:[c for k,c in self.candidates.items() if c.role==s.role_id and k not in self.conflicting_ids] for s in self.plan.slots}
+        proof=exhaustion_proof(self.task,self.plan,coverage,pools)
+        self.ledger["coverage"]=[asdict(r) for r in coverage]
+        if any(r.unknown for r in coverage) or self.conflicting_ids:reason="ATTR_UNKNOWN"
+        elif not assembler and not proof:reason="SEARCH_LIMIT_BLOCKED"
+        self.stop(request_outcome(reason=reason,stage="assembler" if assembler else "retrieval",proof=proof))
+
+    def prepare_submission(self,products):
+        self.submitted={str(p.id):self.candidates[str(p.id)] for p in products if str(p.id) in self.candidates and str(p.id) not in self.conflicting_ids}
+        self.ledger["submitted"]=[{"uuid":key,**asdict(c),"fingerprint":c.fingerprint} for key,c in self.submitted.items()]
+        self.ledger["assembler"]={"input_count":len(self.submitted),"examined_subset":"unavailable", "coverage":[asdict(r) for r in self.coverage()]}
+        if {c.role for c in self.submitted.values()}!={s.role_id for s in self.plan.slots}:self.no_candidates()
+        self.save()
+
+    def validate_response(self,response,current_products):
+        current={}
+        for p in current_products:
+            key=str(p.id);original=self.submitted.get(key)
+            if original is None:continue
+            data={"external_id":p.external_id,"raw_data":p.raw_data,"price":p.price}
+            fresh=candidate_from_product(data,self.task,self.generation,original.source_role,original.source_query_id,p.id)
+            current[key]=replace(fresh,role=original.role)
+        results=[];ready=[]
+        for outfit in response.outfits:
+            result=check_final(self.task,self.plan,self.submitted,response.generation_id,outfit.items,current,str(outfit.rank))
+            results.append(result)
+            if result.state=="READY":ready.append(outfit)
+        self.ledger["final_checks"]=[asdict(r) for r in results]
+        self.ledger["assembler"]["response_generation_id"]=str(response.generation_id)
+        self.ledger["assembler"]["response_count"]=len(response.outfits)
+        self.ledger["assembler"]["response"]=response.model_dump(mode="json")
+        if not response.outfits:self.no_candidates("ASSEMBLER_COVERAGE_LIMIT",assembler=True)
+        outcome=request_outcome(final=results,reason="FINAL_CONSTRAINT_FAIL")
+        self.ledger["outcome"]=asdict(outcome)
+        self.save()
+        if not ready:self.stop(outcome)
+        return response.model_copy(update={"outfits":ready})

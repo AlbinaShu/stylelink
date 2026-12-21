@@ -75,11 +75,15 @@ _WHOLE_LINE = re.compile(
 )
 
 
+def mentioned_product_lines(text: str) -> set[str]:
+    return {line for line, pattern in _LINE_PATTERNS.items() if re.search(pattern, text, re.I)}
+
+
 def resolve_gender_target(profile_gender: str | None, user_prompt: str | None) -> GenderTarget:
     """Use existing profile/request only. Ambiguous different-wearer requests need clarification."""
     text = (user_prompt or "").casefold()
     profile = profile_gender if profile_gender in {"female", "male"} else None
-    explicit = {line for line, pattern in _LINE_PATTERNS.items() if re.search(pattern, text, re.I)}
+    explicit = mentioned_product_lines(text)
     if _OTHER_WEARER.search(text) or len(explicit) > 1:
         raise ProviderError("yandex_gender_target_conflict")
     if explicit:

@@ -107,6 +107,7 @@ class Generation(Base):
 
     error_code: Mapped[str | None] = mapped_column(String(80))
     error_details: Mapped[dict | None] = mapped_column(JSONB)
+    office_contract: Mapped[dict | None] = mapped_column(JSONB)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

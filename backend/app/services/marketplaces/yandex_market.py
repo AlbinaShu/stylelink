@@ -81,6 +81,7 @@ class YandexMarketMarketplace(MarketplaceService):
         search_limit: int = 20,
         max_search_pages: int = 1,
         gender_registry: YandexGenderRegistry | None = None,
+        office_contract_enabled: bool = False,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -94,6 +95,8 @@ class YandexMarketMarketplace(MarketplaceService):
         self._max_search_pages = max_search_pages
         self._size_registry = size_registry
         self._gender_registry = gender_registry
+        self._office_contract_enabled = office_contract_enabled
+        self.last_search_coverage = None
         self._allowed_brands = (
             None if allowed_brands is None
             else frozenset(normalize_brand(brand) for brand in allowed_brands)
@@ -929,6 +932,8 @@ class YandexMarketMarketplace(MarketplaceService):
             params["priceto"] = str(max(0, round(price_to)))
 
         filters = []
+        coverage = {"pages": [], "rejected": 0, "unknown": 0, "retained": 0, "complete": False, "reason": None}
+        self.last_search_coverage = coverage if self._office_contract_enabled else None
         if self._brand_filter_value is not None:
             filters.append(self._brand_filter_value)
 
@@ -948,6 +953,8 @@ class YandexMarketMarketplace(MarketplaceService):
                 size_filter = build_yandex_size_filter(self._size_registry, fallback_category, target_size)
                 if size_filter is None:
                     logger.warning("yandex_size_filter_unmapped category=%s size=%s", fallback_category, target_size)
+                    coverage["reason"] = "size_mapping_unavailable"
+                    coverage["unknown"] += 1
                     return []
                 filters.append(size_filter)
 
@@ -982,6 +989,7 @@ class YandexMarketMarketplace(MarketplaceService):
                                 product.get("external_id"), status, target_gender, evidence,
                                 self._gender_registry.version)
                     if status != "PASS":
+                        coverage["unknown" if status == "UNVERIFIED" else "rejected"] += 1
                         return None
                 elif self._gender_registry is not None:
                     product.setdefault("raw_data", {})["gender_evidence"] = {
@@ -996,7 +1004,13 @@ class YandexMarketMarketplace(MarketplaceService):
                         or not isinstance(brand, str)
                         or normalize_brand(brand) not in self._allowed_brands
                     ):
+                        coverage["rejected" if brand and product["raw_data"]["brand_source"] == "json_ld" else "unknown"] += 1
                         return None
+
+                if self._office_contract_enabled:
+                    from app.services.office.market_evidence import capture_card_facts
+
+                    product.setdefault("raw_data", {})["office_facts"] = capture_card_facts(card_html, product)
 
                 # Если категория не распознана по названию карточки,
                 # используем категорию поискового элемента,
@@ -1022,6 +1036,7 @@ class YandexMarketMarketplace(MarketplaceService):
                     product.get(field) is None
                     for field in required_fields
                 ):
+                    coverage["unknown"] += 1
                     return None
 
                 # Размеры пока сохраняем обязательными:
@@ -1029,6 +1044,7 @@ class YandexMarketMarketplace(MarketplaceService):
                 sizes = product.get("sizes") or []
 
                 if not sizes:
+                    coverage["unknown"] += 1
                     return None
 
                 # Один размер может встречаться у нескольких OSKU
@@ -1050,6 +1066,7 @@ class YandexMarketMarketplace(MarketplaceService):
                 if gender_filter is not None:
                     gender_checks["UNVERIFIED"] += 1
                     logger.info("yandex_gender_card status=UNVERIFIED reason=card_unavailable url=%s", url)
+                coverage["unknown"] += 1
                 return None
 
         pattern = re.compile(r'href="([^"]*/card/[^"]*/\d+(?:\?[^"]*)?)"')
@@ -1067,6 +1084,7 @@ class YandexMarketMarketplace(MarketplaceService):
                             fallback_category, self._gender_registry.version, page_params)
             search_html = await self._get_html(self.SEARCH_URL, params=page_params)
             page_info = self._search_page_info(search_html)
+            coverage["pages"].append({"page": current_page, **page_info})
             if gender_filter is not None:
                 expected = set(gender_filter.split(":", 1)[1].split(","))
                 required = self._gender_registry.values[target_gender]
@@ -1082,6 +1100,7 @@ class YandexMarketMarketplace(MarketplaceService):
                 logger.info("yandex_gender_filter_response page=%s expected=%s snapshots=%s omitted=%s verified=%s",
                             current_page, sorted(expected), snapshots, omitted, verified)
                 if not verified:
+                    coverage["reason"] = "filter_unverified"
                     raise ProviderError("yandex_gender_filter_unverified")
             new_urls = []
             for href in pattern.findall(html.unescape(search_html)):
@@ -1124,9 +1143,18 @@ class YandexMarketMarketplace(MarketplaceService):
             logger.info("yandex_gender_completed target=%s category=%s checks=%s reason=%s",
                         target_gender, fallback_category, gender_checks, reason)
             if not products and gender_checks["UNVERIFIED"]:
+                coverage["reason"] = "gender_evidence_unknown"
                 raise ProviderError("yandex_gender_evidence_unknown")
             if not products and page_info.get("hasNextPage") is not False and page_info.get("total") != 0:
+                coverage["reason"] = "bounded_search"
                 raise ProviderError("yandex_gender_search_incomplete")
+        coverage["retained"] = len(products)
+        coverage["reason"] = reason
+        # Only an explicitly verified empty scope can be considered exhaustive here. A nonzero
+        # SERP may contain unseen or duplicate premium offers even if hasNextPage is false.
+        coverage["complete"] = bool(gender_filter and page_info.get("total") == 0 and not seen_urls and not coverage["unknown"])
+        if coverage["complete"]:
+            coverage["proof"] = "verified_zero_total"
         logger.info("yandex_search_completed accepted=%s target=%s attempted=%s reason=%s",
                     len(products), self._search_limit, attempted, reason)
         return products

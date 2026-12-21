@@ -1,0 +1,168 @@
+"""Exercise the actual GenerationPipeline opt-in branch without external calls."""
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+
+from app.models.generation import Generation
+from app.models.user import User
+from app.models.outfit import Outfit
+from app.schemas.fashion_clip import FashionClipResponse, FashionClipOutfit, FashionClipOutfitItem
+from app.schemas.size_shift import SizeShiftResponse
+from app.services import generation_pipeline as pipeline
+from app.services.gigachat import GigaChatService, SEARCH_ITEMS_SYSTEM_PROMPT
+from app.services.office.context import build_task
+from app.services.office.plan import validate_plan
+from app.services.office.contracts import OfficeBlocked
+from app.services.office.runtime import OfficeRuntime
+from app.services.marketplaces.providers import NoReviews
+from test_office_v013_regression import generation, split, candidate, plan
+
+
+def configure(monkeypatch, db, variant="B"):
+    @asynccontextmanager
+    async def session():
+        yield db
+    monkeypatch.setattr(pipeline,"AsyncSessionLocal",session)
+    for key,val in dict(office_v013_enabled=True,office_v013_prompt_variant=variant,catalog_provider="yandex_market",
+                        yandex_brand_filter_enabled=True,yandex_size_filter_enabled=True,yandex_gender_filter_enabled=True).items():
+        monkeypatch.setattr(pipeline.settings,key,val)
+
+
+async def make_generation(db,prompt="офис",**kwargs):
+    user=User(email=f"{uuid4()}@example.invalid",password_hash="synthetic")
+    db.add(user);await db.flush()
+    values=dict(user_id=user.id,gender="female",budget=30,chest=108,waist=92,hips=116,shoe_size=39,
+                height=168,weight=86,prompt=prompt,occasion="office",season="spring-autumn",style="casual",status="created")
+    row=Generation(**{**values,**kwargs});db.add(row);await db.commit();return row
+
+
+def test_common_prompt_builder_preserves_same_effective_context_and_original_wearer():
+    g=generation("мужской комплект для себя")
+    t=build_task(g,opposite_size_applicable=True)
+    builder=GigaChatService.__new__(GigaChatService)
+    a=builder.build_office_prompt(g,t,"A");b=builder.build_office_prompt(g,t,"B")
+    assert a.split("Данные пользователя:")[1]==b.split("Данные пользователя:")[1]
+    assert "Пол: male" in a and "исходный пол носителя: female" in b
+    assert g.gender=="female" and "G09." in b and SEARCH_ITEMS_SYSTEM_PROMPT in a
+    assert "Q02" not in a.split("Данные пользователя:")[1]
+
+
+def test_raw_sdk_parse_exception_not_reconstructed_or_logged():
+    g=generation();t=build_task(g)
+    service=GigaChatService.__new__(GigaChatService)
+    service.client=SimpleNamespace(chat_parse=Mock(side_effect=ValueError("private prompt height 168")))
+    result=service.generate_office_plan(g,t,"B")
+    assert result.reason_code=="PARSE_INVALID" and result.parsed_raw is None and not result.allow_http
+    assert "168" not in str(result.record())
+
+
+@pytest.mark.asyncio
+async def test_precheck_blocks_other_wearer_before_planner_and_catalog(db,monkeypatch):
+    configure(monkeypatch,db)
+    g=await make_generation(db,prompt="образ для сестры")
+    planner=Mock();monkeypatch.setattr(pipeline,"GigaChatService",planner)
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code=="WEARER_DATA_MISSING"
+    planner.assert_not_called();catalog.search_products.assert_not_awaited()
+    assert g.office_contract["outcome"]["request_state"]=="NEED_INFO"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_invalid_raw_plan_stops_before_search_for_both_variants(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db)
+    def generate(g,t,v):
+        rows=split();rows[1]["search_query"]="мужские брюки рост 168 см"
+        return validate_plan({"items":rows},t)
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=generate))
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked):
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    catalog.search_products.assert_not_awaited()
+    assert g.office_contract["plan"]["raw_status"]=="FAIL"
+    assert g.office_contract["plan"]["parsed_raw"]["redacted"] is True
+    assert "168" not in str(g.office_contract["plan"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_common_price_fallback_keeps_line_size_and_proven_empty(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant);g=await make_generation(db)
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":True,"proof":"verified_zero_total","pages":[{"total":0}],"unknown":0,"rejected":0})
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.request_state=="NO_MATCH"
+    assert catalog.search_products.await_count==12
+    assert all(q.kwargs["target_gender"]=="female" and q.kwargs["target_size"] for q in catalog.search_products.await_args_list)
+    assert sum("price_from" not in q.kwargs for q in catalog.search_products.await_args_list)==3
+    assert len(g.office_contract["retrieval"])==12
+
+
+@pytest.mark.asyncio
+async def test_unmapped_size_stops_role_without_interpreting_empty_as_exhaustion(db,monkeypatch):
+    configure(monkeypatch,db);g=await make_generation(db)
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"reason":"size_mapping_unavailable","complete":False,"unknown":1})
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code=="INTEGRATION_BLOCKED"
+    assert catalog.search_products.await_count==1
+
+
+@pytest.mark.asyncio
+async def test_stale_persisted_plan_without_current_manifest_blocks_before_catalog(db,monkeypatch):
+    from app.models.generation_search_item import GenerationSearchItem
+    configure(monkeypatch,db);g=await make_generation(db)
+    db.add(GenerationSearchItem(generation_id=g.id,category="top",item_type="рубашка",search_query="рубашка"));await db.commit()
+    planner=Mock();monkeypatch.setattr(pipeline,"GigaChatService",planner)
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code=="PLAN_INVALID"
+    planner.assert_not_called();catalog.search_products.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("empty",[False,True])
+async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty):
+    configure(monkeypatch,db);g=await make_generation(db)
+    t=build_task(g);manifest=plan(t)
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
+    by_role={s.role_id:s for s in manifest.slots}
+    async def search(query,**kw):
+        category=kw["fallback_category"];slot=by_role[category];sku={"top":101,"bottom":102,"shoes":103}[category]
+        size=kw["target_size"]
+        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]})
+        return [{"marketplace":"yandex_market","external_id":sku,"name":query,"category":category,"price":8,"sizes":[size],
+                 "image_url":"https://example.invalid/photo","product_url":f"https://market.yandex.ru/card/item/{sku}",
+                 "brand":"test","raw_data":{"office_facts":[f.__dict__ for f in c.facts]}}]
+    catalog=SimpleNamespace(search_products=AsyncMock(side_effect=search),last_search_coverage={"complete":False,"pages":[{"total":100}],"unknown":0,"rejected":0})
+    captured=[]
+    async def ml(request):
+        captured.append(request)
+        if empty:return FashionClipResponse(generation_id=request.generation_id,outfits=[])
+        actual=[FashionClipOutfitItem(product_id=p.product_id,category=p.category,position=i) for i,p in enumerate(request.products,1)]
+        return FashionClipResponse(generation_id=request.generation_id,outfits=[FashionClipOutfit(rank=1,items=actual),FashionClipOutfit(rank=2,items=actual[:2])])
+    monkeypatch.setattr(pipeline,"FashionClipClient",lambda:SimpleNamespace(create_outfits=ml))
+    async def shift(req):return SizeShiftResponse(generation_id=req.generation_id,predictions=[])
+    monkeypatch.setattr(pipeline,"SizeShiftClient",lambda:SimpleNamespace(predict=shift))
+    if empty:
+        with pytest.raises(OfficeBlocked) as e:await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+        assert e.value.outcome.reason_code=="ASSEMBLER_COVERAGE_LIMIT"
+        assert e.value.outcome.request_state=="NEED_INFO"
+    else:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+        assert g.status=="completed"
+        assert len((await db.scalars(select(Outfit).where(Outfit.generation_id==g.id))).all())==1
+        assert g.office_contract["outcome"]["request_state"]=="READY"
+        assert [r["state"] for r in g.office_contract["final_checks"]]==["READY","INVALID"]
+    assert len(captured)==1 and set(captured[0].required_categories)=={"top","bottom","shoes"}
+    assert len(g.office_contract["submitted"])==3

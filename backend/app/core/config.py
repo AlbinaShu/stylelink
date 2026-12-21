@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     yandex_size_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_size_registry.json"
     yandex_gender_filter_enabled: bool = False
     yandex_gender_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_gender_registry.json"
+    office_v013_enabled: bool = False
+    office_v013_prompt_variant: Literal["A", "B"] = "B"
     yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
     yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
     yandex_search_max_pages: int = Field(default=3, ge=1, le=5)

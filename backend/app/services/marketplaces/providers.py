@@ -488,6 +488,7 @@ class ProviderRegistry:
                 allowed_brands=allowed_brands,
                 size_registry=size_registry,
                 gender_registry=gender_registry,
+                office_contract_enabled=s.catalog_provider == "yandex_market" and s.office_v013_enabled,
                 min_request_interval_seconds=s.yandex_request_interval_seconds,
                 max_request_interval_seconds=s.yandex_request_interval_max_seconds,
                 search_limit=s.marketplace_search_limit,

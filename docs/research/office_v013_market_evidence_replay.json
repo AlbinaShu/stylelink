@@ -1,0 +1,677 @@
+[
+  {
+    "case": "female_dress_card",
+    "sku": "5986363740",
+    "sha256": "6b5f41f109cb2810c4fded2706afe1b5ff5db67f5912f5590972bc1c29ff8009",
+    "gender_status": "UNVERIFIED",
+    "facts": [
+      {
+        "field": "variant_identity",
+        "value": true,
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "price",
+        "value": 1733,
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "currency",
+        "value": "RUB",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "stock",
+        "value": true,
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "O'STIN",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "category",
+        "value": "dress",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "item_type",
+        "value": "dress",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "O'STIN",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "color",
+        "value": "темно-коричневый",
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_include",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": 96.0
+                },
+                {
+                  "fiber": "elastane",
+                  "percent": 4.0
+                }
+              ],
+              "complete": true
+            },
+            {
+              "part": "lining",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": null
+                }
+              ],
+              "complete": false
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_exclude",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": 96.0
+                },
+                {
+                  "fiber": "elastane",
+                  "percent": 4.0
+                }
+              ],
+              "complete": true
+            },
+            {
+              "part": "lining",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": null
+                }
+              ],
+              "complete": false
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "variant_sizes",
+        "value": [
+          "48"
+        ],
+        "sku": "5986363740",
+        "variant": "5986363740",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/platye-trikotazhnoye-dlya-zhenshchin-ostin-owwt01004co02-t8-temno-korichnevyy-l-ru-48/5986363740",
+        "checked_at": "2026-12-21T08:34:34.350143+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      }
+    ],
+    "missing_core_fields": [
+      "fee",
+      "unit_contents"
+    ]
+  },
+  {
+    "case": "female_top_card",
+    "sku": "5986518148",
+    "sha256": "8f923cd4d8ec9c788d4ab58b333ccdf9386f64822a073087fb86df5c9540ff18",
+    "gender_status": "PASS",
+    "facts": [
+      {
+        "field": "variant_identity",
+        "value": true,
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "price",
+        "value": 1443,
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "currency",
+        "value": "RUB",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "stock",
+        "value": true,
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "O'STIN",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "category",
+        "value": "top",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "item_type",
+        "value": "shirt",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "product_line",
+        "value": "female",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "policy_filter",
+        "value": true,
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "policy_log",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "O'STIN",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "color",
+        "value": "белый",
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_include",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "cotton",
+                  "percent": 100.0
+                }
+              ],
+              "complete": true
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_exclude",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "cotton",
+                  "percent": 100.0
+                }
+              ],
+              "complete": true
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "variant_sizes",
+        "value": [
+          "42"
+        ],
+        "sku": "5986518148",
+        "variant": "5986518148",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/bluzka-dlya-zhenshchin-ostin-owws01000co02-00-belyy-xs-ru-42/5986518148",
+        "checked_at": "2026-12-21T08:34:34.433001+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      }
+    ],
+    "missing_core_fields": [
+      "fee",
+      "unit_contents"
+    ]
+  },
+  {
+    "case": "male_shoes_card",
+    "sku": "103569167298",
+    "sha256": "0e88cf296e06a7e783c241a96932959651253691a0860968b66eb029adf20862",
+    "gender_status": "PASS",
+    "facts": [
+      {
+        "field": "product_line",
+        "value": "male",
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "policy_filter",
+        "value": true,
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "policy_log",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "KANZLER",
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "color",
+        "value": "коричневый",
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_include",
+        "value": {
+          "parts": [
+            {
+              "part": "lining",
+              "fibers": [],
+              "complete": false
+            }
+          ],
+          "complete": false
+        },
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_exclude",
+        "value": {
+          "parts": [
+            {
+              "part": "lining",
+              "fibers": [],
+              "complete": false
+            }
+          ],
+          "complete": false
+        },
+        "sku": "103569167298",
+        "variant": "103569167298",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/lofery-4s-s42wt-1002-23-korichnevyy-oranzhevyy-razmer-42/103569167298",
+        "checked_at": "2026-12-21T08:34:34.512162+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      }
+    ],
+    "missing_core_fields": [
+      "category",
+      "currency",
+      "fee",
+      "item_type",
+      "price",
+      "stock",
+      "unit_contents",
+      "variant_identity",
+      "variant_sizes"
+    ]
+  },
+  {
+    "case": "male_top_card",
+    "sku": "5594477632",
+    "sha256": "d64cc9f015d4d9566dac0a621c2c46e8f442d25ab63ed41ec2423dd66b48cfc5",
+    "gender_status": "UNVERIFIED",
+    "facts": [
+      {
+        "field": "variant_identity",
+        "value": true,
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "price",
+        "value": 875,
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "currency",
+        "value": "RUB",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "stock",
+        "value": true,
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "MADISON HILL",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "category",
+        "value": "top",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "item_type",
+        "value": "shirt",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "brand",
+        "value": "MADISON HILL",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "color",
+        "value": "белый",
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_include",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": 100.0
+                }
+              ],
+              "complete": true
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "material_exclude",
+        "value": {
+          "parts": [
+            {
+              "part": "main",
+              "fibers": [
+                {
+                  "fiber": "polyester",
+                  "percent": 100.0
+                }
+              ],
+              "complete": true
+            }
+          ],
+          "complete": false
+        },
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_card",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      },
+      {
+        "field": "variant_sizes",
+        "value": [
+          "48"
+        ],
+        "sku": "5594477632",
+        "variant": "5594477632",
+        "source_kind": "structured_variant",
+        "source_ref": "https://market.yandex.ru/card/rubashka-oversayz-pryamaya-s-korotkim-rukavom/5594477632",
+        "checked_at": "2026-12-21T08:34:34.584945+00:00",
+        "source_version": "office-v0.1.3",
+        "state": "VERIFIED"
+      }
+    ],
+    "missing_core_fields": [
+      "fee",
+      "unit_contents"
+    ]
+  }
+]

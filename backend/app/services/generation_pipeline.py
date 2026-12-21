@@ -228,6 +228,14 @@ class GenerationPipeline:
             async with AsyncSessionLocal() as db:
                 generation = await db.get(Generation, generation_id)
                 if generation is not None and generation.status != "completed":
+                    if settings.office_v013_enabled and generation.error_code is None:
+                        from dataclasses import asdict
+                        from app.services.office.contracts import CONTRACT_VERSION, OfficeBlocked
+                        from app.services.office.runtime import provider_outcome
+
+                        outcome = provider_outcome(error,"precheck")
+                        generation.office_contract = {**(generation.office_contract or {}),"version":CONTRACT_VERSION,"outcome":asdict(outcome)}
+                        generation.error_code = failure_for_exception(OfficeBlocked(outcome), generation.status)
                     if generation.error_code is None:
                         generation.error_code = failure_for_exception(error, generation.status)
                     generation.status = "failed"
@@ -237,6 +245,7 @@ class GenerationPipeline:
     async def _run(self, generation_id: UUID, providers) -> None:
         async with AsyncSessionLocal() as db:
             generation = None
+            office = None
             failure_context = {}
             search_statistics = {}
 
@@ -273,7 +282,15 @@ class GenerationPipeline:
                 profile = profile_result.scalar_one_or_none()
 
                 gender_target = None
-                if settings.catalog_provider == "yandex_market" and settings.yandex_gender_filter_enabled:
+                if settings.office_v013_enabled:
+                    from app.services.office.runtime import OfficeRuntime
+                    from app.services.marketplaces.yandex_gender_registry import GenderTarget
+
+                    office = OfficeRuntime(generation, profile, settings)
+                    if office.precheck:
+                        office.stop(office.precheck)
+                    gender_target = GenderTarget(office.task.target_line, office.task.line_source)
+                elif settings.catalog_provider == "yandex_market" and settings.yandex_gender_filter_enabled:
                     from app.services.marketplaces.yandex_gender_registry import resolve_gender_target
 
                     gender_target = resolve_gender_target(
@@ -287,12 +304,36 @@ class GenerationPipeline:
                 generation.status = "generating_queries"
                 await db.commit()
 
-                gigachat = GigaChatService()
-
                 existing = await db.execute(select(GenerationSearchItem).where(
                     GenerationSearchItem.generation_id == generation.id))
                 search_items = list(existing.scalars().all())
-                if not search_items:
+                if office is not None:
+                    from app.services.office.plan import check_persisted_plan
+                    from app.services.office.contracts import blocked
+
+                    if search_items:
+                        saved_record = generation.office_contract or {}
+                        saved_manifest = saved_record.get("plan", {}).get("manifest") or {}
+                        order = {slot["category"]: index for index, slot in enumerate(saved_manifest.get("slots", []))}
+                        search_items.sort(key=lambda row: order.get(row.category, len(order)))
+                        validation = check_persisted_plan(office.task, search_items, saved_record)
+                        if validation is None or saved_record.get("prompt_variant") != office.variant:
+                            office.ledger["previous_plan_ref"] = saved_manifest.get("plan_id")
+                            office.stop(blocked("PLAN_INVALID", "plan", refs=("stale_persisted_plan",)))
+                    else:
+                        validation = await asyncio.to_thread(GigaChatService().generate_office_plan, generation, office.task, office.variant)
+                    office.accept_plan(validation)
+                    if len(validation.effective.items) > settings.marketplace_max_searches:
+                        office.stop(blocked("UNSUPPORTED_SCOPE", "plan", refs=("search_item_limit",)))
+                    if not search_items:
+                        for item in validation.effective.items:
+                            search_item = GenerationSearchItem(generation_id=generation.id, item_type=item.item_type,
+                                category=item.category, search_query=item.search_query)
+                            db.add(search_item)
+                            search_items.append(search_item)
+                        await db.flush()
+                elif not search_items:
+                    gigachat = GigaChatService()
                     generated_items = await asyncio.to_thread(
                         gigachat.generate_search_items, generation)
                     seen_queries = set()
@@ -310,8 +351,12 @@ class GenerationPipeline:
                 if not search_items:
                     raise ProviderError("empty_search_plan")
                 for search_item in search_items:
-                    logger.info("generation_search_plan generation_id=%s category=%s query=%r",
-                                generation.id, search_item.category, search_item.search_query)
+                    if office is not None:
+                        logger.info("office_search_plan generation_id=%s category=%s plan=%s",
+                                    generation.id, search_item.category, office.plan.plan_id)
+                    else:
+                        logger.info("generation_search_plan generation_id=%s category=%s query=%r",
+                                    generation.id, search_item.category, search_item.search_query)
 
                 # -------------------------------------------------
                 # 2. Ищем товары через выбранного провайдера
@@ -406,13 +451,24 @@ class GenerationPipeline:
                                 shoe_size=getattr(generation, "shoe_size", None),
                             )
                             search_options["target_size"] = target_size
-                            diagnostic(
-                                "yandex_search_size_target",
-                                generation_id=generation_id,
-                                category=search_item.category,
-                                target_size=target_size,
-                                allowed_sizes=SizeRecommendationService.search_sizes(target_size, search_item.category),
-                            )
+                            if office is not None and target_size is None and search_item.category != "accessory":
+                                office.stop(blocked("ATTR_UNKNOWN", "precheck", missing=(f"size:{search_item.category}",), origin="user"))
+                            if office is not None:
+                                diagnostic("yandex_search_size_target",generation_id=generation_id,category=search_item.category,target_known=target_size is not None)
+                            else:
+                                diagnostic(
+                                    "yandex_search_size_target",
+                                    generation_id=generation_id,
+                                    category=search_item.category,
+                                    target_size=target_size,
+                                    allowed_sizes=SizeRecommendationService.search_sizes(target_size, search_item.category),
+                                )
+
+                        async def search_with_context(**price_options):
+                            options = {**search_options, **price_options}
+                            if office is not None:
+                                return await office.search(marketplace, search_item, options)
+                            return await marketplace.search_products(search_item.search_query, **options)
 
                         if target_price is not None:
                             # Ступенчато расширяем только нижнюю границу.
@@ -427,14 +483,7 @@ class GenerationPipeline:
                             )
 
                             for price_from in price_from_steps:
-                                products = (
-                                    await marketplace.search_products(
-                                        search_item.search_query,
-                                        price_from=price_from,
-                                        price_to=price_to,
-                                        **search_options,
-                                    )
-                                )
+                                products = await search_with_context(price_from=price_from, price_to=price_to)
 
                                 if products:
                                     break
@@ -445,10 +494,7 @@ class GenerationPipeline:
                         if not products and (
                             target_price is None or settings.catalog_provider == "yandex_market"
                         ):
-                            products = await marketplace.search_products(
-                                search_item.search_query,
-                                **search_options,
-                            )
+                            products = await search_with_context()
 
                         # A manual retry must not include stale candidates from an earlier attempt.
                         await db.execute(delete(GenerationSearchItemProduct).where(
@@ -458,6 +504,8 @@ class GenerationPipeline:
                             search_item=search_item,
                             products=products,
                         )
+                        if office is not None:
+                            office.bind_saved(saved_products)
 
                         if settings.catalog_provider == "bhapi_wb":
                             for product in saved_products:
@@ -500,7 +548,7 @@ class GenerationPipeline:
                     )
                 )
 
-                found_products = (
+                found_products = office.products() if office is not None else (
                     list(regional_products.values())
                     if settings.catalog_provider == "bhapi_wb"
                     else list(products_result.scalars().all())
@@ -547,6 +595,8 @@ class GenerationPipeline:
                 )
 
                 if not unique_products:
+                    if office is not None:
+                        office.no_candidates()
                     diagnostic(
                         "generation_empty",
                         generation_id=generation_id,
@@ -665,6 +715,8 @@ class GenerationPipeline:
                 )
 
                 if not size_checked_products:
+                    if office is not None:
+                        office.no_candidates()
                     failure_context["missing"] = list(dict.fromkeys(product.category for product in unique_products))
                     raise ProviderError(
                         "no_products_with_compatible_sizes"
@@ -690,6 +742,8 @@ class GenerationPipeline:
                 )
 
                 if not unique_products:
+                    if office is not None:
+                        office.no_candidates("ASSEMBLER_COVERAGE_LIMIT", assembler=True)
                     raise ProviderError(
                         "no_style_compatible_products"
                     )
@@ -712,6 +766,10 @@ class GenerationPipeline:
                     if report["reason"]:
                         failure_context = report
                         raise ProviderError(report["reason"])
+
+                if office is not None:
+                    office.prepare_submission(unique_products)
+                    await db.commit()
 
                 fashion_clip_products = [
                     FashionClipProduct(
@@ -737,7 +795,7 @@ class GenerationPipeline:
                     products=fashion_clip_products,
                     outfit_count=settings.outfit_count,
                     required_categories=(list(dict.fromkeys(item.category for item in search_items))
-                                         if settings.catalog_provider != 'yandex_market' else None),
+                                         if office is not None or settings.catalog_provider != 'yandex_market' else None),
                 )
 
                 # -------------------------------------------------
@@ -751,6 +809,10 @@ class GenerationPipeline:
                         fashion_clip_request
                     )
                 )
+
+                if office is not None:
+                    rows = await db.execute(select(Product).where(Product.id.in_([p.id for p in unique_products])).execution_options(populate_existing=True))
+                    fashion_clip_response = office.validate_response(fashion_clip_response, list(rows.scalars().all()))
 
                 # Защита от ответа не для нашей Generation.
                 if (
@@ -824,7 +886,7 @@ class GenerationPipeline:
                     if len({item.product_id for item in candidate.items}) != len(candidate.items):
                         raise RuntimeError("ML returned duplicate products")
                     candidate_ids = {item.product_id for item in candidate.items}
-                    if used_outfit_product_ids & candidate_ids:
+                    if office is None and used_outfit_product_ids & candidate_ids:
                         raise RuntimeError("ML reused products across outfits")
                     used_outfit_product_ids.update(candidate_ids)
                     if any(item.category != products_by_id[item.product_id].category
@@ -832,7 +894,7 @@ class GenerationPipeline:
                         raise RuntimeError("ML returned a wrong product category")
                     if required_categories and {products_by_id[item.product_id].category for item in candidate.items} != required_categories:
                         raise RuntimeError("ML returned an incomplete outfit")
-                    if generation.budget is not None and sum(
+                    if office is None and generation.budget is not None and sum(
                         float(products_by_id[item.product_id].price or 0)
                         for item in candidate.items
                     ) > generation.budget:
@@ -1122,10 +1184,17 @@ class GenerationPipeline:
             except Exception as error:
                 stage = generation.__dict__.get("status") if generation is not None else None
                 error_code = failure_for_exception(error, stage)
-                logger.exception(
-                    "generation_failed generation_id=%s",
-                    generation_id,
-                )
+                if office is not None:
+                    from dataclasses import asdict
+                    from app.services.office.runtime import provider_outcome
+                    from app.services.office.contracts import OfficeBlocked
+
+                    outcome = error.outcome if isinstance(error, OfficeBlocked) else provider_outcome(error, stage or "precheck")
+                    office.ledger["outcome"] = asdict(outcome)
+                    error_code = failure_for_exception(OfficeBlocked(outcome), stage)
+                    logger.info("office_generation_blocked generation_id=%s state=%s reason=%s",generation_id,outcome.request_state,outcome.reason_code)
+                else:
+                    logger.exception("generation_failed generation_id=%s", generation_id)
                 await db.rollback()
 
                 result = await db.execute(
@@ -1140,6 +1209,8 @@ class GenerationPipeline:
                     generation.status = "failed"
                     generation.error_code = error_code
                     generation.error_details = safe_details(failure_context)
+                    if office is not None:
+                        generation.office_contract = deepcopy(office.ledger)
                     await db.commit()
 
                 raise
