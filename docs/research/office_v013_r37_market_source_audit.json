@@ -1,0 +1,502 @@
+{
+  "date_msk": "2026-12-21",
+  "scope": "offline inspection of four existing H2 HTML files, no network requests, no runtime evidence promotion",
+  "source_fixture": "backend/tests/fixtures/office_v013_gender_delta.json",
+  "market_region_binding": "Page state indicates Krasnodar regionId 35; specific delivery destination and complete cart quote were not established.",
+  "cards": [
+    {
+      "file": "female_dress_card.html",
+      "sha256": "6b5f41f109cb2810c4fded2706afe1b5ff5db67f5912f5590972bc1c29ff8009",
+      "card_osku": "5986363740",
+      "jsonld_offers": [
+        {
+          "product_sku": "5986363740",
+          "offer_url_sku": "5986363740",
+          "price": 1733,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "sku_match": true,
+      "sku_bound_variant_sizes": [
+        "48"
+      ],
+      "unit_attribute_candidates": [],
+      "selected_attributes": [
+        {
+          "name": "Артикул Маркета",
+          "value": "5986363740"
+        },
+        {
+          "name": "Бренд",
+          "value": "O'STIN"
+        },
+        {
+          "name": "Состав материала",
+          "value": "Полиэстер 96%, Эластан 4%"
+        },
+        {
+          "name": "Материал подкладки",
+          "value": "полиэстер"
+        },
+        {
+          "name": "Длина",
+          "value": "миди"
+        },
+        {
+          "name": "Силуэт",
+          "value": "полуприлегающий"
+        },
+        {
+          "name": "Стиль",
+          "value": "повседневный"
+        },
+        {
+          "name": "GTIN",
+          "value": "2999014564425, 4630515935571"
+        }
+      ],
+      "size_table_widget": [
+        {
+          "composeId": "7224436964258793781",
+          "row_count": 5,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "matches_price_composeId": true
+        }
+      ],
+      "shop_widget_osku": [
+        "5986363740"
+      ],
+      "delivery_console": [
+        {
+          "configType": "MAIN_DO",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        },
+        {
+          "configType": "EASY_KM",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        }
+      ],
+      "delivery_named_field_occurrences": {
+        "deliveryPrice": 2,
+        "shippingPrice": 0,
+        "deliveryCost": 0,
+        "shippingDetails": 0
+      },
+      "mandatory_fee_verified": false,
+      "unit_contents_verified": false,
+      "delivery_display_quotes": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        }
+      ],
+      "observed_region_context": {
+        "region_name_krasnodar": true,
+        "regionId_35": true,
+        "selected_delivery_type_region": true,
+        "address_prompt_present": true
+      }
+    },
+    {
+      "file": "female_top_card.html",
+      "sha256": "8f923cd4d8ec9c788d4ab58b333ccdf9386f64822a073087fb86df5c9540ff18",
+      "card_osku": "5986518148",
+      "jsonld_offers": [
+        {
+          "product_sku": "5986518148",
+          "offer_url_sku": "5986518148",
+          "price": 1443,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "sku_match": true,
+      "sku_bound_variant_sizes": [
+        "42"
+      ],
+      "unit_attribute_candidates": [],
+      "selected_attributes": [
+        {
+          "name": "Артикул Маркета",
+          "value": "5986518148"
+        },
+        {
+          "name": "Бренд",
+          "value": "O'STIN"
+        },
+        {
+          "name": "Пол",
+          "value": "женский"
+        },
+        {
+          "name": "Состав материала",
+          "value": "Хлопок 100%"
+        },
+        {
+          "name": "Силуэт",
+          "value": "полуприлегающий"
+        },
+        {
+          "name": "Длина",
+          "value": "удлиненная"
+        },
+        {
+          "name": "Стиль",
+          "value": "повседневный"
+        },
+        {
+          "name": "GTIN",
+          "value": "2999014659275, 4630515945266"
+        }
+      ],
+      "size_table_widget": [
+        {
+          "composeId": "14278926402107778902",
+          "row_count": 5,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "matches_price_composeId": true
+        }
+      ],
+      "shop_widget_osku": [
+        "5986518148"
+      ],
+      "delivery_console": [
+        {
+          "configType": "MAIN_DO",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        },
+        {
+          "configType": "EASY_KM",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        }
+      ],
+      "delivery_named_field_occurrences": {
+        "deliveryPrice": 2,
+        "shippingPrice": 0,
+        "deliveryCost": 0,
+        "shippingDetails": 0
+      },
+      "mandatory_fee_verified": false,
+      "unit_contents_verified": false,
+      "delivery_display_quotes": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        }
+      ],
+      "observed_region_context": {
+        "region_name_krasnodar": true,
+        "regionId_35": true,
+        "selected_delivery_type_region": true,
+        "address_prompt_present": true
+      }
+    },
+    {
+      "file": "male_shoes_card.html",
+      "sha256": "0e88cf296e06a7e783c241a96932959651253691a0860968b66eb029adf20862",
+      "card_osku": "103569167298",
+      "jsonld_offers": [
+        {
+          "product_sku": "103647270503",
+          "offer_url_sku": "103569167298",
+          "price": 5462,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "sku_match": false,
+      "sku_bound_variant_sizes": [
+        "41"
+      ],
+      "unit_attribute_candidates": [],
+      "selected_attributes": [
+        {
+          "name": "Артикул Маркета",
+          "value": "103569167298"
+        },
+        {
+          "name": "Бренд",
+          "value": "KANZLER"
+        },
+        {
+          "name": "Пол",
+          "value": "мужской"
+        },
+        {
+          "name": "Материал подкладки",
+          "value": "натуральная кожа"
+        },
+        {
+          "name": "GTIN",
+          "value": "4610255663118"
+        }
+      ],
+      "size_table_widget": [
+        {
+          "composeId": "15043553085121347404",
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "US",
+            "UK",
+            "EU",
+            "Длина стопы"
+          ],
+          "matches_price_composeId": true
+        }
+      ],
+      "shop_widget_osku": [
+        "103569167298"
+      ],
+      "delivery_console": [
+        {
+          "configType": "MAIN_DO",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        },
+        {
+          "configType": "EASY_KM",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        }
+      ],
+      "delivery_named_field_occurrences": {
+        "deliveryPrice": 2,
+        "shippingPrice": 0,
+        "deliveryCost": 0,
+        "shippingDetails": 0
+      },
+      "mandatory_fee_verified": false,
+      "unit_contents_verified": false,
+      "delivery_display_quotes": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        }
+      ],
+      "observed_region_context": {
+        "region_name_krasnodar": true,
+        "regionId_35": true,
+        "selected_delivery_type_region": true,
+        "address_prompt_present": true
+      }
+    },
+    {
+      "file": "male_top_card.html",
+      "sha256": "d64cc9f015d4d9566dac0a621c2c46e8f442d25ab63ed41ec2423dd66b48cfc5",
+      "card_osku": "5594477632",
+      "jsonld_offers": [
+        {
+          "product_sku": "5594477632",
+          "offer_url_sku": "5594477632",
+          "price": 875,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "sku_match": true,
+      "sku_bound_variant_sizes": [
+        "48"
+      ],
+      "unit_attribute_candidates": [],
+      "selected_attributes": [
+        {
+          "name": "Артикул Маркета",
+          "value": "5594477632"
+        },
+        {
+          "name": "Бренд",
+          "value": "MADISON HILL"
+        },
+        {
+          "name": "Пол",
+          "value": "женский, мужской"
+        },
+        {
+          "name": "Состав материала",
+          "value": "Полиэстер 100%"
+        },
+        {
+          "name": "Силуэт",
+          "value": "прямой"
+        },
+        {
+          "name": "Длина",
+          "value": "средняя"
+        },
+        {
+          "name": "Стиль",
+          "value": "повседневный"
+        },
+        {
+          "name": "GTIN",
+          "value": "2043368828068, 04620493417039, 04610520168522, 04660551969278, 04660562472675, 04630634413868, 04660581894762"
+        }
+      ],
+      "size_table_widget": [
+        {
+          "composeId": "10104965905117532724",
+          "row_count": 5,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "matches_price_composeId": true
+        }
+      ],
+      "shop_widget_osku": [
+        "5594477632"
+      ],
+      "delivery_console": [
+        {
+          "configType": "MAIN_DO",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        },
+        {
+          "configType": "EASY_KM",
+          "keys": [
+            "cartUpsellLinkParams",
+            "configType",
+            "needForceAuthRequirePopup",
+            "shouldShowDeliveryConsoleAdditionalInfo",
+            "shouldShowDeliveryPointAgitationBanner",
+            "urlSlug"
+          ]
+        }
+      ],
+      "delivery_named_field_occurrences": {
+        "deliveryPrice": 2,
+        "shippingPrice": 0,
+        "deliveryCost": 0,
+        "shippingDetails": 0
+      },
+      "mandatory_fee_verified": false,
+      "unit_contents_verified": false,
+      "delivery_display_quotes": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "display_currency": "RUR",
+          "precise": true,
+          "selected": false,
+          "has_calculatedFor": true
+        }
+      ],
+      "observed_region_context": {
+        "region_name_krasnodar": true,
+        "regionId_35": true,
+        "selected_delivery_type_region": true,
+        "address_prompt_present": true
+      }
+    }
+  ]
+}

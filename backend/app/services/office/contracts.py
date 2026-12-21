@@ -9,8 +9,9 @@ from app.services.marketplaces.providers import ProviderError
 
 
 CONTRACT_VERSION = "office-v0.1.3"
-CONTEXT_VERSION = "office-context-1"
-CLEAN_VERSION = "office-clean-1"
+CONTEXT_VERSION = "office-context-2"
+CLEAN_VERSION = "office-clean-2"
+GUARD_VERSION = "office-guard-2"
 TYPE_VERSION = "office-types-1"
 
 

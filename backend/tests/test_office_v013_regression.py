@@ -12,7 +12,7 @@ from uuid import uuid5, NAMESPACE_URL
 import pytest
 
 from app.services.office.context import build_task
-from app.services.office.contracts import Constraint, blocked
+from app.services.office.contracts import Constraint, blocked, CONTEXT_VERSION, CLEAN_VERSION, GUARD_VERSION
 from app.services.office.plan import validate_plan
 from app.services.office.guard import (Candidate, Fact, ExpectedGate, GateResult, Evidence, Coverage, FinalCheck,
     assess_candidate, budget_gate, check_final, compare, exhaustion_proof, gate_key, request_outcome, verify_gate_set)
@@ -29,6 +29,7 @@ REG=load_yandex_gender_registry(HERE.parent/'app/data/yandex_gender_registry.jso
 SPEC='https://github.com/bva12/stylelink-research/blob/afe8d118ba0101b4eb365d1c00c07ed4bcef7776/01_stylist_methodology/gigachat_yandex_office_spec_v0.1.3.md'
 ARCH='https://github.com/bva12/stylelink-research/pull/23'
 GENDER='https://github.com/AlbinaShu/stylelink/pull/36'
+REVIEW37='https://github.com/bva12/stylelink-research/blob/919f90d509d040bb250345c08d1f1ccd10831eca/01_stylist_methodology/pr37_v013_independent_implementation_review_20261221.md'
 NOW='2026-12-21T00:00:00Z'
 
 def generation(prompt='офис',gender='female',budget=30,**overrides):
@@ -93,7 +94,7 @@ def set_check(mode):
     return {'state':r.state,'stock':g.status if g else None,'integrity':r.integrity_issues,'reason':g.reason_code if g else None}
 def independent_fail():
     t,p,_=pool();k=gate_key(t,p,'pre_ml','wool','variant','s','top','s','s');k2=replace(k,constraint_id='stock')
-    e=Evidence('wool',k,True,'structured_variant','fixture','v1',NOW)
+    e=Evidence('wool',k,material(('wool',100)),'structured_variant','fixture','v1',NOW)
     r=verify_gate_set([ExpectedGate(k,Constraint('wool','material_exclude','excludes','wool')),ExpectedGate(k2,Constraint('stock','stock','eq',True))],[GateResult(k,'HARD',True,'FAIL',('wool',))],evidence=[e])
     return {'state':r.state,'statuses':[g.status for g in r.gates]}
 def soft_gate():
@@ -394,6 +395,110 @@ add('C12.a',{'state':'INVALID','reason':'PLAN_CONFORMANCE_FAIL'},lambda:final_de
 add('C12.b',{'state':'UNVERIFIED','reason':'STALE_VARIANT_OR_PRICE'},lambda:final_default(current=stale_current),'Same UUID changed variant','final')
 add('C12.c',READY,final_default,'Exact current plan/UUID/SKU/variant/role','final')
 
+# Delta review PR28. Independent oracles are fixed before the regression run.
+# These remain subcases of existing groups, not new experimental scenarios.
+def review_plan(prompt, rows=None, *, occasion="office"):
+    t=task(prompt,occasion=occasion)
+    return {**pre(t),**plan_result(t,rows),"scope":t.scope,
+            "unresolved":list(t.unresolved_constraints),
+            "constraints":[[c.field,c.op,c.value,c.role,c.kind,c.required] for c in t.constraints]}
+
+
+for label,prompt in (
+    ('pockets','офис, брюки без карманов'),
+    ('polyester','офис, брюки без полиэстера'),
+    ('compound','офис, брюки без шерсти и карманов'),
+    ('mandatory_tail','офис, обязательные брюки с карманами'),
+    ('mandatory_unknown_color','офис, обязательный цвет'),
+    ('unknown_negation','офис, не хочу карманы'),
+    ('unknown_avoid','офис, избегать полиэстера'),
+):
+    add('X09.r37_01_'+label,{**NEED('ATTR_UNKNOWN'),'allow_http':False,'raw':'NOT_RUN','unresolved':['UNSUPPORTED_EXPLICIT_CONSTRAINT']},
+        lambda p=prompt:review_plan(p),'R37-01 unknown explicit characteristic: '+prompt,'precheck','S',REVIEW37)
+add('X09.r37_01_explicit_types',{'allow_http':True},lambda:review_plan('офис, без юбок и платьев'),'R37-01 fully recognized coordinated prohibition','plan','S',REVIEW37)
+
+W_BAN=['material_exclude','excludes','wool','bottom','HARD',True]
+for label,prompt in (('prefix','офис, без шерсти в брюках'),('postfix','офис, шерсть в брюках запрещена')):
+    add('X09.r37_02_'+label,{**PASS,'constraints':[W_BAN]},lambda p=prompt:review_plan(p),'R37-02 material scope, no item exclusion','plan','S',REVIEW37)
+add('X09.r37_02_after_type',{**PASS,'constraints':[W_BAN,['item_type','eq','trousers','bottom','HARD',True]]},
+    lambda:review_plan('офис, брюки без шерсти'),'R37-02 explicit type and separate scoped material ban','plan','S',REVIEW37)
+add('X09.r37_02_ambiguous_scope',{'allow_http':False,'reason':'ATTR_UNKNOWN','unresolved':['CONSTRAINT_SCOPE_AMBIGUOUS']},lambda:review_plan('офис, без шерсти в брюках и юбках'),'R37-02 ambiguous coordinated material scope','precheck','S',REVIEW37)
+add('X09.r37_02_conflicting_query',INVALID,lambda:review_plan('офис, без шерсти в брюках',[split()[0],item('брюки','bottom','шерстяные брюки'),split()[2]]),'R37-02 positive prohibited material in query','plan','S',REVIEW37)
+def scoped_wool_result():
+    t=task('офис, без шерсти в брюках');p=plan(t)
+    checks=[]
+    for slot in p.slots:
+        r=assess_candidate(t,p,slot,candidate(slot,slot.role_id,overrides={'material_exclude':material(('wool',100))}))
+        checks.append([slot.role_id,r.state])
+    return {'checks':checks}
+add('X09.r37_02_role_guard',{'checks':[['top','ELIGIBLE'],['bottom','REJECTED'],['shoes','ELIGIBLE']]},scoped_wool_result,'R37-02 wool outside bottom scope allowed','pre_ml','S',REVIEW37)
+
+add('X14.r37_03_loose',{**PASS,'constraints':[['fit_cut','eq','loose',None,'SOFT',False]]},lambda:review_plan('офис, предпочитаю свободный крой'),'R37-03 preference neutral plan','plan','S',REVIEW37)
+add('X14.r37_03_hard',INVALID,lambda:review_plan('офис, обязательно свободный крой'),'R37-03 explicit mandatory cut remains hard','plan','S',REVIEW37)
+add('X14.r37_03_hard_present',PASS,lambda:review_plan('офис, обязательные брюки свободного кроя',[split()[0],item('брюки','bottom','брюки свободного кроя'),split()[2]]),'R37-03 explicit mandatory cut present','plan','S',REVIEW37)
+add('X14.r37_03_mixed',{'allow_http':False,'reason':'ATTR_UNKNOWN'},lambda:review_plan('офис, предпочитаю только свободный крой'),'R37-03 ambiguous strength blocks for clarification','precheck','S',REVIEW37)
+def preference_final(value):
+    t=task('офис, предпочитаю свободный крой');p=plan(t)
+    cs=[candidate(s,i,overrides={'fit_cut':value} if s.category in {'top','bottom'} else {}) for i,s in enumerate(p.slots,1)]
+    r=check_final(t,p,{c.product_uuid:c for c in cs},t.generation_id,[{'product_id':c.product_uuid,'category':c.category} for c in cs])
+    return {'state':r.state,'score':r.soft_relevance}
+for value,score in [('loose',2),('fitted',-2),(None,0)]:
+    add('X14.r37_03_final_'+str(value),{'state':'READY','score':score},lambda v=value:preference_final(v),'R37-03 verified preference relevance, all alternatives remain feasible','final','S',REVIEW37)
+def preference_conflict():
+    t=task('офис, предпочитаю свободный крой');p=plan(t);s=p.slots[0]
+    c=candidate(s,1,overrides={'fit_cut':'loose'},extra=(Fact('fit_cut','fitted','1','1','structured_variant','other',NOW,'v1'),))
+    result=assess_candidate(t,p,s,c)
+    return {'state':result.state,'soft':[g.status for g in result.gates if g.kind=='SOFT'],'integrity':result.integrity_issues}
+add('X14.r37_03_conflicting_soft',{'state':'ELIGIBLE','soft':['UNKNOWN']},preference_conflict,'R37-03 conflict in optional evidence remains unknown and nonblocking','pre_ml','S',REVIEW37)
+
+for label,prompt in [('jacket','офис, подбери к моей куртке'),('adjective','офис, подбери под мою кожаную куртку'),('bag','офис, с моей сумкой'),('coat','офис, подбери к своему пальто')]:
+    add('X13.r37_04_'+label,{**NEED('UNSUPPORTED_SCOPE'),'scope':'UNSUPPORTED','raw':'NOT_RUN','allow_http':False,'constraints':[]},lambda p=prompt:review_plan(p,split(jacket=True)),'R37-04 own item before planning','precheck','S',REVIEW37)
+add('X13.r37_04_new_jacket',PASS,lambda:review_plan('офис, новый жакет',split(jacket=True)),'R37-04 new item allowed','plan','S',REVIEW37)
+add('X13.r37_04_loose_not_own',PASS,lambda:review_plan('офис, свободный крой брюк',[split()[0],item('брюки','bottom','брюки свободного кроя'),split()[2]]),'R37-04 свободный is a cut, not a possessive','plan','S',REVIEW37)
+
+for label,occasion,prompt in [('restaurant','restaurant','образ для ресторана'),('other','other','образ для вечеринки'),('unknown',None,'образ'),('conflict','office','образ для ресторана')]:
+    add('X13.r37_05_'+label,{**NEED('UNSUPPORTED_SCOPE'),'scope':'UNSUPPORTED','raw':'NOT_RUN','allow_http':False},lambda o=occasion,p=prompt:review_plan(p,occasion=o),'R37-05 scope before planner','precheck','S',REVIEW37)
+add('X13.r37_05_office',PASS,lambda:review_plan('образ для офиса'),'R37-05 office positive control','plan','S',REVIEW37)
+
+add('T20.r37_06_label_only',INVALID,lambda:review_plan('офис, брюки длина 70 см',[split()[0],item('брюки длина 70 см','bottom','офисные брюки'),split()[2]]),'R37-06 item_type is not the transmitted phrase','plan','S',REVIEW37)
+add('T20.r37_06_query',PASS,lambda:review_plan('офис, брюки длина 70 см',[split()[0],item('брюки','bottom','офисные брюки длина 70 см'),split()[2]]),'R37-06 actual search carries required length','plan','S',REVIEW37)
+add('T20.r37_06_wrong_role',INVALID,lambda:review_plan('офис, брюки длина 70 см',[item('рубашка','top','рубашка длина 70 см'),item('брюки','bottom','офисные брюки'),split()[2]]),'R37-06 characteristic on wrong role','plan','S',REVIEW37)
+add('T13.r37_06_cotton_label',INVALID,lambda:review_plan('офис, брюки с хлопком',[split()[0],item('брюки с хлопком','bottom','офисные брюки'),split()[2]]),'R37-06 cotton only in label','plan','S',REVIEW37)
+add('X14.r37_06_cut_label',INVALID,lambda:review_plan('офис, брюки свободного кроя',[split()[0],item('брюки свободного кроя','bottom','офисные брюки'),split()[2]]),'R37-06 cut only in label','plan','S',REVIEW37)
+add('T03.r37_06_forbidden_query',INVALID,lambda:review_plan('офис, брюки, не джинсы',[split()[0],item('брюки','bottom','джинсы'),split()[2]]),'R37-06 broad item label does not conceal a forbidden query type','plan','S',REVIEW37)
+add('T06.r37_06_contradictory_heel',INVALID,lambda:review_plan('офис, обувь без каблука',[*split()[:2],item('лоферы','shoes','лоферы на низком каблуке')]),'R37-06 explicit contradictory heel despite potentially flat type','plan','S',REVIEW37)
+
+def verification_delta(field,value,producer,*,allow_na=False,na_reason=None,with_evidence=True,expected_value=True):
+    t,p,_=pool();key=gate_key(t,p,'pre_ml',field,'variant','sku','bottom','sku','sku')
+    c=Constraint(field,field,'eq',expected_value)
+    e=Evidence('e',key,value,'structured_variant','fixture','v1',NOW)
+    r=verify_gate_set([ExpectedGate(key,c,allow_na)],[GateResult(key,'HARD',True,producer,('e',) if with_evidence else (),na_reason=na_reason)],evidence=[e] if with_evidence else [])
+    return {'state':r.state,'status':r.gates[0].status,'reason':r.gates[0].reason_code}
+for label,value,producer in [('false_pass',False,'PASS'),('true_fail',True,'FAIL'),('numeric_bool',1,'PASS')]:
+    add('X08.r37_07_'+label,{'state':'UNVERIFIED','status':'UNKNOWN','reason':'EVIDENCE_STATUS_MISMATCH'},lambda v=value,s=producer:verification_delta('stock',v,s),'R37-07 typed producer/evidence contradiction','pre_ml','S',REVIEW37)
+add('X08.r37_07_true_pass',{'state':'ELIGIBLE','status':'PASS'},lambda:verification_delta('stock',True,'PASS'),'R37-07 concordant evidence pass','pre_ml','S',REVIEW37)
+add('X08.r37_07_false_fail',{'state':'REJECTED','status':'FAIL'},lambda:verification_delta('stock',False,'FAIL'),'R37-07 concordant evidence hard fail','pre_ml','S',REVIEW37)
+add('X16.r37_07_stock_na',{'state':'UNVERIFIED','status':'UNKNOWN','reason':'UNJUSTIFIED_NA'},lambda:verification_delta('stock',True,'NA',allow_na=True,na_reason='not_needed'),'R37-07 stock cannot be NA even when producer receives permissive flag','pre_ml','S',REVIEW37)
+add('X16.r37_07_size_na_unproven',{'state':'UNVERIFIED','status':'UNKNOWN','reason':'UNJUSTIFIED_NA'},lambda:verification_delta('size_eligibility',None,'NA',allow_na=True,na_reason='verified_size_less_item',with_evidence=False),'R37-07 required NA without matched evidence','pre_ml','S',REVIEW37)
+add('X16.r37_07_size_na_proven',{'state':'ELIGIBLE','status':'NA'},lambda:verification_delta('size_eligibility','size_less','NA',allow_na=True,na_reason='verified_size_less_item'),'R37-07 required size NA justified by matched size-less evidence','pre_ml','S',REVIEW37)
+
+def contradictory_budget():
+    t,p,_=pool();key=gate_key(t,p,'final','budget','outfit','1',outfit='1')
+    requirement={'state':'KNOWN_LIMIT','limit_minor':3000,'currency':'RUB','quantity':3}
+    c=Constraint('budget','budget','lte',requirement,scope='OUTFIT')
+    e=Evidence('e',key,{'prices_minor':[1000,1000,1000],'fees_minor':[0,0,100],'currencies':['RUB']*3},'system_verified','fixture','v1',NOW)
+    r=verify_gate_set([ExpectedGate(key,c)],[GateResult(key,'HARD',True,'PASS',('e',))],evidence=[e]);return {'state':r.state,'status':r.gates[0].status,'reason':r.gates[0].reason_code}
+add('X06.r37_07_budget',{'state':'UNVERIFIED','status':'UNKNOWN','reason':'EVIDENCE_STATUS_MISMATCH'},contradictory_budget,'R37-07 typed amount 3100 exceeds 3000 despite producer PASS','final','S',REVIEW37)
+
+def outfit_evidence_delta(value):
+    t,p,_=pool();key=gate_key(t,p,'final','cut','outfit','1',outfit='1')
+    c=Constraint('cut','fit_cut','eq','loose',scope='OUTFIT')
+    e=Evidence('e',key,{'values':value},'system_verified','fixture','v1',NOW)
+    r=verify_gate_set([ExpectedGate(key,c)],[GateResult(key,'HARD',True,'PASS',('e',))],evidence=[e])
+    return {'state':r.state,'status':r.gates[0].status,'reason':r.gates[0].reason_code}
+add('X16.r37_07_outfit_contradiction',{'state':'UNVERIFIED','status':'UNKNOWN','reason':'EVIDENCE_STATUS_MISMATCH'},lambda:outfit_evidence_delta(['fitted']),'R37-07 final outfit typed evidence disagrees with producer','final','S',REVIEW37)
+add('X16.r37_07_outfit_positive',{'state':'ELIGIBLE','status':'PASS'},lambda:outfit_evidence_delta([None,'loose']),'R37-07 positive scoped final typed evidence','final','S',REVIEW37)
+
 def subset(expected,actual):
     if isinstance(expected,dict):return isinstance(actual,dict) and all(key in actual and subset(value,actual[key]) for key,value in expected.items())
     return expected==actual
@@ -410,7 +515,7 @@ def test_regression(case):
     output=os.getenv('OFFICE_REGRESSION_OUTPUT')
     if output:
         with Path(output).open('a',encoding='utf-8') as stream:
-            stream.write(json.dumps({'fixture_id':case.id,'group':case.id.split('.')[0],'scope':case.mode,'source_ref':case.source_ref,'context_version':'office-context-1','clean_version':'office-clean-1','mapping_version':'2026-12-21.1','plan_version':'office-v0.1.3','input':case.description,'preconditions':'Independent synthetic facts unless recorded archive or mock identified','stage':case.stage,'expected':case.expected,'actual':actual,'status':status},ensure_ascii=False,default=str)+'\n')
+            stream.write(json.dumps({'fixture_id':case.id,'group':case.id.split('.')[0],'scope':case.mode,'source_ref':case.source_ref,'context_version':CONTEXT_VERSION,'clean_version':CLEAN_VERSION,'guard_version':GUARD_VERSION,'mapping_version':'2026-12-21.1','plan_version':'office-v0.1.3','input':case.description,'preconditions':'Independent synthetic facts unless recorded archive or mock identified','stage':case.stage,'expected':case.expected,'actual':actual,'status':status},ensure_ascii=False,default=str)+'\n')
     if status=='BLOCKED':
         pytest.skip('Live scope blocked: '+str(actual.get('record',{}).get('reason','unverified evidence')))
     assert status=='PASS',f'{case.id}: expected {case.expected}; actual {actual}'

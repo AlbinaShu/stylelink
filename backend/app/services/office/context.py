@@ -35,8 +35,14 @@ TYPE_PATTERNS = (
 )
 TYPE_ROLES = {typ: role for typ, role, _ in TYPE_PATTERNS}
 TYPE_COMPATIBILITY = {"trousers": ("trousers", "suit_trousers", "jeans", "chinos", "culottes", "joggers")}
-NEGATION = re.compile(r"\b(?:без|никаких|не)\s+|запрещ[её]н", re.I)
+NEGATION = re.compile(r"\b(?:без|никаких|нельзя|избегать|не\s+хочу|не\s+нужн\w*|не\s+допуска\w*|не\s+долж(?:ен|на|ны|но)\s+быть|исключить|исключи|не)\s+", re.I)
+PREFERENCE = re.compile(r"\b(?:предпочита\w*|люблю|желательно|предпочтительно|по\s+возможности|хотелось\s+бы)\b")
+MANDATORY = re.compile(r"\b(?:обязател(?:ьн\w*|ен)|только|долж(?:ен|на|ны|но)\s+быть|запрещ[её]н\w*|не\s+допустим\w*)\b")
 OTHER_WEARER = re.compile(r"\bдля\s+(?:сестр\w*|коллег\w*|брат\w*|мужа|жены|сын\w*|дочер\w*|друг\w*|подруг\w*|мамы|папы|реб[её]нка|девочки|мальчика|другого\s+человека)\b", re.I)
+OWNERSHIP = re.compile(r"\b(?:(?:мо|сво)(?:й|я|ё|е|и|его|ей|ему|ю|им|их|ими|ём|ем)|имеющ\w*ся|собственн\w*)\b")
+OWN_ITEM_NOUN = re.compile(r"\b(?:вещ\w*|одежд\w*|обув\w*|аксессуар\w*)\b")
+OFFICE_OCCASIONS = {"office"}
+NON_OFFICE_TARGET = re.compile(r"\b(?:для|на|в)\s+(?:ресторан\w*|вечеринк\w*|свидани\w*|свадьб\w*|пляж\w*|прогулк\w*|спортзал\w*|театр\w*)\b")
 
 
 def types_in(text: str) -> tuple[str, ...]:
@@ -48,6 +54,51 @@ def types_in(text: str) -> tuple[str, ...]:
 
 def compatible_types(item_type: str) -> tuple[str, ...]:
     return TYPE_COMPATIBILITY.get(item_type, (item_type,))
+
+
+def own_item_requested(text: str) -> bool:
+    if re.search(r"\bу меня (?:уже )?есть\b", text):
+        return True
+    for owner in OWNERSHIP.finditer(text):
+        # Adjectives can separate the possessive and the garment. Do not carry
+        # ownership across a clause boundary or onto the person's measurements.
+        following = text[owner.end():].split(",", 1)[0]
+        following = re.split(r"[;.!\n]", following, maxsplit=1)[0]
+        phrase = " ".join(following.split()[:4])
+        if types_in(phrase) or OWN_ITEM_NOUN.search(phrase):
+            return True
+    return False
+
+
+def office_scope_supported(occasion, prompt: str) -> bool:
+    return occasion in OFFICE_OCCASIONS and not NON_OFFICE_TARGET.search(prompt.casefold())
+
+
+def exact_type(text: str) -> str | None:
+    """A type followed by another attribute is not a complete prohibition target."""
+    for typ, _, pattern in TYPE_PATTERNS:
+        if re.fullmatch(pattern, text.strip()):
+            return typ
+    return None
+
+
+def negative_target(text: str, prior_role: str | None):
+    """Recognize the entire target, including its optional garment scope."""
+    if re.fullmatch(r"шерст\w*", text):
+        return "material_exclude", "excludes", "wool", prior_role
+    scoped_wool = re.fullmatch(r"шерст\w*\s+в\s+(.+)", text)
+    if scoped_wool:
+        typ = exact_type(scoped_wool.group(1))
+        if typ:
+            return "material_exclude", "excludes", "wool", TYPE_ROLES[typ]
+    if re.fullmatch(r"каблук\w*", text):
+        return "heel", "eq", "flat", "shoes"
+    if re.fullmatch(r"аксессуар\w*", text):
+        return "category", "neq", "accessory", None
+    typ = exact_type(text)
+    if typ:
+        return "item_type", "neq", typ, None
+    return None
 
 
 @lru_cache(maxsize=1)
@@ -66,7 +117,10 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
     text = prompt.casefold()
     constraints: list[Constraint] = []
     unresolved: list[str] = []
-    unsupported = bool(re.search(r"\b(?:мо[яйюейимего]+|сво\w*|имеющ\w*|собственн\w*)\s+(?:вещ\w*|одежд\w*|пиджак\w*|плать\w*|брюк\w*|юб\w*|рубаш\w*)|\bу меня (?:уже )?есть\b|\b(?:два|две)\s+(?:разных\s+)?(?:образ\w*|комплект\w*|пальто|пиджак\w*|жакет\w*)", text))
+    if own_item_requested(text):
+        # Do not reinterpret a possessed garment as a new item to purchase.
+        return (),(),True
+    unsupported = bool(re.search(r"\b(?:два|две)\s+(?:разных\s+)?(?:образ\w*|комплект\w*|пальто|пиджак\w*|жакет\w*)", text))
 
     def add(field, op, value, role=None, *, scope=None, kind="HARD", unit=None):
         c = Constraint(f"c{len(constraints)+1:02}", field, op, value, scope or ("ROLE" if role else "ALL_APPLICABLE"),
@@ -74,65 +128,118 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
         if not any((x.field,x.op,x.value,x.role,x.scope,x.kind)==(c.field,c.op,c.value,c.role,c.scope,c.kind) for x in constraints):
             constraints.append(c)
 
-    for clause in re.split(r"[,;.!\n]", text):
+    for clause in re.split(r"[;!\n]|(?<!\d)[,.]|[,.](?!\d)|\s+и\s+(?=обязательн|предпочита|желательно|только)", text):
         clause = clause.strip()
         if not clause:
             continue
-        types = types_in(clause)
+        preference = PREFERENCE.search(clause)
+        mandatory = MANDATORY.search(clause)
+        if preference and mandatory:
+            unresolved.append("CONSTRAINT_STRENGTH_AMBIGUOUS")
+        kind = "SOFT" if preference and not mandatory else "HARD"
+        recognized_negative = False
+
+        # Parse the whole prohibition before extracting positive types. A type
+        # following "в" is the scope of a material ban, not a forbidden item.
+        postfix = re.fullmatch(r"(шерст\w*(?:\s+в\s+.+?)?)\s+(?:запрещ[её]н\w*|не\s+допустим\w*|не\s+допускается)", clause)
+        if postfix:
+            ban = negative_target(postfix.group(1), None)
+            if ban:
+                add(*ban, kind=kind)
+            else:
+                unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
+            continue
         neg = NEGATION.search(clause)
+        if neg:
+            prefix = clause[:neg.start()].strip()
+            tail = clause[neg.end():].strip()
+            prior_types = types_in(prefix)
+            prior_role = TYPE_ROLES[prior_types[0]] if len(prior_types)==1 else None
+            if re.fullmatch(r"(?:ограничени\w*\s+бюджет\w*|коррекц\w*\s+фигур\w*)", tail) and neg.group().strip()=="без":
+                recognized_negative = True  # Existing budget policy / absence of figure correction.
+            elif prefix=="бюджет" and neg.group().strip()=="не" and tail=="ограничен":
+                continue
+            else:
+                # A conjunction can enumerate several prohibitions. Every target
+                # must be recognized; an unsupported tail never vanishes.
+                for index, target in enumerate(re.split(r"\s+и\s+", tail)):
+                    if index and re.match(r"шерст\w*\s+в\s+", tail) and exact_type(target):
+                        unresolved.append("CONSTRAINT_SCOPE_AMBIGUOUS")
+                        continue
+                    target = NEGATION.sub("", target, count=1).strip() if NEGATION.match(target) else target
+                    ban = negative_target(target, prior_role)
+                    if ban and not (len(prior_types)>1 and ban[0]=="material_exclude" and ban[3] is None):
+                        add(*ban, kind=kind)
+                        recognized_negative = True
+                    else:
+                        unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
+            clause = prefix
+
+        consumed = []
+
+        def recognize(pattern):
+            match = re.search(pattern,clause)
+            if match:
+                consumed.append(match.span())
+            return match
+
+        types = types_in(clause)
         for typ in types:
-            # "платье без каблука" is not a dress exclusion; the negation must precede the type.
-            type_match = next(re.search(pattern, clause) for t, _, pattern in TYPE_PATTERNS if t == typ)
-            excluded = bool(neg and neg.start() < type_match.start() and type_match.start()-neg.end() <= 15)
-            add("item_type", "neq" if excluded else "eq", typ, TYPE_ROLES[typ] if not excluded else None)
+            add("item_type", "eq", typ, TYPE_ROLES[typ], kind=kind)
+            recognize(next(pattern for t,_,pattern in TYPE_PATTERNS if t==typ))
         role = TYPE_ROLES[types[0]] if len(types) == 1 else None
-        if re.search(r"\bбез\s+аксессуар\w*|\bникаких\s+аксессуар\w*", clause):
-            add("category", "neq", "accessory")
-        if re.search(r"\bбез\s+каблук\w*|\bплоск\w*\s+подошв\w*", clause):
-            add("heel", "eq", "flat", "shoes")
-        if re.search(r"\bшерст\w*(?:\s+в\s+\w+)?\s+запрещ|\bбез\s+шерст\w*|\bшерст\w*\s+не\s+допуст", clause):
-            add("material_exclude", "excludes", "wool", role)
-        if re.search(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)", clause):
-            add("material_include", "eq", {"fiber":"cotton","percent":100}, role)
-        elif re.search(r"\b(?:с\s+хлопк\w*|содерж\w*\s+хлоп\w*)", clause):
-            add("material_include", "contains", "cotton", role)
-        elif re.search(r"\bиз\s+хлопк\w*", clause):
-            unresolved.append("MATERIAL_FRACTION_AMBIGUOUS")
-        if re.search(r"\bшерстян\w*\s+(?:жакет|пиджак|пальто|свитер)\w*", clause):
-            add("material_include", "contains", "wool", role)
-        if re.search(r"\bсвободн\w*\s+кро\w*", clause):
-            add("fit_cut", "eq", "loose", role)
-        if re.search(r"\bприлегающ\w*|\bоблегающ\w*", clause):
-            add("fit_cut", "eq", "fitted", role, scope="ROLE" if role else "OUTFIT")
-        if re.search(r"\bярк\w*", clause):
-            add("color", "eq", "bright", role, scope="ROLE" if role else "OUTFIT")
-        if re.search(r"\bч[её]рно[- ]бел\w*\s+клет\w*", clause):
-            add("pattern", "eq", "black_white_check", role, scope="ROLE" if role else "OUTFIT")
-        if re.search(r"\bкрасн\w*", clause) and re.search(r"\b(?:обязательн\w*|люблю|предпочитаю)", clause):
-            add("color", "eq", "red", role, scope="ROLE" if role else "OUTFIT", kind="SOFT" if re.search(r"люблю|предпочитаю", clause) else "HARD")
-        length = re.search(r"\bдлин\w*\s+(\d+(?:[.,]\d+)?)\s*см\b", clause)
+        if recognize(r"\bплоск\w*\s+подошв\w*"):
+            add("heel", "eq", "flat", "shoes", kind=kind)
+        if recognize(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)"):
+            add("material_include", "eq", {"fiber":"cotton","percent":100}, role, kind=kind)
+        elif recognize(r"\b(?:с\s+хлопк\w*|содерж\w*\s+хлоп\w*)"):
+            add("material_include", "contains", "cotton", role, kind=kind)
+        elif recognize(r"\bиз\s+хлопк\w*"):
+            if kind=="HARD":
+                unresolved.append("MATERIAL_FRACTION_AMBIGUOUS")
+            else:
+                add("material_include", "contains", "cotton", role, kind=kind)
+        if recognize(r"\bшерстян\w*\s+(?:жакет|пиджак|пальто|свитер)\w*"):
+            add("material_include", "contains", "wool", role, kind=kind)
+        if recognize(r"\bсвободн\w*\s+кро\w*"):
+            add("fit_cut", "eq", "loose", role, kind=kind)
+        if recognize(r"\b(?:прилегающ\w*|облегающ\w*)(?:\s+кро\w*)?"):
+            add("fit_cut", "eq", "fitted", role, scope="ROLE" if role else "OUTFIT", kind=kind)
+        if recognize(r"\bярк\w*(?:\s+цвет\w*)?"):
+            add("color", "eq", "bright", role, scope="ROLE" if role else "OUTFIT", kind=kind)
+        if recognize(r"\bч[её]рно[- ]бел\w*\s+клет\w*"):
+            add("pattern", "eq", "black_white_check", role, scope="ROLE" if role else "OUTFIT", kind=kind)
+        if (mandatory or preference) and recognize(r"\bкрасн\w*(?:\s+цвет\w*)?"):
+            add("color", "eq", "red", role, scope="ROLE" if role else "OUTFIT", kind=kind)
+        length = recognize(r"\bдлин\w*\s+(\d+(?:[.,]\d+)?)\s*см\b")
         if length:
-            add("length", "eq", float(length.group(1).replace(",", ".")), role, unit="cm")
-        brand = re.search(r"\bбренд(?:а|ом)?\s+[\"«]?([a-zа-яё0-9'’-]+)", clause)
+            add("length", "eq", float(length.group(1).replace(",", ".")), role, unit="cm", kind=kind)
+        brand = recognize(r"\bбренд(?:а|ом)?\s+[\"«]?([a-zа-яё0-9'’-]+)")
         if brand:
-            add("brand", "eq", brand.group(1), role)
+            add("brand", "eq", brand.group(1), role, kind=kind)
         for label in sorted(brands_in(clause)):
-            add("brand", "eq", label, role)
-        if re.search(r"\bстрог\w*\s+(?:дресс[- ]код|офис\w*)", clause):
-            add("context", "eq", "strict_office", scope="OUTFIT")
-        # Explicit unhandled prohibitions/requirements never silently disappear.
-        if re.search(r"\b(?:без|никаких|запрещ[её]н\w*|обязательн\w*)\b", clause) and not (
-            types or re.search(r"аксессуар|каблук|шерст|коррекц|бюджет|красн|клет|хлоп|длин|бренд|кро", clause)
-        ):
-            unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
-    positives = [c for c in constraints if c.field == "item_type" and c.op == "eq"]
+            add("brand", "eq", label, role, kind=kind)
+            recognize(r"(?<!\w)"+re.escape(label)+r"(?!\w)")
+        if recognize(r"\bстрог\w*\s+(?:дресс[- ]код|офис\w*)"):
+            add("context", "eq", "strict_office", scope="OUTFIT", kind=kind)
+        # An explicit positive obligation must be understood in its entirety.
+        # Remove only recognized features and grammar, never an arbitrary tail.
+        if MANDATORY.search(clause):
+            remaining = list(clause)
+            for start,end in consumed:
+                remaining[start:end] = " "*(end-start)
+            residue = MANDATORY.sub(" ", "".join(remaining))
+            residue = re.sub(r"\b(?:для\s+офиса|офис\w*|делов\w*|образ\w*|и)\b", " ", residue)
+            if residue.strip(" \t-:«»\"") or not (consumed or recognized_negative):
+                unresolved.append("UNSUPPORTED_EXPLICIT_CONSTRAINT")
+    positives = [c for c in constraints if c.required and c.field == "item_type" and c.op == "eq"]
     roles = [c.role for c in positives]
     if len(roles) != len(set(roles)) or ("dress" in roles and any(r in roles for r in ("top","bottom"))):
         unsupported = True
     for a in constraints:
-        if a.field == "material_include" and any(b.field == "material_exclude" and b.value == a.value and (not b.role or b.role == a.role) for b in constraints):
+        if a.required and a.field == "material_include" and any(b.required and b.field == "material_exclude" and b.value == a.value and (not b.role or b.role == a.role) for b in constraints):
             unresolved.append("CONSTRAINT_CONFLICT")
-        if a.field == "item_type" and a.op == "eq" and any(b.field == "item_type" and b.op == "neq" and b.value == a.value for b in constraints):
+        if a.required and a.field == "item_type" and a.op == "eq" and any(b.required and b.field == "item_type" and b.op == "neq" and b.value == a.value for b in constraints):
             unresolved.append("CONSTRAINT_CONFLICT")
     return tuple(constraints), tuple(dict.fromkeys(unresolved)), unsupported
 
@@ -145,6 +252,8 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False) -> E
     input_ref = digest({**measurements, "gender":gender, "prompt":prompt, **{k:getattr(generation,k,None) for k in ("budget","occasion","style","season","city")}})
     prompt_ref = digest(prompt)
     constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref)
+    in_office_scope = office_scope_supported(getattr(generation,"occasion",None),prompt)
+    unsupported = unsupported or not in_office_scope
     target_line, source = None, "unknown"
     wearer = "SELF"
     outcome = None
@@ -162,7 +271,7 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False) -> E
     budget_state = "KNOWN_LIMIT" if amount is not None and amount > 0 and not unlimited else (
         "CONFIRMED_NO_CEILING" if unlimited and getattr(generation,"budget",None) is None else "MISSING_OR_AMBIGUOUS")
     if unsupported:
-        outcome = blocked("UNSUPPORTED_SCOPE", "precheck", origin="user")
+        outcome = blocked("UNSUPPORTED_SCOPE", "precheck", refs=() if in_office_scope else ("office_scope",), origin="user")
     elif outcome is None and not target_line:
         outcome = blocked("TARGET_UNKNOWN", "precheck", missing=("target_line",), origin="user")
     elif outcome is None and target_line not in {gender, "unisex"} and not opposite_size_applicable:
@@ -173,7 +282,7 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False) -> E
         outcome = blocked("ATTR_UNKNOWN", "precheck", refs=unresolved, origin="user")
     elif outcome is None and (measurements["chest"] is None or measurements["shoe_size"] is None):
         outcome = blocked("ATTR_UNKNOWN", "precheck", missing=tuple(k for k in ("chest","shoe_size") if measurements[k] is None), origin="user")
-    elif outcome is None and not any(c.field=="item_type" and c.op=="eq" and c.role=="dress" for c in constraints) and measurements["waist"] is None and measurements["hips"] is None:
+    elif outcome is None and not any(c.required and c.field=="item_type" and c.op=="eq" and c.role=="dress" for c in constraints) and measurements["waist"] is None and measurements["hips"] is None:
         outcome = blocked("ATTR_UNKNOWN", "precheck", missing=("waist_or_hips",), origin="user")
     return EffectiveTask(generation_id,input_ref,CONTEXT_VERSION,wearer,gender,digest([generation_id,gender]),
         digest({**measurements,"gender":gender}),target_line,source,getattr(generation,"occasion",None),getattr(generation,"style",None),

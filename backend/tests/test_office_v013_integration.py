@@ -19,7 +19,7 @@ from app.services.office.plan import validate_plan
 from app.services.office.contracts import OfficeBlocked
 from app.services.office.runtime import OfficeRuntime
 from app.services.marketplaces.providers import NoReviews
-from test_office_v013_regression import generation, split, candidate, plan
+from test_office_v013_regression import generation, split, item, candidate, plan
 
 
 def configure(monkeypatch, db, variant="B"):
@@ -166,3 +166,99 @@ async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypa
         assert [r["state"] for r in g.office_contract["final_checks"]]==["READY","INVALID"]
     assert len(captured)==1 and set(captured[0].required_categories)=={"top","bottom","shoes"}
     assert len(g.office_contract["submitted"])==3
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+@pytest.mark.parametrize("prompt,occasion,reason",[
+    ("офис, брюки без карманов","office","ATTR_UNKNOWN"),
+    ("офис, брюки без полиэстера","office","ATTR_UNKNOWN"),
+    ("офис, брюки без шерсти и карманов","office","ATTR_UNKNOWN"),
+    ("офис, подбери к моей куртке","office","UNSUPPORTED_SCOPE"),
+    ("образ для ресторана","restaurant","UNSUPPORTED_SCOPE"),
+    ("образ для ресторана","office","UNSUPPORTED_SCOPE"),
+])
+async def test_r37_precheck_blocks_both_arms_before_planner_and_catalog(db,monkeypatch,variant,prompt,occasion,reason):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt=prompt,occasion=occasion)
+    planner=Mock();monkeypatch.setattr(pipeline,"GigaChatService",planner)
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code==reason
+    planner.assert_not_called();catalog.search_products.assert_not_awaited()
+    assert g.office_contract["outcome"]["reason_code"]==reason
+    assert g.office_contract["outcome"]["request_state"]=="NEED_INFO"
+    assert g.office_contract["retrieval"]==[]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_r37_required_feature_in_label_only_blocks_actual_catalog(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt="офис, брюки длина 70 см")
+    rows=[split()[0],item("брюки длина 70 см","bottom","офисные брюки"),split()[2]]
+    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=planner))
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(OfficeBlocked) as e:
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    assert e.value.outcome.reason_code=="PLAN_INVALID"
+    planner.assert_called_once();catalog.search_products.assert_not_awaited()
+    assert g.office_contract["plan"]["allow_http"] is False
+
+
+@pytest.mark.asyncio
+async def test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path(db,monkeypatch):
+    configure(monkeypatch,db)
+    monkeypatch.setattr(pipeline.settings,"office_v013_enabled",False)
+    g=await make_generation(db,prompt="образ для ресторана",occasion="restaurant")
+    legacy_planner=Mock(side_effect=RuntimeError("legacy planner probe"))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_search_items=legacy_planner))
+    catalog=SimpleNamespace(search_products=AsyncMock())
+    with pytest.raises(RuntimeError,match="legacy planner probe"):
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    legacy_planner.assert_called_once();catalog.search_products.assert_not_awaited()
+    assert g.office_contract is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_r37_prefers_verified_soft_match_without_rejecting_other_valid_outfit(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant)
+    g=await make_generation(db,prompt="офис, предпочитаю свободный крой")
+    manifest=plan(build_task(g))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
+    by_role={s.role_id:s for s in manifest.slots}
+
+    async def search(query,**kw):
+        role=kw["fallback_category"];size=kw["target_size"]
+        variants=[("fitted",1),("loose",2)] if role!="shoes" else [("neutral",1)]
+        base={"top":100,"bottom":200,"shoes":300}[role]
+        products=[]
+        for cut,offset in variants:
+            sku=base+offset;c=candidate(by_role[role],sku,price=8,overrides={"variant_sizes":[size],"fit_cut":cut})
+            products.append({"marketplace":"yandex_market","external_id":sku,"name":f"{query} {cut}","category":role,"price":8,"sizes":[size],
+                "image_url":"https://example.invalid/photo","product_url":f"https://market.yandex.ru/card/item/{sku}",
+                "brand":"test","raw_data":{"office_facts":[f.__dict__ for f in c.facts]}})
+        return products
+
+    catalog=SimpleNamespace(search_products=AsyncMock(side_effect=search),last_search_coverage={"complete":False,"pages":[{"total":100}],"unknown":0,"rejected":0})
+    async def ml(request):
+        alternatives=[]
+        for rank,cut in enumerate(("fitted","loose"),1):
+            selected=[p for p in request.products if p.category=="shoes" or p.name.endswith(cut)]
+            items=[FashionClipOutfitItem(product_id=p.product_id,category=p.category,position=i) for i,p in enumerate(selected,1)]
+            alternatives.append(FashionClipOutfit(rank=rank,items=items))
+        return FashionClipResponse(generation_id=request.generation_id,outfits=alternatives)
+
+    monkeypatch.setattr(pipeline,"FashionClipClient",lambda:SimpleNamespace(create_outfits=ml))
+    async def shift(req):return SizeShiftResponse(generation_id=req.generation_id,predictions=[])
+    monkeypatch.setattr(pipeline,"SizeShiftClient",lambda:SimpleNamespace(predict=shift))
+    await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+    assert g.status=="completed"
+    assert [r["state"] for r in g.office_contract["final_checks"]]==["READY","READY"]
+    assert [r["soft_relevance"] for r in g.office_contract["final_checks"]]==[-2,2]
+    assert g.office_contract["assembler"]["preference_order"]==[
+        {"original_rank":2,"output_rank":1,"soft_relevance":2},{"original_rank":1,"output_rank":2,"soft_relevance":-2}]
+    assert len((await db.scalars(select(Outfit).where(Outfit.generation_id==g.id))).all())==2

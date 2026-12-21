@@ -1,0 +1,3304 @@
+{
+  "date_msk": "2026-12-21",
+  "review_commit": "919f90d509d040bb250345c08d1f1ccd10831eca",
+  "reviewed_app_commit": "6517c90d61ce0d9d34d0bb2eccfd19136b86c8f1",
+  "spec_commit": "afe8d118ba0101b4eb365d1c00c07ed4bcef7776",
+  "base_app_commit": "e7dd66376379079c69cd06970defac4654c4c2c0",
+  "context_version": "office-context-2",
+  "clean_version": "office-clean-2",
+  "guard_version": "office-guard-2",
+  "mapping_version": "2026-12-21.1",
+  "test_command": "python -m pytest tests -q --junitxml=../docs/research/office_v013_r37_test_run.xml; cwd backend; OFFICE_REGRESSION_OUTPUT set to fresh output file",
+  "hash_basis": "Git index blob bytes (LF-normalized where configured)",
+  "source_sha256": {
+    "backend/app/data/office/prompt_v013.txt": "0434cf86cc21c93154c9b620e9308268cfd2d9ad6c170c9c7b237e9ef16c3fde",
+    "backend/app/services/gigachat.py": "b52f3765e5d01120757a5c20992ad598bfabda7c06350d0c30b752140f5c963e",
+    "backend/app/services/generation_pipeline.py": "b6d2395e45b64f84a6c32b1e9e8ad1acb56cffd2ac3a0f3a4f6414e6d95b4d95",
+    "backend/app/services/marketplaces/yandex_market.py": "4a6de6a71fb46ffb77c231863a740d0ef3f96b731408460013bb438a8b8dc50b",
+    "backend/app/data/yandex_gender_registry.json": "37d8e54c40b15a621f16b657d4c9292d6bd02e1512dd8d3a02c1d145a94802b1",
+    "backend/tests/test_office_v013_regression.py": "7bcd01681b47478247ccc2a75cb4c608b3f4ac9e35aaa70752022e105d86529f",
+    "backend/tests/test_office_v013_integration.py": "f1f7072136eddf616897242339c49f733c4b08c5658f139bf7c4a158f1984d0d",
+    "backend/tests/fixtures/office_v013_history.json": "3c46b99b98ef1600e588d4dd368c2ad601d8995158906a548811f9ec6c85fa3a",
+    "backend/tests/fixtures/office_v013_gender_delta.json": "51f98d7010ffe4c116653c09bd7f4bdf9206826dfdb8fc3076bf9c76019f44a1",
+    "backend/app/services/office/context.py": "c039b319ed428a3702e20d7cd2cc9b7531339b216ec2aeb7b46fd5574c677682",
+    "backend/app/services/office/contracts.py": "579b21e2c1f782f632689391e3cbf533e33585bb29aebe40c399f3ad99f01e8f",
+    "backend/app/services/office/guard.py": "73479f961e5698f8bf9d7699373019e0cd0ee9a1ebb19ffadd89ed0bd95773bb",
+    "backend/app/services/office/market_evidence.py": "159acd03d2154e4ad7a7245994ad04e03d7b944261264b0aa5728e4f19a51cfc",
+    "backend/app/services/office/plan.py": "0f102fbe6f4536fc420a113e06fc3a908ccb568396da9e579a7af3635205332f",
+    "backend/app/services/office/runtime.py": "269945b4bb638049ad579a53dd4e684fef84bcb011b7b3219cdf800bbbdf9c6e",
+    "backend/app/services/office/__init__.py": "e211a678f8dc05d92681c252d2b3c9db6526f368e7c3c8474d4000b5aa09409f",
+    "docs/research/office_v013_r37_regression_results.jsonl": "dbb8c62c16be327917a45af5ded9771711975218c49057ab567fe50ad5eaee3f",
+    "docs/research/office_v013_r37_test_run.xml": "a459c01af9e8828788068a0b61cbeadad632930b8fd024df5b3c937ab79f4181",
+    "docs/research/office_v013_r37_h1_observer.json": "7e7cefe7ba10e54298e3f77e94310c1e509a38b4bc8afdcea694c759ad76dacb",
+    "docs/research/office_v013_r37_market_source_audit.json": "a701c3f923a0a5d6111ec86b264d2cd17d87a9de2c88f089a97acc836a5b33f5"
+  },
+  "regression_subcases": 275,
+  "regression_status": {
+    "PASS": 272,
+    "FAIL": 0,
+    "BLOCKED": 3,
+    "NOT_RUN": 0
+  },
+  "groups": {
+    "C01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C01.a",
+        "C01.b"
+      ]
+    },
+    "C02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C02.a",
+        "C02.b"
+      ]
+    },
+    "C03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C03.a",
+        "C03.b",
+        "C03.c"
+      ]
+    },
+    "C04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C04.a",
+        "C04.b",
+        "C04.c"
+      ]
+    },
+    "C05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C05.a",
+        "C05.b"
+      ]
+    },
+    "C06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C06.a",
+        "C06.b",
+        "C06.c"
+      ]
+    },
+    "C07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C07.a",
+        "C07.b",
+        "C07.c"
+      ]
+    },
+    "C08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C08.a",
+        "C08.b",
+        "C08.c"
+      ]
+    },
+    "C09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C09.a",
+        "C09.b",
+        "C09.c"
+      ]
+    },
+    "C10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C10.a",
+        "C10.b",
+        "C10.c"
+      ]
+    },
+    "C11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C11.a",
+        "C11.b"
+      ]
+    },
+    "C12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "C12.a",
+        "C12.b",
+        "C12.c"
+      ]
+    },
+    "G01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G01.a",
+        "G01.b"
+      ]
+    },
+    "G02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G02.a",
+        "G02.b",
+        "G02.c",
+        "G02.d"
+      ]
+    },
+    "G03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G03.a",
+        "G03.b",
+        "G03.c"
+      ]
+    },
+    "G04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G04.a"
+      ]
+    },
+    "G05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G05.a",
+        "G05.b",
+        "G05.c"
+      ]
+    },
+    "G06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G06.a",
+        "G06.b",
+        "G06.c"
+      ]
+    },
+    "G07": {
+      "status": "BLOCKED",
+      "counts": {
+        "PASS": 5,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "G07.a",
+        "G07.b",
+        "G07.c",
+        "G07.delta_female_top",
+        "G07.delta_male_top",
+        "G07.delta_male_shoes",
+        "G07.delta_female_dress",
+        "G07.delta_female_outerwear"
+      ]
+    },
+    "T01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T01.a",
+        "T01.b",
+        "T01.c"
+      ]
+    },
+    "T02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T02.a",
+        "T02.b",
+        "T02.c"
+      ]
+    },
+    "T03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T03.a",
+        "T03.b",
+        "T03.c",
+        "T03.d",
+        "T03.e",
+        "T03.r37_06_forbidden_query"
+      ]
+    },
+    "T04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 5,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T04.a",
+        "T04.b",
+        "T04.c",
+        "T04.d",
+        "T04.e"
+      ]
+    },
+    "T05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T05.a",
+        "T05.b"
+      ]
+    },
+    "T06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T06.a",
+        "T06.b",
+        "T06.c",
+        "T06.d",
+        "T06.e",
+        "T06.r37_06_contradictory_heel"
+      ]
+    },
+    "T07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T07.a",
+        "T07.b"
+      ]
+    },
+    "T08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T08.a",
+        "T08.b"
+      ]
+    },
+    "T09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T09.a",
+        "T09.b"
+      ]
+    },
+    "T10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T10.a",
+        "T10.b",
+        "T10.c",
+        "T10.d"
+      ]
+    },
+    "T11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T11.a",
+        "T11.b",
+        "T11.c",
+        "T11.d"
+      ]
+    },
+    "T12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T12.a",
+        "T12.b",
+        "T12.c",
+        "T12.d"
+      ]
+    },
+    "T13": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T13.a",
+        "T13.b",
+        "T13.c",
+        "T13.r37_06_cotton_label"
+      ]
+    },
+    "T14": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T14.a",
+        "T14.b"
+      ]
+    },
+    "T15": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T15.a",
+        "T15.b",
+        "T15.c"
+      ]
+    },
+    "T16": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T16.a",
+        "T16.b",
+        "T16.c",
+        "T16.d"
+      ]
+    },
+    "T17": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T17.a",
+        "T17.b",
+        "T17.c"
+      ]
+    },
+    "T18": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T18.a"
+      ]
+    },
+    "T19": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T19.a",
+        "T19.b",
+        "T19.c",
+        "T19.d"
+      ]
+    },
+    "T20": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 9,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T20.a",
+        "T20.2",
+        "T20.3",
+        "T20.4",
+        "T20.5",
+        "T20.6",
+        "T20.r37_06_label_only",
+        "T20.r37_06_query",
+        "T20.r37_06_wrong_role"
+      ]
+    },
+    "T21": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 9,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T21.a",
+        "T21.b",
+        "T21.c",
+        "T21.d",
+        "T21.e",
+        "T21.f",
+        "T21.g",
+        "T21.h",
+        "T21.i"
+      ]
+    },
+    "T22": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "T22.a",
+        "T22.b",
+        "T22.c",
+        "T22.d"
+      ]
+    },
+    "X01": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X01.a"
+      ]
+    },
+    "X02": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X02.a"
+      ]
+    },
+    "X03": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X03.a",
+        "X03.b"
+      ]
+    },
+    "X04": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X04.a",
+        "X04.b",
+        "X04.c",
+        "X04.d",
+        "X04.e",
+        "X04.f",
+        "X04.g",
+        "X04.h",
+        "X04.i",
+        "X04.j"
+      ]
+    },
+    "X05": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X05.a",
+        "X05.b"
+      ]
+    },
+    "X06": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 8,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X06.a",
+        "X06.b",
+        "X06.c",
+        "X06.d",
+        "X06.e",
+        "X06.f",
+        "X06.g",
+        "X06.r37_07_budget"
+      ]
+    },
+    "X07": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 7,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X07.a",
+        "X07.b",
+        "X07.c",
+        "X07.d",
+        "X07.e",
+        "X07.f",
+        "X07.g"
+      ]
+    },
+    "X08": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 14,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X08.a",
+        "X08.b",
+        "X08.c",
+        "X08.d",
+        "X08.e",
+        "X08.f",
+        "X08.g",
+        "X08.h",
+        "X08.i",
+        "X08.r37_07_false_pass",
+        "X08.r37_07_true_fail",
+        "X08.r37_07_numeric_bool",
+        "X08.r37_07_true_pass",
+        "X08.r37_07_false_fail"
+      ]
+    },
+    "X09": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X09.a",
+        "X09.b",
+        "X09.r37_01_pockets",
+        "X09.r37_01_polyester",
+        "X09.r37_01_compound",
+        "X09.r37_01_mandatory_tail",
+        "X09.r37_01_mandatory_unknown_color",
+        "X09.r37_01_unknown_negation",
+        "X09.r37_01_unknown_avoid",
+        "X09.r37_01_explicit_types",
+        "X09.r37_02_prefix",
+        "X09.r37_02_postfix",
+        "X09.r37_02_after_type",
+        "X09.r37_02_ambiguous_scope",
+        "X09.r37_02_conflicting_query",
+        "X09.r37_02_role_guard"
+      ]
+    },
+    "X10": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X10.a",
+        "X10.b"
+      ]
+    },
+    "X11": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X11.a",
+        "X11.b",
+        "X11.c"
+      ]
+    },
+    "X12": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 7,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X12.a",
+        "X12.b",
+        "X12.c",
+        "X12.d",
+        "X12.e",
+        "X12.f",
+        "X12.g"
+      ]
+    },
+    "X13": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X13.a",
+        "X13.b",
+        "X13.c",
+        "X13.d",
+        "X13.e",
+        "X13.r37_04_jacket",
+        "X13.r37_04_adjective",
+        "X13.r37_04_bag",
+        "X13.r37_04_coat",
+        "X13.r37_04_new_jacket",
+        "X13.r37_04_loose_not_own",
+        "X13.r37_05_restaurant",
+        "X13.r37_05_other",
+        "X13.r37_05_unknown",
+        "X13.r37_05_conflict",
+        "X13.r37_05_office"
+      ]
+    },
+    "X14": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 12,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X14.a",
+        "X14.b",
+        "X14.c",
+        "X14.r37_03_loose",
+        "X14.r37_03_hard",
+        "X14.r37_03_hard_present",
+        "X14.r37_03_mixed",
+        "X14.r37_03_final_loose",
+        "X14.r37_03_final_fitted",
+        "X14.r37_03_final_None",
+        "X14.r37_03_conflicting_soft",
+        "X14.r37_06_cut_label"
+      ]
+    },
+    "X15": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 8,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X15.a",
+        "X15.b",
+        "X15.c",
+        "X15.d",
+        "X15.e",
+        "X15.f",
+        "X15.g",
+        "X15.h"
+      ]
+    },
+    "X16": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "fixtures": [
+        "X16.a",
+        "X16.remove_variant_identity",
+        "X16.remove_policy_filter",
+        "X16.remove_product_line",
+        "X16.remove_category",
+        "X16.remove_item_type",
+        "X16.remove_unit_contents",
+        "X16.remove_stock",
+        "X16.remove_size_eligibility",
+        "X16.remove_price",
+        "X16.remove_currency",
+        "X16.b",
+        "X16.c",
+        "X16.d",
+        "X16.e",
+        "X16.f",
+        "X16.g",
+        "X16.h",
+        "X16.i",
+        "X16.r37_07_stock_na",
+        "X16.r37_07_size_na_unproven",
+        "X16.r37_07_size_na_proven",
+        "X16.r37_07_outfit_contradiction",
+        "X16.r37_07_outfit_positive"
+      ]
+    }
+  },
+  "group_status": {
+    "PASS": 56,
+    "FAIL": 0,
+    "BLOCKED": 1,
+    "NOT_RUN": 0
+  },
+  "C_subcases": {
+    "PASS": 32,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "r37_delta_subcases": {
+    "PASS": 51,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "scope_status": {
+    "E": {
+      "PASS": 16,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "L": {
+      "PASS": 4,
+      "FAIL": 0,
+      "BLOCKED": 3,
+      "NOT_RUN": 0
+    },
+    "M": {
+      "PASS": 15,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "S": {
+      "PASS": 237,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 0
+    }
+  },
+  "full_backend_suite": {
+    "tests": 490,
+    "passed": 487,
+    "failed": 0,
+    "skipped": 3,
+    "time_seconds": 36.566
+  },
+  "review_matrix": {
+    "R37-01": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 8,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X09.r37_01_pockets",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_polyester",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_compound",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_mandatory_tail",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_mandatory_unknown_color",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_unknown_negation",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_unknown_avoid",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_01_explicit_types",
+          "expected": {
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "neq",
+                "skirt",
+                null,
+                "HARD",
+                true
+              ],
+              [
+                "item_type",
+                "neq",
+                "dress",
+                null,
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": [
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-B]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043f\\u043e\\u043b\\u0438\\u044d\\u0441\\u0442\\u0435\\u0440\\u0430-office-ATTR_UNKNOWN-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043f\\u043e\\u043b\\u0438\\u044d\\u0441\\u0442\\u0435\\u0440\\u0430-office-ATTR_UNKNOWN-B]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u0448\\u0435\\u0440\\u0441\\u0442\\u0438 \\u0438 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u0448\\u0435\\u0440\\u0441\\u0442\\u0438 \\u0438 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-B]"
+      ]
+    },
+    "R37-02": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X09.r37_02_prefix",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_02_postfix",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_02_after_type",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_02_ambiguous_scope",
+          "expected": {
+            "allow_http": false,
+            "reason": "ATTR_UNKNOWN",
+            "unresolved": [
+              "CONSTRAINT_SCOPE_AMBIGUOUS"
+            ]
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "CONSTRAINT_SCOPE_AMBIGUOUS"
+            ],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_02_conflicting_query",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c01"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "material_exclude",
+                "excludes",
+                "wool",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X09.r37_02_role_guard",
+          "expected": {
+            "checks": [
+              [
+                "top",
+                "ELIGIBLE"
+              ],
+              [
+                "bottom",
+                "REJECTED"
+              ],
+              [
+                "shoes",
+                "ELIGIBLE"
+              ]
+            ]
+          },
+          "actual": {
+            "checks": [
+              [
+                "top",
+                "ELIGIBLE"
+              ],
+              [
+                "bottom",
+                "REJECTED"
+              ],
+              [
+                "shoes",
+                "ELIGIBLE"
+              ]
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": []
+    },
+    "R37-03": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 8,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X14.r37_03_loose",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "constraints": [
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                null,
+                "SOFT",
+                false
+              ]
+            ]
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                null,
+                "SOFT",
+                false
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_hard",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c01"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                null,
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_hard_present",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки свободного кроя",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_mixed",
+          "expected": {
+            "allow_http": false,
+            "reason": "ATTR_UNKNOWN"
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "ATTR_UNKNOWN",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [
+              "CONSTRAINT_STRENGTH_AMBIGUOUS",
+              "UNSUPPORTED_EXPLICIT_CONSTRAINT"
+            ],
+            "constraints": [
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                null,
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_final_loose",
+          "expected": {
+            "state": "READY",
+            "score": 2
+          },
+          "actual": {
+            "state": "READY",
+            "score": 2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_final_fitted",
+          "expected": {
+            "state": "READY",
+            "score": -2
+          },
+          "actual": {
+            "state": "READY",
+            "score": -2
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_final_None",
+          "expected": {
+            "state": "READY",
+            "score": 0
+          },
+          "actual": {
+            "state": "READY",
+            "score": 0
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_03_conflicting_soft",
+          "expected": {
+            "state": "ELIGIBLE",
+            "soft": [
+              "UNKNOWN"
+            ]
+          },
+          "actual": {
+            "state": "ELIGIBLE",
+            "soft": [
+              "UNKNOWN"
+            ],
+            "integrity": [
+              "EVIDENCE_CONFLICT",
+              "CONFLICT:c01"
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": [
+        "test_r37_prefers_verified_soft_match_without_rejecting_other_valid_outfit[A]",
+        "test_r37_prefers_verified_soft_match_without_rejecting_other_valid_outfit[B]"
+      ]
+    },
+    "R37-04": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X13.r37_04_jacket",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false,
+            "constraints": []
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_04_adjective",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false,
+            "constraints": []
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_04_bag",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false,
+            "constraints": []
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_04_coat",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false,
+            "constraints": []
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_04_new_jacket",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы",
+              "пиджак"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "jacket",
+                "outerwear",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_04_loose_not_own",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки свободного кроя",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": [
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u043f\\u043e\\u0434\\u0431\\u0435\\u0440\\u0438 \\u043a \\u043c\\u043e\\u0435\\u0439 \\u043a\\u0443\\u0440\\u0442\\u043a\\u0435-office-UNSUPPORTED_SCOPE-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u043f\\u043e\\u0434\\u0431\\u0435\\u0440\\u0438 \\u043a \\u043c\\u043e\\u0435\\u0439 \\u043a\\u0443\\u0440\\u0442\\u043a\\u0435-office-UNSUPPORTED_SCOPE-B]"
+      ]
+    },
+    "R37-05": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 5,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 5,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X13.r37_05_restaurant",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_05_other",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_05_unknown",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_05_conflict",
+          "expected": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "scope": "UNSUPPORTED",
+            "raw": "NOT_RUN",
+            "allow_http": false
+          },
+          "actual": {
+            "request_state": "NEED_INFO",
+            "reason": "UNSUPPORTED_SCOPE",
+            "allow_http": false,
+            "raw": "NOT_RUN",
+            "effective": "NOT_RUN",
+            "issues": [],
+            "parsed_raw_null": true,
+            "effective_queries": [],
+            "scope": "UNSUPPORTED",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X13.r37_05_office",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "брюки",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": []
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": [
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-restaurant-UNSUPPORTED_SCOPE-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-restaurant-UNSUPPORTED_SCOPE-B]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-office-UNSUPPORTED_SCOPE-A]",
+        "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-office-UNSUPPORTED_SCOPE-B]",
+        "test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path"
+      ]
+    },
+    "R37-06": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 7,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 2,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "T20.r37_06_label_only",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c02"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "length",
+                "eq",
+                70.0,
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "T20.r37_06_query",
+          "expected": {
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "PASS",
+            "effective": "PASS",
+            "allow_http": true,
+            "reason": null,
+            "issues": [],
+            "parsed_raw_null": false,
+            "effective_queries": [
+              "рубашка",
+              "офисные брюки длина 70 см",
+              "лоферы"
+            ],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "length",
+                "eq",
+                70.0,
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "T20.r37_06_wrong_role",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c02"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "length",
+                "eq",
+                70.0,
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "T13.r37_06_cotton_label",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c02"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "material_include",
+                "contains",
+                "cotton",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X14.r37_06_cut_label",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c02"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "fit_cut",
+                "eq",
+                "loose",
+                "bottom",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "T03.r37_06_forbidden_query",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c02"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "item_type",
+                "eq",
+                "trousers",
+                "bottom",
+                "HARD",
+                true
+              ],
+              [
+                "item_type",
+                "neq",
+                "jeans",
+                null,
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "T06.r37_06_contradictory_heel",
+          "expected": {
+            "raw": "FAIL",
+            "allow_http": false,
+            "reason": "PLAN_INVALID"
+          },
+          "actual": {
+            "request_state": "PROCEED",
+            "line": "female",
+            "wearer": "female",
+            "size_input_ref": "acdb9f5958693afe083a8dff2fde3082f8f1acfada8e47e550aa104baf63bbb7",
+            "raw": "FAIL",
+            "effective": "NOT_RUN",
+            "allow_http": false,
+            "reason": "PLAN_INVALID",
+            "issues": [
+              "CONSTRAINT_TRANSFER:c01"
+            ],
+            "parsed_raw_null": false,
+            "effective_queries": [],
+            "scope": "OFFICE",
+            "unresolved": [],
+            "constraints": [
+              [
+                "heel",
+                "eq",
+                "flat",
+                "shoes",
+                "HARD",
+                true
+              ]
+            ]
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": [
+        "test_r37_required_feature_in_label_only_blocks_actual_catalog[A]",
+        "test_r37_required_feature_in_label_only_blocks_actual_catalog[B]"
+      ]
+    },
+    "R37-07": {
+      "local_status": "PASS",
+      "independent_status": "PENDING_DELTA_REVIEW",
+      "regression_counts": {
+        "PASS": 11,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "integration_counts": {
+        "PASS": 0,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "regression_fixtures": [
+        {
+          "id": "X08.r37_07_false_pass",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X08.r37_07_true_fail",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X08.r37_07_numeric_bool",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X08.r37_07_true_pass",
+          "expected": {
+            "state": "ELIGIBLE",
+            "status": "PASS"
+          },
+          "actual": {
+            "state": "ELIGIBLE",
+            "status": "PASS",
+            "reason": null
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X08.r37_07_false_fail",
+          "expected": {
+            "state": "REJECTED",
+            "status": "FAIL"
+          },
+          "actual": {
+            "state": "REJECTED",
+            "status": "FAIL",
+            "reason": null
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X16.r37_07_stock_na",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "UNJUSTIFIED_NA"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "UNJUSTIFIED_NA"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X16.r37_07_size_na_unproven",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "UNJUSTIFIED_NA"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "UNJUSTIFIED_NA"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X16.r37_07_size_na_proven",
+          "expected": {
+            "state": "ELIGIBLE",
+            "status": "NA"
+          },
+          "actual": {
+            "state": "ELIGIBLE",
+            "status": "NA",
+            "reason": null
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X06.r37_07_budget",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X16.r37_07_outfit_contradiction",
+          "expected": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "actual": {
+            "state": "UNVERIFIED",
+            "status": "UNKNOWN",
+            "reason": "EVIDENCE_STATUS_MISMATCH"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "X16.r37_07_outfit_positive",
+          "expected": {
+            "state": "ELIGIBLE",
+            "status": "PASS"
+          },
+          "actual": {
+            "state": "ELIGIBLE",
+            "status": "PASS",
+            "reason": null
+          },
+          "status": "PASS"
+        }
+      ],
+      "integration_cases": []
+    }
+  },
+  "integration": [
+    {
+      "id": "test_common_prompt_builder_preserves_same_effective_context_and_original_wearer",
+      "review_ids": [],
+      "expected": {
+        "assertions": "A and B use same context; target line and original wearer separate; no Q02"
+      },
+      "actual": {
+        "assertions": "A and B use same context; target line and original wearer separate; no Q02"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.028,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_raw_sdk_parse_exception_not_reconstructed_or_logged",
+      "review_ids": [],
+      "expected": {
+        "assertions": "PARSE_INVALID, null raw, no HTTP, no private data in ledger"
+      },
+      "actual": {
+        "assertions": "PARSE_INVALID, null raw, no HTTP, no private data in ledger"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.004,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_precheck_blocks_other_wearer_before_planner_and_catalog",
+      "review_ids": [],
+      "expected": {
+        "assertions": "WEARER_DATA_MISSING with no planner or retrieval call"
+      },
+      "actual": {
+        "assertions": "WEARER_DATA_MISSING with no planner or retrieval call"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.204,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_invalid_raw_plan_stops_before_search_for_both_variants[A]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "Invalid raw plan before catalog; redacted metadata for A and B"
+      },
+      "actual": {
+        "assertions": "Invalid raw plan before catalog; redacted metadata for A and B"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.347,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_invalid_raw_plan_stops_before_search_for_both_variants[B]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "Invalid raw plan before catalog; redacted metadata for A and B"
+      },
+      "actual": {
+        "assertions": "Invalid raw plan before catalog; redacted metadata for A and B"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.216,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_common_price_fallback_keeps_line_size_and_proven_empty[A]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH"
+      },
+      "actual": {
+        "assertions": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.275,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_common_price_fallback_keeps_line_size_and_proven_empty[B]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH"
+      },
+      "actual": {
+        "assertions": "12 mocked search calls with unchanged line and size, validated empty proof and NO_MATCH"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.271,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_unmapped_size_stops_role_without_interpreting_empty_as_exhaustion",
+      "review_ids": [],
+      "expected": {
+        "assertions": "INTEGRATION_BLOCKED after first provider invocation, never NO_MATCH"
+      },
+      "actual": {
+        "assertions": "INTEGRATION_BLOCKED after first provider invocation, never NO_MATCH"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.243,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_stale_persisted_plan_without_current_manifest_blocks_before_catalog",
+      "review_ids": [],
+      "expected": {
+        "assertions": "PLAN_INVALID; no planner or catalog"
+      },
+      "actual": {
+        "assertions": "PLAN_INVALID; no planner or catalog"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.219,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_pipeline_final_guard_and_empty_assembler_not_no_match[False]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles"
+      },
+      "actual": {
+        "assertions": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.418,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_pipeline_final_guard_and_empty_assembler_not_no_match[True]",
+      "review_ids": [],
+      "expected": {
+        "assertions": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles"
+      },
+      "actual": {
+        "assertions": "Full valid result retained and partial alternative rejected, or empty ranker NEED_INFO ASSEMBLER_COVERAGE_LIMIT; three exact submitted roles"
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.381,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-A]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без карманов",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без карманов",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.272,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-B]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без карманов",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без карманов",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.273,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043f\\u043e\\u043b\\u0438\\u044d\\u0441\\u0442\\u0435\\u0440\\u0430-office-ATTR_UNKNOWN-A]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без полиэстера",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без полиэстера",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.256,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u043f\\u043e\\u043b\\u0438\\u044d\\u0441\\u0442\\u0435\\u0440\\u0430-office-ATTR_UNKNOWN-B]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без полиэстера",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без полиэстера",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.241,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u0448\\u0435\\u0440\\u0441\\u0442\\u0438 \\u0438 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-A]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без шерсти и карманов",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без шерсти и карманов",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.246,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u0431\\u0440\\u044e\\u043a\\u0438 \\u0431\\u0435\\u0437 \\u0448\\u0435\\u0440\\u0441\\u0442\\u0438 \\u0438 \\u043a\\u0430\\u0440\\u043c\\u0430\\u043d\\u043e\\u0432-office-ATTR_UNKNOWN-B]",
+      "review_ids": [
+        "R37-01"
+      ],
+      "expected": {
+        "prompt": "офис, брюки без шерсти и карманов",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, брюки без шерсти и карманов",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "ATTR_UNKNOWN",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.206,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u043f\\u043e\\u0434\\u0431\\u0435\\u0440\\u0438 \\u043a \\u043c\\u043e\\u0435\\u0439 \\u043a\\u0443\\u0440\\u0442\\u043a\\u0435-office-UNSUPPORTED_SCOPE-A]",
+      "review_ids": [
+        "R37-04"
+      ],
+      "expected": {
+        "prompt": "офис, подбери к моей куртке",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, подбери к моей куртке",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.203,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0444\\u0438\\u0441, \\u043f\\u043e\\u0434\\u0431\\u0435\\u0440\\u0438 \\u043a \\u043c\\u043e\\u0435\\u0439 \\u043a\\u0443\\u0440\\u0442\\u043a\\u0435-office-UNSUPPORTED_SCOPE-B]",
+      "review_ids": [
+        "R37-04"
+      ],
+      "expected": {
+        "prompt": "офис, подбери к моей куртке",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "офис, подбери к моей куртке",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.207,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-restaurant-UNSUPPORTED_SCOPE-A]",
+      "review_ids": [
+        "R37-05"
+      ],
+      "expected": {
+        "prompt": "образ для ресторана",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "образ для ресторана",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.219,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-restaurant-UNSUPPORTED_SCOPE-B]",
+      "review_ids": [
+        "R37-05"
+      ],
+      "expected": {
+        "prompt": "образ для ресторана",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "образ для ресторана",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.234,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-office-UNSUPPORTED_SCOPE-A]",
+      "review_ids": [
+        "R37-05"
+      ],
+      "expected": {
+        "prompt": "образ для ресторана",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "образ для ресторана",
+        "variant": "A",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.217,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_precheck_blocks_both_arms_before_planner_and_catalog[\\u043e\\u0431\\u0440\\u0430\\u0437 \\u0434\\u043b\\u044f \\u0440\\u0435\\u0441\\u0442\\u043e\\u0440\\u0430\\u043d\\u0430-office-UNSUPPORTED_SCOPE-B]",
+      "review_ids": [
+        "R37-05"
+      ],
+      "expected": {
+        "prompt": "образ для ресторана",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "actual": {
+        "prompt": "образ для ресторана",
+        "variant": "B",
+        "request_state": "NEED_INFO",
+        "reason": "UNSUPPORTED_SCOPE",
+        "planner_calls": 0,
+        "catalog_calls": 0,
+        "retrieval": []
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.209,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_required_feature_in_label_only_blocks_actual_catalog[A]",
+      "review_ids": [
+        "R37-06"
+      ],
+      "expected": {
+        "variant": "A",
+        "reason": "PLAN_INVALID",
+        "planner_calls": 1,
+        "catalog_calls": 0,
+        "allow_http": false
+      },
+      "actual": {
+        "variant": "A",
+        "reason": "PLAN_INVALID",
+        "planner_calls": 1,
+        "catalog_calls": 0,
+        "allow_http": false
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.222,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_required_feature_in_label_only_blocks_actual_catalog[B]",
+      "review_ids": [
+        "R37-06"
+      ],
+      "expected": {
+        "variant": "B",
+        "reason": "PLAN_INVALID",
+        "planner_calls": 1,
+        "catalog_calls": 0,
+        "allow_http": false
+      },
+      "actual": {
+        "variant": "B",
+        "reason": "PLAN_INVALID",
+        "planner_calls": 1,
+        "catalog_calls": 0,
+        "allow_http": false
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.287,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path",
+      "review_ids": [
+        "R37-05"
+      ],
+      "expected": {
+        "legacy_planner_calls": 1,
+        "catalog_calls": 0,
+        "office_contract": null
+      },
+      "actual": {
+        "legacy_planner_calls": 1,
+        "catalog_calls": 0,
+        "office_contract": null
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.247,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_prefers_verified_soft_match_without_rejecting_other_valid_outfit[A]",
+      "review_ids": [
+        "R37-03"
+      ],
+      "expected": {
+        "variant": "A",
+        "outfit_states": [
+          "READY",
+          "READY"
+        ],
+        "scores": [
+          -2,
+          2
+        ],
+        "output_order": [
+          2,
+          1
+        ],
+        "saved_outfits": 2
+      },
+      "actual": {
+        "variant": "A",
+        "outfit_states": [
+          "READY",
+          "READY"
+        ],
+        "scores": [
+          -2,
+          2
+        ],
+        "output_order": [
+          2,
+          1
+        ],
+        "saved_outfits": 2
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.585,
+      "actual_basis": "assertions in executed integration test"
+    },
+    {
+      "id": "test_r37_prefers_verified_soft_match_without_rejecting_other_valid_outfit[B]",
+      "review_ids": [
+        "R37-03"
+      ],
+      "expected": {
+        "variant": "B",
+        "outfit_states": [
+          "READY",
+          "READY"
+        ],
+        "scores": [
+          -2,
+          2
+        ],
+        "output_order": [
+          2,
+          1
+        ],
+        "saved_outfits": 2
+      },
+      "actual": {
+        "variant": "B",
+        "outfit_states": [
+          "READY",
+          "READY"
+        ],
+        "scores": [
+          -2,
+          2
+        ],
+        "output_order": [
+          2,
+          1
+        ],
+        "saved_outfits": 2
+      },
+      "status": "PASS",
+      "elapsed_seconds": 0.507,
+      "actual_basis": "assertions in executed integration test"
+    }
+  ],
+  "real_evidence_status": "G07 BLOCKED reuse; mandatory fee/unit/exact variant evidence incomplete; no new live Market calls",
+  "H4": "BLOCKED_PENDING_INDEPENDENT_DELTA_REVIEW_AND_REQUIRED_MARKET_EVIDENCE"
+}

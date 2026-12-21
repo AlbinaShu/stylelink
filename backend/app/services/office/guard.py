@@ -2,10 +2,14 @@
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from itertools import product
+import math
 from typing import Any
 
-from app.services.office.contracts import CONTRACT_VERSION, Constraint, Outcome, RequestState, blocked, digest, minor
-from app.services.office.context import compatible_types
+from app.services.office.contracts import CONTRACT_VERSION, GUARD_VERSION, Constraint, Outcome, RequestState, blocked, digest, minor
+from app.services.office.context import TYPE_ROLES, compatible_types
+
+
+VERIFIED_SOURCES = {"structured_variant","structured_card","policy_log","human_verified","system_verified"}
 
 
 @dataclass(frozen=True)
@@ -81,44 +85,85 @@ def verify_gate_set(expected: list[ExpectedGate], received: list[GateResult], *,
         else:by_key[g.key].append(g)
     evidence_map={e.evidence_id:e for e in evidence or []}
     if len(evidence_map)!=len(evidence or []):integrity.append("DUPLICATE_EVIDENCE_ID")
+    blocking_integrity=bool(integrity)
     results=[]
     for key,spec in lookup.items():
         rows=by_key[key]
         c=spec.constraint
         reason=None
+        previous_issue_count=len(integrity)
         if not rows:reason="GATE_MISSING"
         elif len(rows)!=1:reason="DUPLICATE_GATE";integrity.append(reason)
         else:
             row=rows[0]
-            verified_values=[e.value for e in evidence or [] if e.key==key and e.state=="VERIFIED"]
+            verified_values=[e.value for e in evidence or [] if verified_evidence(e,key)]
+            referenced=[evidence_map.get(i) for i in row.evidence_ids]
+            references_valid=bool(referenced) and all(verified_evidence(e,key) for e in referenced)
             if row.required!=c.required or row.kind!=c.kind:
                 reason="GATE_METADATA_MISMATCH";integrity.append(reason)
-            elif verified_values and any(value!=verified_values[0] for value in verified_values):
+            elif verified_values and any(digest(value)!=digest(verified_values[0]) for value in verified_values):
                 reason="EVIDENCE_CONFLICT";integrity.append(reason)
             elif row.status not in {"PASS","FAIL","UNKNOWN","NA"}:
                 reason="INVALID_GATE_STATUS";integrity.append(reason)
-            elif row.status=="NA" and (not spec.allow_na or not row.na_reason):
+            elif row.status=="NA" and not justified_na(spec,row,referenced,references_valid):
                 reason="UNJUSTIFIED_NA";integrity.append(reason)
-            elif row.status in {"PASS","FAIL"} and c.required and (
-                not row.evidence_ids or any(i not in evidence_map or evidence_map[i].key!=key or evidence_map[i].state!="VERIFIED" or not evidence_map[i].source_ref or not evidence_map[i].source_version or not evidence_map[i].checked_at for i in row.evidence_ids)
-            ):
+            elif row.status in {"PASS","FAIL"} and not references_valid:
                 reason="EVIDENCE_IDENTITY_OR_STATE";integrity.append(reason)
+            elif row.status in {"PASS","FAIL"} and evaluate_gate_value(spec,referenced[0].value)!=row.status:
+                reason="EVIDENCE_STATUS_MISMATCH";integrity.append(reason)
             else:
                 results.append(row)
         if reason:results.append(GateResult(key,c.kind,c.required,"UNKNOWN",reason_code=reason))
+        if len(integrity)>previous_issue_count and (c.required or c.kind!="SOFT"):
+            blocking_integrity=True
     if any(g.required and g.kind=="HARD" and g.status=="FAIL" for g in results):state="REJECTED"
-    elif integrity or any(g.required and (g.status=="UNKNOWN" or (g.kind in {"POLICY","EVIDENCE"} and g.status=="FAIL")) for g in results):state="UNVERIFIED"
+    elif blocking_integrity or any(g.required and (g.status=="UNKNOWN" or (g.kind in {"POLICY","EVIDENCE"} and g.status=="FAIL")) for g in results):state="UNVERIFIED"
     else:state="ELIGIBLE"
     return Assessment(state,results,integrity,tuple(deferred),expected,evidence or [])
 
 
+def verified_evidence(evidence: Evidence | None, key: GateKey) -> bool:
+    return bool(evidence and evidence.key==key and evidence.state=="VERIFIED" and
+                evidence.source_kind in VERIFIED_SOURCES and evidence.source_ref and
+                evidence.source_version and evidence.checked_at)
+
+
+def justified_na(spec: ExpectedGate, row: GateResult, referenced: list, references_valid: bool) -> bool:
+    if not spec.allow_na:
+        return False
+    constraint=spec.constraint
+    if constraint.field=="size_eligibility" and row.na_reason=="verified_size_less_item":
+        return references_valid and all(e.value=="size_less" for e in referenced)
+    return (constraint.field=="material_include" and constraint.applicability=="NA" and not constraint.required
+            and row.na_reason=="no_material_requirement" and not referenced)
+
+
+def evaluate_gate_value(spec: ExpectedGate, value: Any) -> str:
+    constraint=spec.constraint
+    if constraint.field=="budget":
+        return evaluate_budget_evidence(constraint.value,value)[0]
+    if spec.key.subject_kind=="outfit" and constraint.field not in {"plan_conformance","complete_roles"}:
+        if not isinstance(value,dict) or not isinstance(value.get("values"),list):
+            return "UNKNOWN"
+        return outfit_attribute_status(constraint,value["values"])
+    return compare(constraint,value)
+
+
 def compare(c: Constraint, value: Any) -> str:
+    try:
+        return compare_typed_value(c,value)
+    except (TypeError, ValueError, AttributeError):
+        return "UNKNOWN"
+
+
+def compare_typed_value(c: Constraint, value: Any) -> str:
     if value is None or c.ambiguity!="NONE":return "UNKNOWN"
+    if isinstance(c.value,bool) and type(value) is not bool:return "UNKNOWN"
     if c.field=="price" and c.op=="exists":return "PASS" if minor(value) is not None else "UNKNOWN"
     if c.field in {"material_include","material_exclude"}:
         if not isinstance(value,dict):return "UNKNOWN"
         parts=value.get("parts",[])
-        if not isinstance(parts,list):return "UNKNOWN"
+        if not isinstance(parts,list) or any(not isinstance(p,dict) or not isinstance(p.get("fibers"),list) or any(not isinstance(f,dict) or not isinstance(f.get("fiber"),str) for f in p["fibers"]) for p in parts):return "UNKNOWN"
         target=c.value.get("fiber") if isinstance(c.value,dict) else c.value
         fibers=[fiber for part in parts if isinstance(part,dict) for fiber in part.get("fibers",[]) if isinstance(fiber,dict)]
         found=[f for f in fibers if f.get("fiber")==target]
@@ -128,6 +173,12 @@ def compare(c: Constraint, value: Any) -> str:
         if c.op=="eq" and isinstance(c.value,dict):
             if not complete or not fibers:return "UNKNOWN"
             return "PASS" if all(f.get("fiber")==target and f.get("percent")==c.value.get("percent") for f in fibers) else "FAIL"
+        return "UNKNOWN"
+    if c.field in {"item_type","category","product_line","currency","brand","color","fit_cut","pattern","heel","unit_contents","context"} and (not isinstance(value,str) or not value.strip()):return "UNKNOWN"
+    if c.field=="item_type" and value not in TYPE_ROLES:return "UNKNOWN"
+    if c.field=="category" and value not in TYPE_ROLES.values():return "UNKNOWN"
+    if c.field=="product_line" and value not in {"female","male","unisex","children"}:return "UNKNOWN"
+    if c.field=="length" and (type(value) not in {int,float} or not math.isfinite(value) or value<0):return "UNKNOWN"
     if c.field=="product_line" and c.op=="compatible":
         return "PASS" if value in {c.value,"unisex"} else "FAIL"
     if c.field=="item_type" and c.op=="eq":return "PASS" if value in compatible_types(c.value) else "FAIL"
@@ -178,11 +229,11 @@ class Candidate:
         return digest(asdict(self))
 
     def values(self,name):
-        return [f.value for f in self.facts if f.field==name and f.state=="VERIFIED" and f.sku==self.sku and f.variant==self.variant and f.source_kind in {"structured_variant","structured_card","policy_log","human_verified","system_verified"} and f.source_ref and f.source_version and f.checked_at]
+        return [f.value for f in self.facts if f.field==name and f.state=="VERIFIED" and f.sku==self.sku and f.variant==self.variant and f.source_kind in VERIFIED_SOURCES and f.source_ref and f.source_version and f.checked_at]
 
     def value(self,name):
         values=self.values(name)
-        return values[0] if values and all(v==values[0] for v in values) else None
+        return values[0] if values and all(digest(v)==digest(values[0]) for v in values) else None
 
 
 def core_constraints(task,slot):
@@ -207,18 +258,25 @@ def core_constraints(task,slot):
 
 
 def assess_candidate(task,plan,slot,candidate,*,stage="pre_ml",outfit_id=None):
-    expected=[];results=[];evidence=[];conflicts=[]
+    expected=[];results=[];evidence=[];conflicts=[];required_conflict=False
     for c in core_constraints(task,slot):
         key=gate_key(task,plan,stage,c.id,"variant",candidate.variant or candidate.sku,slot.role_id,candidate.sku,candidate.variant,outfit_id)
         allow_na=(c.field=="size_eligibility" and candidate.value("size_applicability")=="size_less") or c.applicability=="NA"
         expected.append(ExpectedGate(key,c,allow_na))
         if allow_na:
-            results.append(GateResult(key,c.kind,c.required,"NA",na_reason="no_material_requirement" if c.applicability=="NA" else "verified_size_less_item"));continue
-        facts=[f for f in candidate.facts if f.field==c.field and f.sku==candidate.sku and f.variant==candidate.variant and f.state=="VERIFIED" and f.source_kind in {"structured_variant","structured_card","policy_log","human_verified","system_verified"} and f.checked_at and f.source_version and f.source_ref]
+            ids=[]
+            if c.applicability!="NA":
+                for f in candidate.facts:
+                    if f.field=="size_applicability" and f.value=="size_less" and f.sku==candidate.sku and f.variant==candidate.variant and f.state=="VERIFIED" and f.source_kind in VERIFIED_SOURCES and f.source_ref and f.source_version and f.checked_at:
+                        eid=digest([asdict(key),asdict(f)]);ids.append(eid)
+                        evidence.append(Evidence(eid,key,f.value,f.source_kind,f.source_ref,f.source_version,f.checked_at))
+            results.append(GateResult(key,c.kind,c.required,"NA",tuple(ids),na_reason="no_material_requirement" if c.applicability=="NA" else "verified_size_less_item"));continue
+        facts=[f for f in candidate.facts if f.field==c.field and f.sku==candidate.sku and f.variant==candidate.variant and f.state=="VERIFIED" and f.source_kind in VERIFIED_SOURCES and f.checked_at and f.source_version and f.source_ref]
         val=candidate.value(c.field)
         if c.field=="variant_identity" and candidate.variant is None:val=None
         if len(facts)>1 and val is None:
             conflicts.append("CONFLICT:"+c.id)
+            required_conflict=required_conflict or c.required
         status=compare(c,val)
         ids=[]
         for f in facts:
@@ -228,24 +286,47 @@ def assess_candidate(task,plan,slot,candidate,*,stage="pre_ml",outfit_id=None):
     assessment=verify_gate_set(expected,results,deferred=("budget","complete_roles") if stage=="pre_ml" else (),evidence=evidence)
     if conflicts:
         assessment.integrity_issues.extend(conflicts)
-        if assessment.state!="REJECTED":assessment.state="UNVERIFIED"
+        if required_conflict and assessment.state!="REJECTED":assessment.state="UNVERIFIED"
     return assessment
 
 
+def budget_requirement(task, quantity):
+    return {"state":task.budget_state,"limit_minor":task.budget_minor,"currency":task.currency,"quantity":quantity}
+
+
+def budget_evidence(items: list[Candidate]):
+    return {"prices_minor":[minor(c.value("price")) for c in items],
+            "currencies":[c.value("currency") for c in items],
+            "fees_minor":[minor(c.value("fee")) for c in items]}
+
+
+def evaluate_budget_evidence(requirement, evidence) -> tuple[str,str,int|None]:
+    if not isinstance(requirement,dict) or not isinstance(evidence,dict):
+        return "UNKNOWN","BUDGET_UNKNOWN",None
+    prices=evidence.get("prices_minor");currencies=evidence.get("currencies");fees=evidence.get("fees_minor")
+    quantity=requirement.get("quantity")
+    if not isinstance(quantity,int) or quantity<=0 or any(not isinstance(v,list) or len(v)!=quantity for v in (prices,currencies,fees)):
+        return "UNKNOWN","BUDGET_EVIDENCE_INCOMPLETE",None
+    if any(c is not None and c!=requirement.get("currency") for c in currencies):return "FAIL","CURRENCY_POLICY",None
+    if any(type(p) is not int or p<0 for p in prices) or any(c is None for c in currencies):return "UNKNOWN","PRICE_OR_CURRENCY_UNKNOWN",None
+    if requirement.get("state")=="CONFIRMED_NO_CEILING":return "PASS","NO_CEILING_CONFIRMED",None
+    limit=requirement.get("limit_minor")
+    if requirement.get("state")!="KNOWN_LIMIT" or type(limit) is not int or limit<=0:return "UNKNOWN","BUDGET_UNKNOWN",None
+    # A verified subtotal above the limit is a hard violation even with unknown fees.
+    subtotal=sum(prices)
+    if subtotal>limit:return "FAIL","BUDGET_EXCEEDED",subtotal
+    if any(type(f) is not int or f<0 for f in fees):return "UNKNOWN","MANDATORY_FEES_UNKNOWN",None
+    total=subtotal+sum(fees)
+    return ("PASS" if total<=limit else "FAIL","VERIFIED_ALL_IN" if total<=limit else "BUDGET_EXCEEDED",total)
+
+
 def budget_gate(task, items: list[Candidate]) -> tuple[str,str,int|None]:
-    prices=[c.value("price") for c in items]
-    currencies=[c.value("currency") for c in items]
-    if any(c is not None and c!=task.currency for c in currencies):return "FAIL","CURRENCY_POLICY",None
-    if any(p is None or minor(p) is None for p in prices) or any(c is None for c in currencies):return "UNKNOWN","PRICE_OR_CURRENCY_UNKNOWN",None
-    if task.budget_state=="CONFIRMED_NO_CEILING":return "PASS","NO_CEILING_CONFIRMED",None
-    if task.budget_state!="KNOWN_LIMIT" or task.budget_minor is None:return "UNKNOWN","BUDGET_UNKNOWN",None
-    fees=[c.value("fee") for c in items]
-    # Proven item subtotal above the limit is a definitive violation, even if fees are unknown.
-    subtotal=sum(minor(p) for p in prices)
-    if subtotal>task.budget_minor:return "FAIL","BUDGET_EXCEEDED",subtotal
-    if any(f is None or minor(f) is None for f in fees):return "UNKNOWN","MANDATORY_FEES_UNKNOWN",None
-    total=subtotal+sum(minor(f) for f in fees)
-    return ("PASS" if total<=task.budget_minor else "FAIL","VERIFIED_ALL_IN" if total<=task.budget_minor else "BUDGET_EXCEEDED",total)
+    return evaluate_budget_evidence(budget_requirement(task,len(items)),budget_evidence(items))
+
+
+def outfit_attribute_status(constraint, values):
+    statuses=[compare(constraint,value) for value in values]
+    return "PASS" if "PASS" in statuses else "UNKNOWN" if not statuses or "UNKNOWN" in statuses else "FAIL"
 
 
 @dataclass
@@ -254,12 +335,13 @@ class FinalCheck:
     reason_code: str
     gates: list[dict]=field(default_factory=list)
     total_minor: int|None=None
+    soft_relevance: int=0
 
 
 def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id, items, current: dict[str,Candidate]|None=None, outfit_id="1"):
     constraints=[Constraint("plan_conformance","plan_conformance","eq",True,scope="OUTFIT",kind="POLICY"),
                  Constraint("complete_roles","complete_roles","eq",True,scope="OUTFIT"),
-                 Constraint("budget","budget","lte",task.budget_minor,scope="OUTFIT"),
+                 Constraint("budget","budget","lte",budget_requirement(task,len(plan.slots)),scope="OUTFIT"),
                  *(c for c in task.constraints if c.scope=="OUTFIT")]
     expected_gates=[ExpectedGate(gate_key(task,plan,"final",c.id,"outfit",outfit_id,outfit=outfit_id),c) for c in constraints]
     results=[];evidence=[]
@@ -268,7 +350,7 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
         ids=()
         if status in {"PASS","FAIL"}:
             eid=digest([asdict(spec.key),value,ref]);ids=(eid,)
-            evidence.append(Evidence(eid,spec.key,value,"system_verified",ref,CONTRACT_VERSION,datetime.now(timezone.utc).isoformat()))
+            evidence.append(Evidence(eid,spec.key,value,"system_verified",ref,GUARD_VERSION,datetime.now(timezone.utc).isoformat()))
         results.append(GateResult(spec.key,spec.constraint.kind,spec.constraint.required,status,ids,reason))
     def invalid(reason,*,stale=False,missing_role=False):
         record("complete_roles" if missing_role else "plan_conformance","UNKNOWN" if stale else "FAIL",reason,False,plan.plan_id)
@@ -287,25 +369,28 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
         category=item.category if hasattr(item,"category") else item["category"]
         if category!=c.category:return invalid("PLAN_CONFORMANCE_FAIL")
     snapshot_ref=digest([plan.plan_id,[c.fingerprint for c in selected]])
-    record("plan_conformance","PASS",None,ids,snapshot_ref)
-    record("complete_roles","PASS",None,roles,snapshot_ref)
+    record("plan_conformance","PASS",None,True,snapshot_ref)
+    record("complete_roles","PASS",None,True,snapshot_ref)
     checks=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,stage="final",outfit_id=outfit_id) for c in selected]
     gates=[a.record() for a in checks]
     outcome_constraints=[]
     for c in task.constraints:
         if c.scope!="OUTFIT":continue
         eligible=[x for x in selected if x.category in {"top","bottom","dress","outerwear"}] if c.field in {"color","fit_cut","pattern"} else selected
-        values=[compare(c,x.value(c.field)) for x in eligible]
-        status="PASS" if "PASS" in values else "UNKNOWN" if not values or "UNKNOWN" in values else "FAIL"
+        values=[x.value(c.field) for x in eligible]
+        status=outfit_attribute_status(c,values)
         if c.required:outcome_constraints.append(status)
-        record(c.id,status,"ATTR_UNKNOWN" if status=="UNKNOWN" else None,values,snapshot_ref)
-    status,reason,total=budget_gate(task,selected)
-    record("budget",status,reason,{"total_minor":total,"budget_minor":task.budget_minor,"budget_state":task.budget_state},snapshot_ref)
+        record(c.id,status,"ATTR_UNKNOWN" if status=="UNKNOWN" else None,{"values":values},snapshot_ref)
+    budget_values=budget_evidence(selected)
+    status,reason,total=evaluate_budget_evidence(budget_requirement(task,len(plan.slots)),budget_values)
+    record("budget",status,reason,budget_values,snapshot_ref)
     configuration=verify_gate_set(expected_gates,results,evidence=evidence)
     gates.append(configuration.record())
     if status=="FAIL" or any(a.state=="REJECTED" for a in checks) or "FAIL" in outcome_constraints:return FinalCheck("REJECTED","FINAL_CONSTRAINT_FAIL",gates,total)
     if configuration.state!="ELIGIBLE" or any(a.state!="ELIGIBLE" for a in checks):return FinalCheck("UNVERIFIED","ATTR_UNKNOWN",gates,total)
-    return FinalCheck("READY","VERIFIED_CONFIGURATION",gates,total)
+    # Soft preference evidence affects ordering only among fully valid outfits.
+    soft_relevance=sum({"PASS":1,"FAIL":-1}.get(g.status,0) for a in (*checks,configuration) for g in a.gates if g.kind=="SOFT")
+    return FinalCheck("READY","VERIFIED_CONFIGURATION",gates,total,soft_relevance)
 
 
 @dataclass(frozen=True)

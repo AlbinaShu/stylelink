@@ -56,7 +56,10 @@ def _privacy_issues(text: str, budget_minor=None) -> list[str]:
 
 
 def _constraint_text_present(constraint, item, typ):
-    text = (item.item_type + " " + item.search_query).casefold()
+    # Only search_query is transmitted to the marketplace. item_type is a
+    # structural label and cannot prove transfer of a requested attribute.
+    text = item.search_query.casefold()
+    query_type = types_in(text)[0]
     patterns = {
         ("heel", "flat"): r"без\s+каблук|плоск\w*\s+подошв|балетк|лофер|мокасин",
         ("fit_cut", "loose"): r"свободн\w*|оверсайз|oversize",
@@ -69,18 +72,22 @@ def _constraint_text_present(constraint, item, typ):
         ("context", "strict_office"): r"делов\w*|business|строг\w*",
     }
     if constraint.field == "item_type":
-        return typ in compatible_types(constraint.value) if constraint.op == "eq" else typ != constraint.value
+        if constraint.op == "eq":
+            return query_type in compatible_types(constraint.value)
+        return typ != constraint.value and query_type != constraint.value
     if constraint.field == "category":
         return item.category != constraint.value if constraint.op == "neq" else item.category == constraint.value
     if constraint.field == "material_exclude":
         # Positive searches need not repeat a negative fiber restriction; backend enforces it.
-        return not re.search(r"\bшерстян\w*|\bиз\s+шерст\w*", text)
+        return not re.search(r"\bшерстян\w*|\b(?:из|с)\s+шерст\w*|\d+\s*%\s*шерст\w*", item.item_type.casefold()+" "+text)
+    if constraint.field == "heel" and re.search(r"\b(?:на|с)\s+(?:(?:низк|высок|устойчив)\w*\s+)?каблук\w*|\bшпильк\w*|\bтанкетк\w*",text):
+        return False
     if constraint.field == "brand":
         return bool(re.search(r"(?<!\w)"+re.escape(str(constraint.value))+r"(?!\w)",text,re.I))
     if constraint.field == "length":
         return any(float(m.group(1).replace(",",".")) == constraint.value for m in re.finditer(r"\bдлин\w*\s+(\d+(?:[.,]\d+)?)\s*см",text))
     if isinstance(constraint.value, dict):
-        return "хлоп" in text and "100%" in text if constraint.value.get("fiber")=="cotton" else False
+        return bool(re.search(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)",text)) if constraint.value.get("fiber")=="cotton" else False
     pattern = patterns.get((constraint.field, constraint.value))
     return bool(pattern and re.search(pattern,text))
 

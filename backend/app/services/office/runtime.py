@@ -3,7 +3,7 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 from types import SimpleNamespace
 
-from app.services.office.contracts import OfficeBlocked, blocked, CONTRACT_VERSION
+from app.services.office.contracts import OfficeBlocked, blocked, CONTRACT_VERSION, GUARD_VERSION
 from app.services.office.context import build_task
 from app.services.office.guard import Coverage, assess_candidate, check_final, exhaustion_proof, request_outcome
 from app.services.office.market_evidence import candidate_from_product
@@ -28,7 +28,7 @@ class OfficeRuntime:
         self.task=build_task(generation,profile)
         self.variant=settings.office_v013_prompt_variant
         self.plan=None
-        self.ledger={"version":CONTRACT_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
+        self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()
@@ -157,14 +157,21 @@ class OfficeRuntime:
         for outfit in response.outfits:
             result=check_final(self.task,self.plan,self.submitted,response.generation_id,outfit.items,current,str(outfit.rank))
             results.append(result)
-            if result.state=="READY":ready.append(outfit)
+            if result.state=="READY":ready.append((outfit,result.soft_relevance))
         self.ledger["final_checks"]=[asdict(r) for r in results]
         self.ledger["assembler"]["response_generation_id"]=str(response.generation_id)
         self.ledger["assembler"]["response_count"]=len(response.outfits)
         self.ledger["assembler"]["response"]=response.model_dump(mode="json")
+        ordered=sorted(ready,key=lambda entry:entry[1],reverse=True)
+        if ordered!=ready:
+            self.ledger["assembler"]["preference_order"]=[{"original_rank":outfit.rank,"output_rank":index,"soft_relevance":score}
+                for index,(outfit,score) in enumerate(ordered,1)]
+            ready_outfits=[outfit.model_copy(update={"rank":index}) for index,(outfit,_) in enumerate(ordered,1)]
+        else:
+            ready_outfits=[outfit for outfit,_ in ready]
         if not response.outfits:self.no_candidates("ASSEMBLER_COVERAGE_LIMIT",assembler=True)
         outcome=request_outcome(final=results,reason="FINAL_CONSTRAINT_FAIL")
         self.ledger["outcome"]=asdict(outcome)
         self.save()
         if not ready:self.stop(outcome)
-        return response.model_copy(update={"outfits":ready})
+        return response.model_copy(update={"outfits":ready_outfits})
