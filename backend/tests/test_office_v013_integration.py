@@ -132,15 +132,17 @@ async def test_stale_persisted_plan_without_current_manifest_blocks_before_catal
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("empty",[False,True])
-async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty):
-    configure(monkeypatch,db);g=await make_generation(db)
+@pytest.mark.parametrize("variant,allow_unknown", [("B",False),("A",True),("B",True)])
+async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty,variant,allow_unknown):
+    configure(monkeypatch,db,variant);g=await make_generation(db)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_allow_unknown_unit_contents",allow_unknown)
     t=build_task(g);manifest=plan(t)
     monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
     by_role={s.role_id:s for s in manifest.slots}
     async def search(query,**kw):
         category=kw["fallback_category"];slot=by_role[category];sku={"top":101,"bottom":102,"shoes":103}[category]
         size=kw["target_size"]
-        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]})
+        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]},drop=("unit_contents",) if allow_unknown else ())
         return [{"marketplace":"yandex_market","external_id":sku,"name":query,"category":category,"price":8,"sizes":[size],
                  "image_url":"https://example.invalid/photo","product_url":f"https://market.yandex.ru/card/item/{sku}",
                  "brand":"test","raw_data":{"office_facts":[f.__dict__ for f in c.facts]}}]
@@ -166,6 +168,7 @@ async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypa
         assert [r["state"] for r in g.office_contract["final_checks"]]==["READY","INVALID"]
     assert len(captured)==1 and set(captured[0].required_categories)=={"top","bottom","shoes"}
     assert len(g.office_contract["submitted"])==3
+    assert g.office_contract["experiment_policy"]["allow_unknown_unit_contents"] is allow_unknown
 
 
 @pytest.mark.asyncio

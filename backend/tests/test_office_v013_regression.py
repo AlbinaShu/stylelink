@@ -73,6 +73,51 @@ def candidate_state(*,line='female',typ=None,drop=(),overrides=None,t=None,role=
     t=t or task();p=plan(t);s=next(s for s in p.slots if s.category==role)
     r=assess_candidate(t,p,s,candidate(s,1,line=line,typ=typ,drop=drop,overrides=overrides,extra=extra))
     return {'state':r.state,'gates':{g.key.constraint_id:g.status for g in r.gates},'deferred':list(r.deferred),'integrity':r.integrity_issues}
+
+
+@pytest.mark.parametrize('enabled,drop,overrides,expected', [
+    (False, ('unit_contents',), {}, 'UNVERIFIED'),
+    (True, ('unit_contents',), {}, 'ELIGIBLE'),
+    (True, (), {'unit_contents': 'single'}, 'ELIGIBLE'),
+    (True, (), {'unit_contents': 'set'}, 'REJECTED'),
+    (True, ('unit_contents', 'product_line'), {}, 'UNVERIFIED'),
+    (True, ('unit_contents', 'size_eligibility'), {}, 'UNVERIFIED'),
+    (True, ('unit_contents',), {'product_line': 'male'}, 'REJECTED'),
+])
+def test_experiment_missing_unit_contents(enabled, drop, overrides, expected):
+    t = task(); p = plan(t); s = p.slots[0]
+    result = assess_candidate(t, p, s, candidate(s, 1, drop=drop, overrides=overrides),
+                              allow_unknown_unit_contents=enabled)
+    assert result.state == expected
+    if 'unit_contents' in drop:
+        gate = next(g for g in result.gates if g.key.constraint_id == 'unit_contents')
+        assert gate.status == 'UNKNOWN' and not gate.evidence_ids
+
+
+def test_experiment_unit_contents_conflict_and_missing_gate_block():
+    t = task(); p = plan(t); s = p.slots[0]
+    conflicting = Fact('unit_contents', 'set', '1', '1', 'structured_variant', 'fixture:2', NOW, 'fixture-v1')
+    assessment = assess_candidate(t, p, s, candidate(s, 1, extra=(conflicting,)), allow_unknown_unit_contents=True)
+    assert assessment.state == 'UNVERIFIED'
+    assert assessment.integrity_issues
+    assessment = assess_candidate(t, p, s, candidate(s, 1, drop=('unit_contents',)), allow_unknown_unit_contents=True)
+    assert verify_gate_set(assessment.expected, [g for g in assessment.gates if g.key.constraint_id != 'unit_contents'],
+                           evidence=assessment.evidence).state == 'UNVERIFIED'
+
+
+@pytest.mark.parametrize('enabled,drop,override,expected', [
+    (False, ('unit_contents',), {}, 'UNVERIFIED'),
+    (True, ('unit_contents',), {}, 'READY'),
+    (True, (), {'unit_contents': 'set'}, 'REJECTED'),
+    (True, ('unit_contents', 'fee'), {}, 'UNVERIFIED'),
+])
+def test_experiment_unit_contents_final_guard(enabled, drop, override, expected):
+    t = task(); p = plan(t)
+    cs = [candidate(s, i, drop=drop, overrides=override) for i, s in enumerate(p.slots, 1)]
+    items = [{'product_id': c.product_uuid, 'category': c.category} for c in cs]
+    result = check_final(t, p, {c.product_uuid: c for c in cs}, t.generation_id, items,
+                         allow_unknown_unit_contents=enabled)
+    assert result.state == expected
 def get_history(s,v):return next(r for r in HISTORY['records'] if r['scenario']==s and r['version']==v)
 def history(s,v):
     r=get_history(s,v);return {'raw_issues':len(r['raw_actual']),'clean_issues':len(r['clean_actual']),'replay':r['status'],'query':r['query_status']}

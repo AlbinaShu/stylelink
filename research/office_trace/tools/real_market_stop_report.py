@@ -20,9 +20,15 @@ def report(run):
     technical = run / "technical_report"
     private = run / "private"
     rows, pages, http, responses, errors, replays = [], [], [], [], [], []
-    for variant in ("A", "B"):
-        trial = private / "O01" / variant
+    for entry in manifest["execution_order"]:
+        scenario, variant = entry["scenario"], entry["variant"]
+        trial = private / scenario / variant
         log = events(trial, "market")
+        guard_checks = {
+            (event.get("source_query_id"), event.get("search_attempt"), str(check["sku"])): check
+            for event in log if event["event"] == "guard_decisions"
+            for check in event["checks"]
+        }
         requests = {e["http_attempt"]: e for e in log if e["event"] == "http_request"}
         http.extend(requests.values())
         errors.extend(e for e in log if e["event"] == "http_error")
@@ -38,7 +44,7 @@ def report(run):
                     if key == "glfilter":
                         ident, requested = value.split(":", 1)
                         filters.append({"filter_id": ident, "requested": requested.split(","), "observed": facet_observations(document, ident)})
-                pages.append({"variant": variant, "source_http_attempt": replay["source_http_attempt"], "source_run": replay["source_run"],
+                pages.append({"scenario": scenario, "variant": variant, "source_http_attempt": replay["source_http_attempt"], "source_run": replay["source_run"],
                               "replayed": True, "filters": filters, "raw_sha256": replay["sha256"]})
         for response in (e for e in log if e["event"] == "http_response"):
             raw = trial / response["raw_file"]
@@ -54,7 +60,7 @@ def report(run):
                     ident, requested = value.split(":", 1)
                     observed = facet_observations(document, ident)
                     filters.append({"filter_id": ident, "requested": requested.split(","), "observed": observed})
-            pages.append({"variant": variant, "http_attempt": response["http_attempt"], "filters": filters,
+            pages.append({"scenario": scenario, "variant": variant, "http_attempt": response["http_attempt"], "filters": filters,
                           "region": response["region"], "raw_sha256": response["sha256"]})
         for event in log:
             if event["event"] != "card_decision" or event.get("decision") != "retained":
@@ -63,12 +69,16 @@ def report(run):
             raw = product.get("raw_data") or {}
             facts = raw.get("office_facts", [])
             values = {field: [f["value"] for f in facts if f["field"] == field] for field in {f["field"] for f in facts}}
-            rows.append({"variant": variant, "role": event.get("role"), "sku": str(product["external_id"]), "brand": product.get("brand"),
+            check_key = (event.get("source_query_id"), event.get("search_attempt"), str(product["external_id"]))
+            check = guard_checks.get(check_key)
+            assessment = (check or {}).get("assessment")
+            rows.append({"scenario": scenario, "variant": variant, "role": event.get("role"), "sku": str(product["external_id"]), "brand": product.get("brand"),
                          "name": product.get("name"), "price": product.get("price"), "product_url": product.get("product_url"),
                          "image_url": product.get("image_url"), "gender_evidence": raw.get("gender_evidence"),
-                         "verified_card_facts": values, "strict_backend_guard": "NOT_RUN_FOR_INTERRUPTED_SEARCH"})
+                         "verified_card_facts": values, "strict_backend_guard": assessment["state"] if assessment else (check.get("state", "EXCLUDED_BEFORE_ASSESSMENT") if check else "NOT_RUN_FOR_INTERRUPTED_SEARCH"),
+                         "guard_check": check, "search_attempt": event.get("search_attempt"), "source_query_id": event.get("source_query_id")})
     budget = stand.read(private / "market_budget.json")
-    summary = {"scope": "O01 pair on actual Backend; previous GigaChat plans reused", "http_attempts": len(http),
+    summary = {"scope": manifest["scope"], "http_attempts": len(http),
                "http_status_counts": dict(Counter(str(e["status"]) for e in responses)),
                "replayed_http_success_responses": len(replays),
                "prior_http_attempts": (manifest.get("continuation") or {}).get("prior_http_count", 0),
@@ -78,7 +88,7 @@ def report(run):
                "verified_product_line_counts": dict(Counter((r["gender_evidence"] or {}).get("line") for r in rows)),
                "gender_evidence_status_counts": dict(Counter((r["gender_evidence"] or {}).get("status") for r in rows)),
                "exact_variant_identity_count": sum(r["verified_card_facts"].get("variant_identity") == [True] for r in rows),
-               "brands": dict(Counter(r["brand"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": 0,
+               "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": 0,
                "complete_outfits": 0, "status": "BLOCKED"}
     stand.write(technical / "real_market_partial.json", {"summary": summary, "filter_pages": pages, "products": rows})
     with (technical / "real_market_partial.csv").open("w", encoding="utf-8-sig", newline="") as file:

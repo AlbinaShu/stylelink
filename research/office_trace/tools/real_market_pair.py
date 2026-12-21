@@ -18,7 +18,7 @@ def pairwise_tool_hashes():
     return {name: stand.sha(Path(__file__).resolve().parent / name) for name in ("real_market_pair.py", "publish_pairs.py", "blind_criteria.py")}
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -37,6 +37,9 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     if scenario_pause_seconds < 0:
         raise ValueError("Scenario pause must be nonnegative")
     manifest["settings"]["scenario_pause_seconds"] = scenario_pause_seconds
+    manifest["settings"]["allow_unknown_unit_contents"] = allow_unknown_unit_contents
+    if allow_unknown_unit_contents:
+        manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -59,6 +62,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         manifest["source_plans"]["trials"][relative.as_posix()] = hashes
     if resume:
         prior = stand.read(resume / "private/manifest.json")
+        if prior["settings"].get("allow_unknown_unit_contents", False) != allow_unknown_unit_contents:
+            raise ValueError("A changed unit-contents policy requires a new paired run")
         prior_budget = stand.read(resume / "private/market_budget.json")
         if not prior_budget.get("stop_reason"):
             raise ValueError("Resume source has no recorded access stop")
@@ -301,12 +306,13 @@ if __name__ == "__main__":
     parser.add_argument("--all-scenarios", action="store_true")
     parser.add_argument("--interval-seconds", type=float)
     parser.add_argument("--scenario-pause-seconds", type=float, default=0)
+    parser.add_argument("--allow-unknown-unit-contents", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:
