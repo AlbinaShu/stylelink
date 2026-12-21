@@ -55,6 +55,7 @@ def report(run):
     budget = stand.read(private / "market_budget.json")
     summary = {"scope": "O01 pair on actual Backend; previous GigaChat plans reused", "http_attempts": len(http),
                "http_status_counts": dict(Counter(str(e["status"]) for e in responses)),
+               "redirect_targets": [{"http_attempt": e["http_attempt"], "target": e.get("redirect_target")} for e in responses if 300 <= e["status"] < 400],
                "transport_errors": dict(Counter(e.get("error_type") for e in errors)), "stop_reason": budget["stop_reason"],
                "provider_retained_cards": len(rows), "unique_skus": len({r["sku"] for r in rows}),
                "verified_product_line_counts": dict(Counter((r["gender_evidence"] or {}).get("line") for r in rows)),

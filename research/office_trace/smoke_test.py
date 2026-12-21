@@ -139,6 +139,28 @@ def budget_test(run):
     assert budget.state["http_count"] == 1
     print("PASS: actual repeated structured parameters and bounded mock HTTP")
 
+    redirect_run = run / "redirect_test"
+    stand.write(redirect_run / "private/market_budget.json", {"http_count": 0, "stop_reason": None})
+    redirect_budget = stand.MarketBudget(redirect_run, 1)
+    redirect_budget.trial = redirect_run / "private"
+    redirect = requests.Response()
+    redirect.status_code = 302
+    redirect._content = b""
+    redirect.headers["Location"] = "/showcaptcha?challenge=example-test-token"
+    redirect_log = []
+    with trace.observe(redirect_log.append):
+        send = redirect_budget.intercept(lambda *args, **kwargs: redirect)
+        try:
+            send(None, request)
+            raise AssertionError("redirect was not stopped")
+        except stand.MarketStop:
+            pass
+    response = next(event for event in redirect_log if event["event"] == "http_response")
+    assert response["redirect_target"] == {"scheme": "https", "host": "market.yandex.ru", "path": "/showcaptcha", "query_parameter_names": ["challenge"]}
+    assert "example-test-token" not in str(redirect_log)
+    assert redirect_budget.state["http_count"] == 1 and redirect_budget.state["stop_reason"] == "access_blocked_or_redirect"
+    print("PASS: 302 destination recorded and redirect not followed")
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="office-trace-smoke-") as temp:

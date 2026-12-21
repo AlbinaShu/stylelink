@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qsl, urljoin, urlsplit
 
 
 HERE = Path(__file__).resolve().parent
@@ -175,8 +175,18 @@ class MarketBudget:
                 path = self.trial / "raw_market" / f"{attempt:06}.html"
                 path.parent.mkdir(exist_ok=True)
                 path.write_bytes(raw)
+                redirect_target = None
+                location = response.headers.get("Location")
+                if 300 <= response.status_code < 400 and location:
+                    try:
+                        target = urlsplit(urljoin(request.url, location))
+                        redirect_target = {"scheme": target.scheme, "host": target.hostname, "path": target.path,
+                                           "query_parameter_names": [key for key, _ in parse_qsl(target.query, keep_blank_values=True)]}
+                    except ValueError:
+                        redirect_target = {"status": "unparseable_location"}
                 trace.record("market", "http_response", http_attempt=attempt, status=response.status_code,
                              raw_file=str(path.relative_to(self.trial)), sha256=sha(path), region=region_context(body),
+                             redirect_target=redirect_target,
                              elapsed_ms=round((time.monotonic() - self.last_request)*1000, 2))
                 if response.status_code in (403, 429) or 300 <= response.status_code < 400 or any(m in body[:5000] for m in CAPTCHA_MARKERS):
                     self.stop("access_blocked_or_redirect")
