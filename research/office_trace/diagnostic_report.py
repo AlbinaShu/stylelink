@@ -4,6 +4,7 @@ import shutil
 
 import stand
 from reports import details, doc, esc, events, money, product_card, screenshots
+from tools.blind_criteria import insert_criteria
 
 
 def render(run):
@@ -42,8 +43,8 @@ def render(run):
         section = (f'<section id="{ident}"><h2>{ident}</h2><p>{esc(g["prompt"])}</p><p class="muted">Пол {esc(gender)} · {esc(g["season"])} · {esc(g["style"])} · бюджет {money(g["budget"])} · '
                    f'рост {esc(p["height"])} см · грудь/талия/бёдра {esc(p["chest"])}/{esc(p["waist"])}/{esc(p["hips"])} см · обувь {esc(p["shoe_size"])}</p><div class="pair">{"".join(arms)}</div></section>')
         sections.append(section)
-        (public / f"{ident}.html").write_text(doc(f"Архивный офисный сценарий {ident}", '<p>Условные образы. Оцениваются доступные фотографии и наблюдавшиеся характеристики.</p>'+section), encoding="utf-8")
-    (public / "index.html").write_text(doc("Офисные образы — диагностическая оценка", '<p>Шесть парных сценариев на фиксированном архиве. Оцените доступные образы; отсутствие фотографии и результата укажите в таблице. Размеры и цены наблюдались в архиве, полная стоимость неизвестна.</p>'+"".join(sections)), encoding="utf-8")
+        (public / f"{ident}.html").write_text(insert_criteria(doc(f"Архивный офисный сценарий {ident}", '<p>Условные образы. Оцениваются доступные фотографии и наблюдавшиеся характеристики.</p>'+section)), encoding="utf-8")
+    (public / "index.html").write_text(insert_criteria(doc("Офисные образы — диагностическая оценка", '<p>Шесть парных сценариев на фиксированном архиве. Оцените доступные образы; отсутствие фотографии и результата укажите в таблице. Размеры и цены наблюдались в архиве, полная стоимость неизвестна.</p>'+"".join(sections))), encoding="utf-8")
     ratings = public / "ratings.csv"
     if not ratings.exists():
         with ratings.open("w", encoding="utf-8-sig", newline="") as file:
