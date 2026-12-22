@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from stand import STAGES, now, read, write
+from blind_ratings import rating_controls, rating_fields, rating_script
 
 
 CSS = """body{font:16px/1.5 system-ui,sans-serif;background:#f7f6f2;color:#242724;margin:0}main{max-width:1320px;margin:auto;padding:32px}h1{font:36px Georgia,serif}h2{border-bottom:1px solid #bbb}section{margin:24px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{background:white;border:1px solid #d4d8cf;padding:18px;border-radius:8px}.products{display:flex;flex-wrap:wrap;gap:12px}.product{width:150px;font-size:13px}.product img,.placeholder{height:150px;width:100%;object-fit:contain;background:#eee}.placeholder{display:grid;place-items:center;color:#666}.muted{color:#686b65}.outfit{border-top:1px solid #ddd;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:10px}a{color:#315a42}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #ddd;padding:8px;overflow-wrap:anywhere}details{margin:10px 0}summary{cursor:pointer;font-weight:bold}@media(max-width:760px){.pair{grid-template-columns:1fr}}"""
@@ -102,13 +103,13 @@ def validated_extension(file):
         return None
 
 
-def archive_images(run, limit):
+def archive_images(run, limit, *, urls=None):
     """Separately approved photo requests for cards not already archived by ML."""
     import requests
     path = run / "private/image_http.json"
     log = read(path) if path.exists() else {"count": 0, "stop_reason": None, "requests": []}
     seen = {row["url"] for row in log["requests"]}
-    for url in image_urls(run):
+    for url in image_urls(run) if urls is None else urls:
         if log["stop_reason"] or log["count"] >= limit:
             break
         if snapshots(run, url) or url in seen or not image_allowed(url):
@@ -173,7 +174,9 @@ def render_blind(run):
     public = run / "blind_report"
     public.mkdir(exist_ok=True)
     key = read(run / "private/blind_key.json")
-    settings = read(run / "private/manifest.json")["settings"]
+    manifest = read(run / "private/manifest.json")
+    settings = manifest["settings"]
+    study_id = manifest.get("rating_study_id") or (manifest.get("source_plans") or {}).get("run") or run.name
     product_prices_only = settings.get("legacy_budget", False) or settings.get("budget_product_prices_only", False)
     sections = []
     for ident, mapping in sorted(key.items()):
@@ -201,15 +204,16 @@ def render_blind(run):
                         total += " · сумма цен товаров"
                     if not isinstance(minor, int) or minor / 100 != outfit["price"]:
                         total += f' · товары {money(outfit["price"])}'
-                    arm.append(f'<div class="outfit"><b>Образ {rank} · {total}</b><div class="products">{cards}</div></div>')
+                    arm.append(f'<div class="outfit"><b>Образ {rank} · {total}</b><div class="products">{cards}</div>{rating_fields(ident,label,rank,"ready")}</div>')
                 else:
-                    arm.append(f'<div class="outfit"><b>Образ {rank}</b><p class="muted">{empty_label}</p></div>')
+                    status="empty" if empty_label=="Нет результата" else "pending"
+                    arm.append(f'<div class="outfit"><b>Образ {rank}</b><p class="muted">{empty_label}</p>{rating_fields(ident,label,rank,status)}</div>')
             arms.append("".join(arm) + "</article>")
         section = (f'<section id="{ident}"><h2>{ident}</h2><p>{esc(g["prompt"])}</p><p class="muted">Пол {esc(gender)} · {esc(g["season"])} · {esc(g["style"])} · бюджет {money(g["budget"])} · '
                    f'рост {esc(p["height"])} см · грудь/талия/бёдра {esc(p["chest"])}/{esc(p["waist"])}/{esc(p["hips"])} см · обувь {esc(p["shoe_size"])}</p><div class="pair">{"".join(arms)}</div></section>')
         sections.append(section)
-        (public / f"{ident}.html").write_text(doc(f"Офисный сценарий {ident}", section), encoding="utf-8")
-    (public / "index.html").write_text(doc("Офисные образы StyleLink", '<p>Оцените каждый вариант по критериям в таблице. Для отсутствующих образов отметьте отсутствие результата, визуальные оценки оставьте пустыми.</p>' + "".join(sections)), encoding="utf-8")
+        (public / f"{ident}.html").write_text(doc(f"Офисный сценарий {ident}", rating_controls()+section+rating_script(study_id)), encoding="utf-8")
+    (public / "index.html").write_text(doc("Офисные образы StyleLink", '<p>Заполните оценки под каждым образом и скачайте HTML с результатами.</p>'+rating_controls()+"".join(sections)+rating_script(study_id)), encoding="utf-8")
     ratings = public / "ratings.csv"
     if not ratings.exists():
         with ratings.open("w", encoding="utf-8-sig", newline="") as file:

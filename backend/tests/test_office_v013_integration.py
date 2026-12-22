@@ -271,6 +271,14 @@ async def test_experiment_requests_only_missing_categories_from_gigachat(db,monk
     with pytest.raises(OfficeBlocked):await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
     assert service.client.chat_parse.call_count==2
     assert g.office_contract["plan"]["repair"]["status"]=="completed"
+    prompt=service.client.chat_parse.call_args_list[1].args[0]
+    assert "Рубашка, блузка или топ" in prompt and "category = top" in prompt
+    assert "слой одежды под ранее выбранный пиджак" in prompt
+    assert "без аксессуаров" in prompt and service.office_system_prompt(variant) in prompt
+    context,wearer=service.office_user_context(g,build_task(g))
+    assert service.build_search_items_user_context(context,wearer_context=wearer) in prompt
+    if jacket_category=="top":assert "category = outerwear" in prompt
+    assert g.office_contract["plan"]["repair"]["prompt_version"]=="completion-ru-2"
     assert {call.args[0] for call in catalog.search_products.await_args_list}=={"пиджак женский деловой","брюки","лоферы","женская офисная рубашка"}
     assert {s["category"] for s in g.office_contract["plan"]["manifest"]["slots"]}=={"top","bottom","shoes","outerwear"}
     with pytest.raises(OfficeBlocked):await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
@@ -292,6 +300,21 @@ def test_experiment_does_not_retry_complete_plan_or_rewrite_existing_query(monke
     assert not result.allow_http and result.repair["status"]=="failed"
     assert result.repair["result_issues"]==["REPAIR_SCOPE_MISMATCH"]
     service.client.chat_parse.assert_called_once()
+
+
+def test_completion_prompt_keeps_full_user_context_and_color_prohibition():
+    from app.schemas.ai import SearchItems
+
+    g=generation("Офис, пиджак и брюки, без красного")
+    t=build_task(g)
+    service=GigaChatService.__new__(GigaChatService)
+    completion=SimpleNamespace(original=SearchItems.model_validate({"items":[item("пиджак","outerwear")]}),
+                               missing_categories=("top",),category_corrections={})
+    prompt=service.build_office_completion_prompt(g,t,"B",completion)
+    context,wearer=service.office_user_context(g,t)
+    assert service.build_search_items_user_context(context,wearer_context=wearer) in prompt
+    assert "без красного" in prompt and "Рост:" in prompt and "Бёдра:" in prompt
+    assert "Все указанные пользователем запреты" in prompt
 
 
 @pytest.mark.asyncio
