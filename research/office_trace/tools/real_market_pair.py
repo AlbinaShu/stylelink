@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -66,6 +66,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     manifest["settings"]["optional_cotton_fraction"] = optional_cotton_fraction
     manifest["settings"]["repair_missing_categories"] = repair_missing_categories
     manifest["settings"]["localize_season"] = localize_season
+    manifest["settings"]["stop_on_guard_exclusion"] = stop_on_guard_exclusion
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
     if legacy_budget:
@@ -82,6 +83,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         manifest["protocol"] += "; one GigaChat completion call for missing categories"
     if localize_season:
         manifest["protocol"] += "; seasons localized to Russian before search"
+    if stop_on_guard_exclusion:
+        manifest["protocol"] += "; pause immediately after any Backend candidate exclusion"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -207,6 +210,7 @@ class PrefixReplay:
         self.prefix = []
         self.index = 0
         self.expected_next = None
+        self.paused_after_guard = False
         log_path = source_trial / "market.jsonl"
         if not log_path.exists():
             return
@@ -228,7 +232,9 @@ class PrefixReplay:
                 # previously successful response exists. It never sends it.
                 self.expected_next = ("GET", "https", "market.yandex.ru", event["path"],
                                       [tuple(pair) for pair in event["query"]])
-        if self.prefix and not self.expected_next:
+            elif event["event"] == "guard_pause":
+                self.paused_after_guard = True
+        if self.prefix and not self.expected_next and not self.paused_after_guard:
             raise ValueError("Interrupted request not identified; live replay cannot be verified")
 
     def install(self, market):
@@ -330,8 +336,12 @@ def market_attempt(run, manifest, budget, entry):
                 for market in catalog.markets.values():
                     replay.install(market)
         with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
-            outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "market", catalog))
+            outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "market", catalog,
+                                                       stop_on_guard_exclusion=settings.get("stop_on_guard_exclusion",False)))
         state["market"] = {"status": outcome["status"], "error_type": outcome["error_type"], "finished_at": stand.now()}
+        if outcome["status"]=="paused":
+            budget.state["stop_reason"]="backend_guard_exclusion"
+            stand.write(budget.path,budget.state)
         if replay:
             state["market"]["replayed_http_responses"] = replay.index
     except Exception as error:
@@ -422,12 +432,13 @@ if __name__ == "__main__":
     parser.add_argument("--optional-cotton-fraction", action="store_true")
     parser.add_argument("--repair-missing-categories", action="store_true")
     parser.add_argument("--localize-season", action="store_true")
+    parser.add_argument("--stop-on-guard-exclusion", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season,args.stop_on_guard_exclusion)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:

@@ -97,6 +97,7 @@ def initialize(run):
                      "optional_cotton_fraction": False,
                      "repair_missing_categories": False,
                      "localize_season": False,
+                     "stop_on_guard_exclusion": False,
                      "reviews": "none", "collage": "cards", "ml_url": ML_URL, "fit_backend": "b2"},
         "dependencies": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions() if p.metadata["Name"]},
         "protocol": "office-v0.1.3; H0 frozen O01–O06; H4 still requires authorization",
@@ -132,6 +133,10 @@ def configure(manifest):
 
 class Boundary(BaseException):
     """Intentionally stop after a persisted stage, outside pipeline error handling."""
+
+
+class GuardPause(BaseException):
+    """Pause the experiment as soon as the Backend excludes a retrieved card."""
 
 
 class NoCatalog:
@@ -284,7 +289,7 @@ def confirmed_total(contract, rank, items):
     return matched[0] if len(matched) == 1 else None
 
 
-async def pipeline_stage(trial, variant, stage, catalog, *, planner=None, ml=None, fit=None):
+async def pipeline_stage(trial, variant, stage, catalog, *, planner=None, ml=None, fit=None, stop_on_guard_exclusion=False):
     from sqlalchemy import select
     from sqlalchemy.dialects.postgresql import JSONB
     from sqlalchemy.ext.compiler import compiles
@@ -325,7 +330,18 @@ async def pipeline_stage(trial, variant, stage, catalog, *, planner=None, ml=Non
         else:
             from uuid import UUID
             generation_id = UUID(read(trial / "generation.json")["generation_id"])
-        with trace.observe(lambda event: append(trial / f"{stage}.jsonl", event)), trace.scope(generation_id=str(generation_id)), \
+        def observe(event):
+            append(trial / f"{stage}.jsonl", event)
+            if not stop_on_guard_exclusion or event["event"]!="guard_decisions":return
+            excluded=[check["sku"] for check in event["checks"]
+                      if (check.get("assessment") or check).get("state")!="ELIGIBLE"]
+            if excluded:
+                pause={"at":now(),"stage":"backend","event":"guard_pause","role":event.get("role"),
+                       "search_attempt":event.get("search_attempt"),"source_query_id":event.get("source_query_id"),"excluded_skus":excluded}
+                append(trial / f"{stage}.jsonl",pause)
+                write(trial / "guard_pause.json",pause)
+                raise GuardPause()
+        with trace.observe(observe), trace.scope(generation_id=str(generation_id)), \
                 patch.object(pipeline, "AsyncSessionLocal", sessions), \
                 patch.object(pipeline, "GigaChatService", planner or (pipeline.GigaChatService if stage == "plans" else NoLLM)), \
                 patch.object(pipeline, "FashionClipClient", ml or (pipeline.FashionClipClient if stage == "outfits" else NoML)), \
@@ -335,6 +351,8 @@ async def pipeline_stage(trial, variant, stage, catalog, *, planner=None, ml=Non
                 output["status"] = "completed"
             except Boundary:
                 output["status"] = "ready_for_next_stage"
+            except GuardPause:
+                output["status"] = "paused"
             except Exception as error:
                 output["error_type"] = type(error).__name__
         async with sessions() as db:

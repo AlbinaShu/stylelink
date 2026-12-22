@@ -113,7 +113,7 @@ def report(run):
                "exact_variant_identity_count": sum(r["verified_card_facts"].get("variant_identity") == [True] for r in rows),
                "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": gigachat_calls, "new_ml_calls": ml_calls,
                "ml_combinations": ml_combinations, "final_check_counts": dict(final_checks),
-               "complete_outfits": complete_outfits, "status": "BLOCKED"}
+               "complete_outfits": complete_outfits, "status": "PAUSED_FOR_REVIEW" if budget["stop_reason"]=="backend_guard_exclusion" else "BLOCKED"}
     stand.write(technical / "real_market_partial.json", {"summary": summary, "filter_pages": pages, "products": rows})
     with (technical / "real_market_partial.csv").open("w", encoding="utf-8-sig", newline="") as file:
         writer = csv.writer(file, delimiter=";")
@@ -122,7 +122,8 @@ def report(run):
             writer.writerow([row["sku"], row["brand"], row["name"], row["price"], (row["gender_evidence"] or {}).get("line"),
                              str(row["verified_card_facts"].get("variant_sizes", "UNKNOWN")), row["product_url"], row["image_url"]])
     cards = "".join(f'<tr><td>{esc(row["sku"])}</td><td><a href="{esc(row["product_url"])}" target="_blank" rel="noopener noreferrer">{esc(row["brand"])} · {esc(row["name"])}</a></td><td>{money(row["price"])}</td><td>{esc((row["gender_evidence"] or {}).get("line"))}</td><td>{esc(row["verified_card_facts"].get("variant_sizes"))}</td><td>{details("Факты и источник пола", row)}</td></tr>' for row in rows)
-    (technical / "real_market_partial.html").write_text(doc("Частичный результат реального поиска O01", '<p>Поиск прерван при отказе доступа. Карточки приняты провайдером с независимой проверкой линии товара; строгий отбор и формирование образов не завершены.</p>'+details("Сводка", summary)+details("Фактически переданные и выбранные фильтры", pages)+f'<table><tr><th>SKU</th><th>Товар</th><th>Цена</th><th>Линия</th><th>Метка размера</th><th>Доказательства</th></tr>{cards}</table>'), encoding="utf-8")
+    explanation="Поиск приостановлен после исключения карточек Backend для проверки причин." if budget["stop_reason"]=="backend_guard_exclusion" else "Поиск прерван при отказе доступа."
+    (technical / "real_market_partial.html").write_text(doc("Частичный результат реального поиска O01", f'<p>{explanation} Карточки приняты провайдером с независимой проверкой линии товара; строгий отбор и формирование образов не завершены.</p>'+details("Сводка", summary)+details("Фактически переданные и выбранные фильтры", pages)+f'<table><tr><th>SKU</th><th>Товар</th><th>Цена</th><th>Линия</th><th>Метка размера</th><th>Доказательства</th></tr>{cards}</table>'), encoding="utf-8")
     index = technical / "index.html"
     text = index.read_text(encoding="utf-8")
     index.write_text(text.replace("</main>", f'<h2>Остановка реального поиска</h2><p><a href="real_market_partial.html">{len(rows)} сохранившихся карточек и проверка фактических фильтров</a> · <a href="real_market_partial.json">JSON</a> · <a href="real_market_partial.csv">CSV</a></p></main>'), encoding="utf-8")
