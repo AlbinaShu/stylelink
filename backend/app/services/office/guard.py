@@ -115,7 +115,7 @@ def verify_gate_set(expected: list[ExpectedGate], received: list[GateResult], *,
                 reason="EVIDENCE_STATUS_MISMATCH";integrity.append(reason)
             else:
                 results.append(row)
-                if (spec.allow_unknown_without_evidence and c.field == "unit_contents" and
+                if (spec.allow_unknown_without_evidence and c.field in {"unit_contents", "product_line"} and
                         row.status == "UNKNOWN" and row.reason_code == "ATTR_UNKNOWN" and
                         not verified_values and not row.evidence_ids):
                     allowed_unknown.add(key)
@@ -273,12 +273,19 @@ def core_constraints(task,slot):
     return core
 
 
-def assess_candidate(task,plan,slot,candidate,*,stage="pre_ml",outfit_id=None,allow_unknown_unit_contents=False):
+def assess_candidate(task,plan,slot,candidate,*,stage="pre_ml",outfit_id=None,allow_unknown_unit_contents=False,allow_unknown_gender_after_filter=False):
     expected=[];results=[];evidence=[];conflicts=[];required_conflict=False
-    for c in core_constraints(task,slot):
+    constraints = core_constraints(task,slot)
+    gender_waiver = (allow_unknown_gender_after_filter and candidate.value("gender_filter_verified") is True
+                     and candidate.value("policy_filter") is True)
+    if gender_waiver:
+        constraints.append(Constraint("gender_filter_verified","gender_filter_verified","eq",True,kind="POLICY"))
+    for c in constraints:
         key=gate_key(task,plan,stage,c.id,"variant",candidate.variant or candidate.sku,slot.role_id,candidate.sku,candidate.variant,outfit_id)
         allow_na=(c.field=="size_eligibility" and candidate.value("size_applicability")=="size_less") or c.applicability=="NA"
-        expected.append(ExpectedGate(key,c,allow_na,allow_unknown_unit_contents and c.id=="unit_contents" and c.field=="unit_contents"))
+        allow_unknown = ((allow_unknown_unit_contents and c.id=="unit_contents" and c.field=="unit_contents")
+                         or (gender_waiver and c.id=="line" and c.field=="product_line"))
+        expected.append(ExpectedGate(key,c,allow_na,allow_unknown))
         if allow_na:
             ids=[]
             if c.applicability!="NA":
@@ -354,7 +361,7 @@ class FinalCheck:
     soft_relevance: int=0
 
 
-def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id, items, current: dict[str,Candidate]|None=None, outfit_id="1", *, allow_unknown_unit_contents=False, legacy_budget=False):
+def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id, items, current: dict[str,Candidate]|None=None, outfit_id="1", *, allow_unknown_unit_contents=False, allow_unknown_gender_after_filter=False, legacy_budget=False):
     constraints=[Constraint("plan_conformance","plan_conformance","eq",True,scope="OUTFIT",kind="POLICY"),
                  Constraint("complete_roles","complete_roles","eq",True,scope="OUTFIT"),
                  *(c for c in task.constraints if c.scope=="OUTFIT")]
@@ -391,7 +398,7 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
     snapshot_ref=digest([plan.plan_id,[c.fingerprint for c in selected]])
     record("plan_conformance","PASS",None,True,snapshot_ref)
     record("complete_roles","PASS",None,True,snapshot_ref)
-    checks=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,stage="final",outfit_id=outfit_id,allow_unknown_unit_contents=allow_unknown_unit_contents) for c in selected]
+    checks=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,stage="final",outfit_id=outfit_id,allow_unknown_unit_contents=allow_unknown_unit_contents,allow_unknown_gender_after_filter=allow_unknown_gender_after_filter) for c in selected]
     gates=[a.record() for a in checks]
     outcome_constraints=[]
     for c in task.constraints:
@@ -430,7 +437,7 @@ class Coverage:
     reason: str|None=None
 
 
-def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Candidate]],*,max_combinations=100000,allow_unknown_unit_contents=False,legacy_budget=False):
+def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Candidate]],*,max_combinations=100000,allow_unknown_unit_contents=False,allow_unknown_gender_after_filter=False,legacy_budget=False):
     roles={s.role_id for s in plan.slots}
     if {r.role for r in coverage}!=roles or any(not r.complete or not r.proof or r.unknown for r in coverage):return None
     if any(not pools.get(r) for r in roles):return "EXHAUSTED_EMPTY_ROLE"
@@ -441,7 +448,7 @@ def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Can
     for selected in product(*(pools[r] for r in sorted(roles))):
         # Independent verifier, not the ranker. Unknown viable configuration prevents proof.
         if len({c.sku for c in selected})!=len(selected):continue
-        states=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,allow_unknown_unit_contents=allow_unknown_unit_contents).state for c in selected]
+        states=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,allow_unknown_unit_contents=allow_unknown_unit_contents,allow_unknown_gender_after_filter=allow_unknown_gender_after_filter).state for c in selected]
         budget,_,_=budget_gate(task,list(selected))
         if "REJECTED" in states or budget=="FAIL":continue
         return None

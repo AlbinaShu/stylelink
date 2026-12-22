@@ -92,6 +92,7 @@ def initialize(run):
         "settings": {"catalog": "yandex_market", "region": 35, "brand_pool_sha": POOL_SHA, "brand_size_gender_filters": True,
                      "interval_min": 5, "interval_max": 10, "search_limit": 20, "page_limit": 3, "outfit_count": 3,
                      "allow_unknown_unit_contents": False,
+                     "allow_unknown_gender_after_filter": False,
                      "legacy_budget": False, "diagnostic_constraint_transfer": False,
                      "clean_service_tokens": False, "open_query_types": False,
                      "optional_cotton_fraction": False,
@@ -116,6 +117,7 @@ def configure(manifest):
                        "GIGACHAT_MODEL": manifest["model"] or "unused-local", "CATALOG_PROVIDER": "yandex_market",
                        "OFFICE_V013_ENABLED": "true", "YANDEX_BRAND_FILTER_ENABLED": "true", "YANDEX_SIZE_FILTER_ENABLED": "true",
                        "OFFICE_EXPERIMENT_ALLOW_UNKNOWN_UNIT_CONTENTS": str(settings.get("allow_unknown_unit_contents", False)).lower(),
+                       "OFFICE_EXPERIMENT_ALLOW_UNKNOWN_GENDER_AFTER_FILTER": str(settings.get("allow_unknown_gender_after_filter", False)).lower(),
                        "OFFICE_EXPERIMENT_LEGACY_BUDGET": str(settings.get("legacy_budget", False)).lower(),
                        "OFFICE_EXPERIMENT_DIAGNOSTIC_CONSTRAINT_TRANSFER": str(settings.get("diagnostic_constraint_transfer", False)).lower(),
                        "OFFICE_EXPERIMENT_CLEAN_SERVICE_TOKENS": str(settings.get("clean_service_tokens", False)).lower(),
@@ -223,7 +225,7 @@ class MarketBudget:
 
 
 class LiveCatalog:
-    def __init__(self, trial, interval_min=5, interval_max=10):
+    def __init__(self, trial, interval_min=5, interval_max=10, allow_unknown_gender_after_filter=False):
         from app.services.marketplaces.yandex_market import YandexMarketMarketplace
         from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
         from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
@@ -242,7 +244,7 @@ class LiveCatalog:
             self.markets[name] = YandexMarketMarketplace(allowed_brands=brands,
                 size_registry=load_yandex_size_registry(data / "yandex_size_registry.json"),
                 gender_registry=load_yandex_gender_registry(data / "yandex_gender_registry.json"),
-                office_contract_enabled=True, min_request_interval_seconds=interval_min, max_request_interval_seconds=interval_max,
+                office_contract_enabled=True, allow_unknown_gender_after_filter=allow_unknown_gender_after_filter, min_request_interval_seconds=interval_min, max_request_interval_seconds=interval_max,
                 search_limit=20, max_search_pages=3)
 
     async def search_products(self, query, **options):
@@ -427,7 +429,7 @@ def run_stage(run, stage, max_http):
             elif stage == "market":
                 budget.trial = trial
                 with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
-                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial, interval_min, interval_max)))
+                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial, interval_min, interval_max, manifest["settings"].get("allow_unknown_gender_after_filter", False))))
             else:
                 result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, ReplayCatalog(read(trial / "market_calls.json"))))
             state[stage] = {"status": result["status"], "error_type": result["error_type"], "finished_at": now()}

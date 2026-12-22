@@ -94,6 +94,33 @@ def test_experiment_missing_unit_contents(enabled, drop, overrides, expected):
         assert gate.status == 'UNKNOWN' and not gate.evidence_ids
 
 
+@pytest.mark.parametrize('enabled,line,verified,expected', [
+    (False, None, True, 'UNVERIFIED'),
+    (True, None, True, 'ELIGIBLE'),
+    (True, None, False, 'UNVERIFIED'),
+    (True, 'female', True, 'ELIGIBLE'),
+    (True, 'male', True, 'REJECTED'),
+])
+def test_experiment_unknown_gender_after_filter(enabled, line, verified, expected):
+    t = task(); p = plan(t); slot = p.slots[0]
+    c = candidate(slot, 1, line=line, overrides={'gender_filter_verified': verified})
+    result = assess_candidate(t, p, slot, c, allow_unknown_gender_after_filter=enabled)
+    assert result.state == expected
+    if line is None:
+        assert c.value('product_line') is None
+        gate = next(g for g in result.gates if g.key.constraint_id == 'line')
+        assert gate.status == 'UNKNOWN' and not gate.evidence_ids
+
+
+def test_experiment_gender_conflict_still_blocks():
+    t = task(); p = plan(t); slot = p.slots[0]
+    conflicting = Fact('product_line', 'male', '1', '1', 'structured_variant', 'fixture:1', NOW, 'fixture-v1')
+    c = candidate(slot, 1, overrides={'gender_filter_verified': True}, extra=(conflicting,))
+    result = assess_candidate(t, p, slot, c, allow_unknown_gender_after_filter=True)
+    assert result.state == 'UNVERIFIED'
+    assert result.integrity_issues
+
+
 def test_experiment_unit_contents_conflict_and_missing_gate_block():
     t = task(); p = plan(t); s = p.slots[0]
     conflicting = Fact('unit_contents', 'set', '1', '1', 'structured_variant', 'fixture:2', NOW, 'fixture-v1')

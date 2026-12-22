@@ -108,6 +108,11 @@ def capture_card_facts(document, product):
     if proof.get("status")=="PASS" and proof.get("line") and proof.get("mapping_version") and any(str(e.get("sku"))==sku for e in proof.get("evidence",[])):
         add("product_line",proof["line"],"structured_card")
         add("policy_filter",True,"policy_log")
+    elif (proof.get("status") == "UNVERIFIED" and proof.get("admitted_via_filter") is True
+          and proof.get("filter_verified") is True and not proof.get("evidence")
+          and proof.get("mapping_version") and proof.get("requested_filter")):
+        add("policy_filter",True,"policy_log")
+        add("gender_filter_verified",True,"policy_log")
     for name,value,display in attrs:
         normalized=value.strip().casefold()
         if name=="Бренд":add("brand",value,"structured_card")

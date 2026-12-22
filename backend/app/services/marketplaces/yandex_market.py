@@ -82,6 +82,7 @@ class YandexMarketMarketplace(MarketplaceService):
         max_search_pages: int = 1,
         gender_registry: YandexGenderRegistry | None = None,
         office_contract_enabled: bool = False,
+        allow_unknown_gender_after_filter: bool = False,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -96,6 +97,7 @@ class YandexMarketMarketplace(MarketplaceService):
         self._size_registry = size_registry
         self._gender_registry = gender_registry
         self._office_contract_enabled = office_contract_enabled
+        self._allow_unknown_gender_after_filter = allow_unknown_gender_after_filter
         self.last_search_coverage = None
         self._allowed_brands = (
             None if allowed_brands is None
@@ -996,16 +998,23 @@ class YandexMarketMarketplace(MarketplaceService):
                     evidence = card_gender_evidence(card_html, product.get("external_id"))
                     status = evaluate_gender_evidence(evidence, target_gender)
                     gender_checks[status] += 1
+                    admitted_unknown = (self._allow_unknown_gender_after_filter
+                                        and status == "UNVERIFIED" and not evidence.get("evidence"))
                     product.setdefault("raw_data", {})["gender_evidence"] = {
                         **evidence, "status": status, "target": target_gender,
                         "mapping_version": self._gender_registry.version,
                         "target_source": gender_source or "explicit_parameter",
                         "requested_filter": gender_filter, "search_category": fallback_category,
+                        "filter_verified": True, "admitted_via_filter": admitted_unknown,
                     }
                     logger.info("yandex_gender_card sku=%s status=%s target=%s evidence=%s mapping=%s",
                                 product.get("external_id"), status, target_gender, evidence,
                                 self._gender_registry.version)
-                    if status != "PASS":
+                    if admitted_unknown:
+                        coverage["gender_unknown_retained"] = coverage.get("gender_unknown_retained", 0) + 1
+                        trace.record("market", "gender_unknown_retained", sku=str(product.get("external_id")),
+                                     url=url, evidence=evidence, requested_filter=gender_filter)
+                    elif status != "PASS":
                         coverage["unknown" if status == "UNVERIFIED" else "rejected"] += 1
                         trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
                                      decision="excluded", reason="gender_" + status.lower(), evidence=evidence)

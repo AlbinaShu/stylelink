@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False, allow_unknown_gender_after_filter=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -59,6 +59,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         raise ValueError("Scenario pause must be nonnegative")
     manifest["settings"]["scenario_pause_seconds"] = scenario_pause_seconds
     manifest["settings"]["allow_unknown_unit_contents"] = allow_unknown_unit_contents
+    manifest["settings"]["allow_unknown_gender_after_filter"] = allow_unknown_gender_after_filter
     manifest["settings"]["legacy_budget"] = legacy_budget
     manifest["settings"]["diagnostic_constraint_transfer"] = diagnostic_constraint_transfer
     manifest["settings"]["clean_service_tokens"] = clean_service_tokens
@@ -69,6 +70,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     manifest["settings"]["stop_on_guard_exclusion"] = stop_on_guard_exclusion
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
+    if allow_unknown_gender_after_filter:
+        manifest["protocol"] += "; unknown card gender admitted only after verified structured filter"
     if legacy_budget:
         manifest["protocol"] += "; original StyleLink budget validation"
     if diagnostic_constraint_transfer:
@@ -126,6 +129,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             shutil.copyfile(prior_ratings, run / "blind_report/ratings.csv")
         completed_trials = []
         replay_sources = {}
+        cache_sources = {}
+        changed_gender = prior["settings"].get("allow_unknown_gender_after_filter", False) != allow_unknown_gender_after_filter
         for entry in manifest["execution_order"]:
             relative = Path(entry["scenario"]) / entry["variant"]
             old = resume / "private" / relative
@@ -142,7 +147,9 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
                 state=stand.read(trial / "state.json")
                 state["plans"]=old_state["plans"]
                 stand.write(trial / "state.json", state)
-            if entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
+            if entry["scenario"] in scenarios and changed_gender and (old / "market.jsonl").is_file():
+                cache_sources[relative.as_posix()] = str(old)
+            elif entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
                 shutil.copytree(old, private / relative, dirs_exist_ok=True)
                 completed_trials.append(relative.as_posix())
                 if changed_budget and market["status"] == "ready_for_next_stage":
@@ -153,6 +160,10 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
                     replay_sources[relative.as_posix()] = str(interrupted)
         manifest["continuation"]["preserved_completed_trials"] = completed_trials
         manifest["continuation"]["replay_sources"] = replay_sources
+        if cache_sources:
+            manifest["continuation"]["cache_sources"] = cache_sources
+            manifest["continuation"]["mode"] = "reprocess both arms with exact per-arm saved responses; live only for cache misses"
+            manifest["execution_order"] = sorted(manifest["execution_order"], key=lambda entry: entry["scenario"] + entry["variant"])
         for directory in ("ml_trace", "image_archive"):
             previous = resume / "private" / directory
             if previous.exists():
@@ -204,7 +215,7 @@ def request_signature(method, url):
 class PrefixReplay:
     """Re-enter the unchanged provider with saved successful HTML, then resume live."""
 
-    def __init__(self, source_trial, destination):
+    def __init__(self, source_trial, destination, *, allow_completed=False):
         self.source_trial = source_trial
         self.destination = destination
         self.prefix = []
@@ -232,10 +243,25 @@ class PrefixReplay:
                 # previously successful response exists. It never sends it.
                 self.expected_next = ("GET", "https", "market.yandex.ru", event["path"],
                                       [tuple(pair) for pair in event["query"]])
-            elif event["event"] == "guard_pause":
+            elif event["event"] in {"guard_pause", "policy_change_pause"}:
                 self.paused_after_guard = True
-        if self.prefix and not self.expected_next and not self.paused_after_guard:
+        if self.prefix and not self.expected_next and not self.paused_after_guard and not allow_completed:
             raise ValueError("Interrupted request not identified; live replay cannot be verified")
+
+    def copy_response(self, row, url):
+        from app.services.office import trace
+
+        source = row["source_file"]
+        if stand.sha(source) != row["sha256"]:
+            raise ValueError("Saved Market HTML hash mismatch")
+        path = self.destination / "raw_replay" / f"{self.index+1:06}.html"
+        path.parent.mkdir(exist_ok=True)
+        raw = source.read_bytes()
+        path.write_bytes(raw)
+        trace.record("market", "http_replay", method="GET", url=url, source_http_attempt=row["source_http_attempt"],
+                     source_run=row["source_run"], sha256=row["sha256"], raw_file=path.relative_to(self.destination).as_posix(), status=200)
+        self.index += 1
+        return raw.decode("utf-8", errors="replace")
 
     def install(self, market):
         import requests
@@ -249,23 +275,44 @@ class PrefixReplay:
                 row = self.prefix[self.index]
                 if request_signature("GET", prepared.url) != request_signature(row["method"], row["url"]):
                     raise RuntimeError("Saved Market request sequence differs; no live fallback")
-                source = row["source_file"]
-                if stand.sha(source) != row["sha256"]:
-                    raise ValueError("Saved Market HTML hash mismatch")
-                path = self.destination / "raw_replay" / f"{self.index+1:06}.html"
-                path.parent.mkdir(exist_ok=True)
-                raw = source.read_bytes()
-                path.write_bytes(raw)
-                trace.record("market", "http_replay", method="GET", url=prepared.url, source_http_attempt=row["source_http_attempt"],
-                             source_run=row["source_run"], sha256=row["sha256"], raw_file=path.relative_to(self.destination).as_posix(), status=200)
-                self.index += 1
-                return raw.decode("utf-8", errors="replace")
+                return self.copy_response(row, prepared.url)
             if self.expected_next is not None:
                 prepared = requests.Request("GET", url, params=params).prepare()
                 if request_signature("GET", prepared.url) != self.expected_next:
                     raise RuntimeError("Next request differs from previous interruption")
                 trace.record("market", "resume_interrupted_request", replayed_count=self.index, path=urlsplit(prepared.url).path)
                 self.expected_next = None
+            return await original(url, params)
+
+        market._get_html = get_html
+
+
+class ExactCacheReplay(PrefixReplay):
+    """Reprocess each arm using exact saved requests after a common policy change."""
+
+    def __init__(self, source_trial, destination):
+        from collections import defaultdict, deque
+
+        super().__init__(source_trial, destination, allow_completed=True)
+        self.responses = defaultdict(deque)
+        for row in self.prefix:
+            self.responses[self.key(row["method"], row["url"])].append(row)
+
+    @staticmethod
+    def key(method, url):
+        method, scheme, host, path, query = request_signature(method, url)
+        return method, scheme, host, path, tuple(query)
+
+    def install(self, market):
+        import requests
+
+        original = market._get_html
+
+        async def get_html(url, params=None):
+            prepared = requests.Request("GET", url, params=params).prepare()
+            rows = self.responses.get(self.key("GET", prepared.url))
+            if rows:
+                return self.copy_response(rows.popleft(), prepared.url)
             return await original(url, params)
 
         market._get_html = get_html
@@ -320,7 +367,8 @@ def market_attempt(run, manifest, budget, entry):
     stand.write(trial / "state.json", state)
     try:
         settings = manifest["settings"]
-        catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10))
+        catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10),
+                                    settings.get("allow_unknown_gender_after_filter", False))
         replay = None
         if manifest.get("continuation"):
             relative = Path(entry["scenario"]) / entry["variant"]
@@ -331,8 +379,12 @@ def market_attempt(run, manifest, budget, entry):
             else:
                 source_trial = interrupted_trial(Path(continuation["source_path"]), relative,
                                                  settings.get("allow_unknown_unit_contents", False))
-            if source_trial is not None:
+            cache_source = continuation.get("cache_sources", {}).get(relative.as_posix())
+            if cache_source:
+                replay = ExactCacheReplay(Path(cache_source), trial)
+            elif source_trial is not None:
                 replay = PrefixReplay(source_trial, trial)
+            if replay is not None:
                 for market in catalog.markets.values():
                     replay.install(market)
         with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
@@ -425,6 +477,7 @@ if __name__ == "__main__":
     parser.add_argument("--interval-seconds", type=float)
     parser.add_argument("--scenario-pause-seconds", type=float, default=0)
     parser.add_argument("--allow-unknown-unit-contents", action="store_true")
+    parser.add_argument("--allow-unknown-gender-after-filter", action="store_true")
     parser.add_argument("--legacy-budget", action="store_true")
     parser.add_argument("--diagnostic-constraint-transfer", action="store_true")
     parser.add_argument("--clean-service-tokens", action="store_true")
@@ -438,7 +491,7 @@ if __name__ == "__main__":
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season,args.stop_on_guard_exclusion)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season,args.stop_on_guard_exclusion,args.allow_unknown_gender_after_filter)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:

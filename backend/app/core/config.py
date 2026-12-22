@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     office_v013_enabled: bool = False
     office_v013_prompt_variant: Literal["A", "B"] = "B"
     office_experiment_allow_unknown_unit_contents: bool = False
+    office_experiment_allow_unknown_gender_after_filter: bool = False
     office_experiment_legacy_budget: bool = False
     office_experiment_diagnostic_constraint_transfer: bool = False
     office_experiment_clean_service_tokens: bool = False
