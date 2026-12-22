@@ -6,7 +6,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from stand import STAGES, now, read, write
 from blind_ratings import rating_controls, rating_fields, rating_script
@@ -170,6 +170,34 @@ def product_card(run, item, assets):
     return f'<div class="product">{picture}<div>{esc(item.get("brand"))} · {title}</div><b>{money(item.get("price"))}</b><div>Размер {esc(item.get("recommended_size"))}</div></div>'
 
 
+def actual_search_phrases(trial):
+    """Display decoded search phrases from actual HTTP requests and verified replays."""
+    queries={}
+    for event in events(trial,"market"):
+        if event["event"] not in {"http_request","http_replay"}:continue
+        url=urlsplit(event.get("url", ""))
+        if url.path!="/search":continue
+        params=dict(parse_qsl(url.query,keep_blank_values=True))
+        phrase=params.get("text")
+        if not phrase:continue
+        role=event.get("role")
+        ranges=queries.setdefault((role,phrase),[])
+        window=(params.get("pricefrom"),params.get("priceto"))
+        if window not in ranges:ranges.append(window)
+    if not queries:return '<p class="muted">Поисковые запросы пока не отправлялись.</p>'
+    names={"top":"Верх","bottom":"Низ","dress":"Платье","shoes":"Обувь","outerwear":"Верхняя одежда и жакеты","accessory":"Аксессуары"}
+    rows=[]
+    for (role,phrase),ranges in queries.items():
+        windows=[]
+        for low,high in ranges:
+            if low and high:windows.append(f"{low}–{high} ₽")
+            elif low:windows.append(f"от {low} ₽")
+            elif high:windows.append(f"до {high} ₽")
+            else:windows.append("без ценового фильтра")
+        rows.append(f'<li><b>{esc(names.get(role,role))}</b> · {esc(phrase)}<br><span class="muted">{esc(", ".join(windows))}</span></li>')
+    return '<details open><summary>Поисковые запросы к Яндекс Маркету</summary><ul>'+"".join(rows)+'</ul></details>'
+
+
 def render_blind(run):
     public = run / "blind_report"
     public.mkdir(exist_ok=True)
@@ -193,7 +221,7 @@ def render_blind(run):
             empty_label = "Не выполнялось" if statuses == {"not_run"} else (
                 "Нет результата" if "failed" in statuses or states["outfits"]["status"] == "completed" else "Формирование не завершено")
             outfits = outcome.get("outfits", []) if outcome.get("backend_status") == "completed" and outcome.get("status") == "completed" else []
-            arm = [f'<article><h3>Вариант {label}</h3>']
+            arm = [f'<article><h3>Вариант {label}</h3>',actual_search_phrases(trial)]
             for rank in range(1, 4):
                 outfit = next((value for value in outfits if value["rank"] == rank), None)
                 if outfit:
