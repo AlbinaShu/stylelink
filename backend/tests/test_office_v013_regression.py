@@ -118,6 +118,26 @@ def test_experiment_unit_contents_final_guard(enabled, drop, override, expected)
     result = check_final(t, p, {c.product_uuid: c for c in cs}, t.generation_id, items,
                          allow_unknown_unit_contents=enabled)
     assert result.state == expected
+
+
+@pytest.mark.parametrize('drop,overrides,price,expected,total', [
+    (('fee',), {}, 10, 'READY', 3000),
+    ((), {'fee': 100}, 10, 'READY', 3000),
+    (('fee',), {}, 11, 'REJECTED', 3300),
+    (('fee', 'price'), {}, 10, 'UNVERIFIED', None),
+    (('fee',), {'currency': 'USD'}, 10, 'REJECTED', None),
+])
+def test_experiment_budget_product_prices(drop, overrides, price, expected, total):
+    t = task(); p = plan(t)
+    cs = [candidate(s, i, price=price, drop=drop, overrides=overrides) for i, s in enumerate(p.slots, 1)]
+    items = [{'product_id': c.product_uuid, 'category': c.category} for c in cs]
+    result = check_final(t, p, {c.product_uuid: c for c in cs}, t.generation_id, items,
+                         budget_product_prices_only=True)
+    assert result.state == expected
+    assert result.total_minor == total
+    if expected == 'READY':
+        gate = next(g for g in result.gates[-1]['gates'] if g['key']['constraint_id'] == 'budget')
+        assert gate['reason_code'] == 'VERIFIED_PRODUCT_PRICES'
 def get_history(s,v):return next(r for r in HISTORY['records'] if r['scenario']==s and r['version']==v)
 def history(s,v):
     r=get_history(s,v);return {'raw_issues':len(r['raw_actual']),'clean_issues':len(r['clean_actual']),'replay':r['status'],'query':r['query_status']}

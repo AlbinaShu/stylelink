@@ -173,6 +173,7 @@ def render_blind(run):
     public = run / "blind_report"
     public.mkdir(exist_ok=True)
     key = read(run / "private/blind_key.json")
+    product_prices_only = read(run / "private/manifest.json")["settings"].get("budget_product_prices_only", False)
     sections = []
     for ident, mapping in sorted(key.items()):
         case = read(run / "private" / ident / mapping["1"] / "input.json")
@@ -195,6 +196,8 @@ def render_blind(run):
                     cards = "".join(product_card(run, item, public / "assets") for item in outfit["items"])
                     minor = outfit.get("confirmed_total_minor")
                     total = money(minor / 100) if isinstance(minor, int) else "Итоговая стоимость неизвестна"
+                    if product_prices_only and isinstance(minor, int):
+                        total += " · сумма цен товаров"
                     if not isinstance(minor, int) or minor / 100 != outfit["price"]:
                         total += f' · товары {money(outfit["price"])}'
                     arm.append(f'<div class="outfit"><b>Образ {rank} · {total}</b><div class="products">{cards}</div></div>')
@@ -290,6 +293,13 @@ def render_technical(run):
             path = trial / f"{stage}_result.json"
             results[stage] = read(path) if path.exists() else None
             parts.extend([details(f"{stage} — результат и контракт", results[stage]), details(f"{stage} — журнал этапов", events(trial, stage))])
+        for filename, label in (("outfits_original_result.json", "Исходная проверка образов до изменения правила бюджета"),
+                                ("outfits_original.jsonl", "Исходный журнал FashionCLIP"),
+                                ("recorded_ml.json", "Запрос и ответ FashionCLIP, воспроизведённые при повторной проверке")):
+            path = trial / filename
+            if path.exists():
+                value = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.suffix == ".jsonl" else read(path)
+                parts.append(details(label, value))
         products = summarize_products(run, trial)
         rows = []
         for record in products:

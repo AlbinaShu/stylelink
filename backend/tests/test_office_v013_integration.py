@@ -132,17 +132,19 @@ async def test_stale_persisted_plan_without_current_manifest_blocks_before_catal
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("empty",[False,True])
-@pytest.mark.parametrize("variant,allow_unknown", [("B",False),("A",True),("B",True)])
-async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty,variant,allow_unknown):
+@pytest.mark.parametrize("variant,allow_unknown,product_prices_only", [("B",False,False),("A",True,False),("B",True,False),("A",True,True),("B",True,True)])
+async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty,variant,allow_unknown,product_prices_only):
     configure(monkeypatch,db,variant);g=await make_generation(db)
     monkeypatch.setattr(pipeline.settings,"office_experiment_allow_unknown_unit_contents",allow_unknown)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_budget_product_prices_only",product_prices_only)
     t=build_task(g);manifest=plan(t)
     monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
     by_role={s.role_id:s for s in manifest.slots}
     async def search(query,**kw):
         category=kw["fallback_category"];slot=by_role[category];sku={"top":101,"bottom":102,"shoes":103}[category]
         size=kw["target_size"]
-        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]},drop=("unit_contents",) if allow_unknown else ())
+        drop=tuple(name for name, omitted in (("unit_contents",allow_unknown),("fee",product_prices_only)) if omitted)
+        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]},drop=drop)
         return [{"marketplace":"yandex_market","external_id":sku,"name":query,"category":category,"price":8,"sizes":[size],
                  "image_url":"https://example.invalid/photo","product_url":f"https://market.yandex.ru/card/item/{sku}",
                  "brand":"test","raw_data":{"office_facts":[f.__dict__ for f in c.facts]}}]
@@ -169,6 +171,7 @@ async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypa
     assert len(captured)==1 and set(captured[0].required_categories)=={"top","bottom","shoes"}
     assert len(g.office_contract["submitted"])==3
     assert g.office_contract["experiment_policy"]["allow_unknown_unit_contents"] is allow_unknown
+    assert g.office_contract["experiment_policy"]["budget_product_prices_only"] is product_prices_only
 
 
 @pytest.mark.asyncio

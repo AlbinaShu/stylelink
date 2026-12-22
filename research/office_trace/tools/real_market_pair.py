@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, budget_product_prices_only=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -59,8 +59,11 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         raise ValueError("Scenario pause must be nonnegative")
     manifest["settings"]["scenario_pause_seconds"] = scenario_pause_seconds
     manifest["settings"]["allow_unknown_unit_contents"] = allow_unknown_unit_contents
+    manifest["settings"]["budget_product_prices_only"] = budget_product_prices_only
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
+    if budget_product_prices_only:
+        manifest["protocol"] += "; experimental budget uses observed product prices"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -86,6 +89,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         if prior["settings"].get("allow_unknown_unit_contents", False) != allow_unknown_unit_contents:
             raise ValueError("A changed unit-contents policy requires a new paired run")
         prior_budget = stand.read(resume / "private/market_budget.json")
+        changed_budget = prior["settings"].get("budget_product_prices_only", False) != budget_product_prices_only
         if not prior_budget.get("stop_reason"):
             raise ValueError("Resume source has no recorded access stop")
         manifest["execution_order"] = prior["execution_order"]
@@ -109,6 +113,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             if entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
                 shutil.copytree(old, private / relative, dirs_exist_ok=True)
                 completed_trials.append(relative.as_posix())
+                if changed_budget and market["status"] == "ready_for_next_stage":
+                    prepare_budget_revalidation(old, private / relative)
             elif entry["scenario"] in scenarios:
                 interrupted = interrupted_trial(resume, relative, allow_unknown_unit_contents)
                 if interrupted is not None:
@@ -123,6 +129,39 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         if prior_pause.exists():
             shutil.copyfile(prior_pause, private / "scenario_pause.json")
     stand.write(private / "manifest.json", manifest)
+
+
+def prepare_budget_revalidation(source, trial):
+    result = trial / "outfits_result.json"
+    log = trial / "outfits.jsonl"
+    state = stand.read(trial / "state.json")
+    if result.exists() and log.exists():
+        contract = stand.read(result).get("contract") or {}
+        response = (contract.get("assembler") or {}).get("response")
+        requests = [e for e in (json.loads(line) for line in log.read_text(encoding="utf-8").splitlines())
+                    if e["event"] == "backend_request" and e.get("stage") == "fashionclip"]
+        if response is not None and len(requests) == 1:
+            stand.write(trial / "recorded_ml.json", {"source_run": source.parents[2].name,
+                "source_result_sha256": stand.sha(result), "source_log_sha256": stand.sha(log),
+                "request": requests[0]["payload"], "response": response})
+        result.rename(trial / "outfits_original_result.json")
+        log.rename(trial / "outfits_original.jsonl")
+    state["outfits"] = {"status": "not_run", "reason": "budget_policy_revalidation"}
+    stand.write(trial / "state.json", state)
+
+
+class RecordedML:
+    def __init__(self, record):
+        self.record = record
+
+    async def create_outfits(self, request):
+        from app.schemas.fashion_clip import FashionClipResponse
+        from app.services.office import trace
+        if request.model_dump(mode="json") != self.record["request"]:
+            raise ValueError("Replayed FashionCLIP request differs from the original")
+        trace.record("fashionclip", "response_replay", source_run=self.record["source_run"],
+                     source_result_sha256=self.record["source_result_sha256"])
+        return FashionClipResponse.model_validate(self.record["response"])
 
 
 def request_signature(method, url):
@@ -295,7 +334,9 @@ def outfit_attempt(run, entry):
     state["outfits"] = {"status": "running", "started_at": stand.now()}
     stand.write(trial / "state.json", state)
     try:
-        outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "outfits", stand.ReplayCatalog(stand.read(trial / "market_calls.json"))))
+        recording = trial / "recorded_ml.json"
+        replay = (lambda: RecordedML(stand.read(recording))) if recording.exists() else None
+        outcome = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "outfits", stand.ReplayCatalog(stand.read(trial / "market_calls.json")), ml=replay))
         state["outfits"] = {"status": outcome["status"], "error_type": outcome["error_type"], "finished_at": stand.now()}
     except Exception as error:
         state["outfits"] = {"status": "failed", "error_type": type(error).__name__, "finished_at": stand.now()}
@@ -345,12 +386,13 @@ if __name__ == "__main__":
     parser.add_argument("--interval-seconds", type=float)
     parser.add_argument("--scenario-pause-seconds", type=float, default=0)
     parser.add_argument("--allow-unknown-unit-contents", action="store_true")
+    parser.add_argument("--budget-product-prices-only", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.budget_product_prices_only)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:
