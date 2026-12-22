@@ -332,7 +332,7 @@ class GenerationPipeline:
                         saved_manifest = saved_record.get("plan", {}).get("manifest") or {}
                         order = {slot["category"]: index for index, slot in enumerate(saved_manifest.get("slots", []))}
                         search_items.sort(key=lambda row: order.get(row.category, len(order)))
-                        validation = check_persisted_plan(office.task, search_items, saved_record)
+                        validation = check_persisted_plan(office.task, search_items, saved_record, diagnostic_constraint_transfer=office.diagnostic_constraint_transfer)
                         if validation is None or saved_record.get("prompt_variant") != office.variant:
                             office.ledger["previous_plan_ref"] = saved_manifest.get("plan_id")
                             office.stop(blocked("PLAN_INVALID", "plan", refs=("stale_persisted_plan",)))
@@ -932,7 +932,7 @@ class GenerationPipeline:
                         raise RuntimeError("ML returned a wrong product category")
                     if required_categories and {products_by_id[item.product_id].category for item in candidate.items} != required_categories:
                         raise RuntimeError("ML returned an incomplete outfit")
-                    if office is None and generation.budget is not None and sum(
+                    if (office is None or office.legacy_budget) and generation.budget is not None and sum(
                         float(products_by_id[item.product_id].price or 0)
                         for item in candidate.items
                     ) > generation.budget:

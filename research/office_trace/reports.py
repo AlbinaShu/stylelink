@@ -173,7 +173,8 @@ def render_blind(run):
     public = run / "blind_report"
     public.mkdir(exist_ok=True)
     key = read(run / "private/blind_key.json")
-    product_prices_only = read(run / "private/manifest.json")["settings"].get("budget_product_prices_only", False)
+    settings = read(run / "private/manifest.json")["settings"]
+    product_prices_only = settings.get("legacy_budget", False) or settings.get("budget_product_prices_only", False)
     sections = []
     for ident, mapping in sorted(key.items()):
         case = read(run / "private" / ident / mapping["1"] / "input.json")
@@ -295,7 +296,9 @@ def render_technical(run):
             parts.extend([details(f"{stage} — результат и контракт", results[stage]), details(f"{stage} — журнал этапов", events(trial, stage))])
         for filename, label in (("outfits_original_result.json", "Исходная проверка образов до изменения правила бюджета"),
                                 ("outfits_original.jsonl", "Исходный журнал FashionCLIP"),
-                                ("recorded_ml.json", "Запрос и ответ FashionCLIP, воспроизведённые при повторной проверке")):
+                                ("recorded_ml.json", "Запрос и ответ FashionCLIP, воспроизведённые при повторной проверке"),
+                                ("original_plan/plans_result.json", "Исходная проверка поискового плана"),
+                                ("original_plan/plans.jsonl", "Исходный ответ GigaChat и журнал проверки")):
             path = trial / filename
             if path.exists():
                 value = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.suffix == ".jsonl" else read(path)

@@ -132,20 +132,21 @@ async def test_stale_persisted_plan_without_current_manifest_blocks_before_catal
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("empty",[False,True])
-@pytest.mark.parametrize("variant,allow_unknown,product_prices_only", [("B",False,False),("A",True,False),("B",True,False),("A",True,True),("B",True,True)])
-async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty,variant,allow_unknown,product_prices_only):
+@pytest.mark.parametrize("variant,allow_unknown,legacy_budget,over_budget", [("B",False,False,False),("A",True,False,False),("B",True,False,False),("A",True,True,False),("B",True,True,False),("A",True,True,True),("B",True,True,True)])
+async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypatch,empty,variant,allow_unknown,legacy_budget,over_budget):
     configure(monkeypatch,db,variant);g=await make_generation(db)
     monkeypatch.setattr(pipeline.settings,"office_experiment_allow_unknown_unit_contents",allow_unknown)
-    monkeypatch.setattr(pipeline.settings,"office_experiment_budget_product_prices_only",product_prices_only)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_legacy_budget",legacy_budget)
     t=build_task(g);manifest=plan(t)
     monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=lambda g,t,v:validate_plan({"items":split()},t)))
     by_role={s.role_id:s for s in manifest.slots}
     async def search(query,**kw):
         category=kw["fallback_category"];slot=by_role[category];sku={"top":101,"bottom":102,"shoes":103}[category]
         size=kw["target_size"]
-        drop=tuple(name for name, omitted in (("unit_contents",allow_unknown),("fee",product_prices_only)) if omitted)
-        c=candidate(slot,sku,price=8,overrides={"variant_sizes":[size]},drop=drop)
-        return [{"marketplace":"yandex_market","external_id":sku,"name":query,"category":category,"price":8,"sizes":[size],
+        drop=tuple(name for name, omitted in (("unit_contents",allow_unknown),("fee",legacy_budget)) if omitted)
+        price=11 if over_budget else 8
+        c=candidate(slot,sku,price=price,overrides={"variant_sizes":[size]},drop=drop)
+        return [{"marketplace":"yandex_market","external_id":sku,"name":query,"category":category,"price":price,"sizes":[size],
                  "image_url":"https://example.invalid/photo","product_url":f"https://market.yandex.ru/card/item/{sku}",
                  "brand":"test","raw_data":{"office_facts":[f.__dict__ for f in c.facts]}}]
     catalog=SimpleNamespace(search_products=AsyncMock(side_effect=search),last_search_coverage={"complete":False,"pages":[{"total":100}],"unknown":0,"rejected":0})
@@ -162,6 +163,10 @@ async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypa
         with pytest.raises(OfficeBlocked) as e:await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
         assert e.value.outcome.reason_code=="ASSEMBLER_COVERAGE_LIMIT"
         assert e.value.outcome.request_state=="NEED_INFO"
+    elif over_budget:
+        with pytest.raises(RuntimeError,match="ML returned an outfit over budget"):
+            await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+        assert not (await db.scalars(select(Outfit).where(Outfit.generation_id==g.id))).all()
     else:
         await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
         assert g.status=="completed"
@@ -171,7 +176,7 @@ async def test_pipeline_final_guard_and_empty_assembler_not_no_match(db,monkeypa
     assert len(captured)==1 and set(captured[0].required_categories)=={"top","bottom","shoes"}
     assert len(g.office_contract["submitted"])==3
     assert g.office_contract["experiment_policy"]["allow_unknown_unit_contents"] is allow_unknown
-    assert g.office_contract["experiment_policy"]["budget_product_prices_only"] is product_prices_only
+    assert g.office_contract["experiment_policy"]["legacy_budget"] is legacy_budget
 
 
 @pytest.mark.asyncio
@@ -200,18 +205,27 @@ async def test_r37_precheck_blocks_both_arms_before_planner_and_catalog(db,monke
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("variant",["A","B"])
-async def test_r37_required_feature_in_label_only_blocks_actual_catalog(db,monkeypatch,variant):
+@pytest.mark.parametrize("diagnostic",[False,True])
+async def test_r37_required_feature_in_label_only_blocks_actual_catalog(db,monkeypatch,variant,diagnostic):
     configure(monkeypatch,db,variant)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_diagnostic_constraint_transfer",diagnostic)
     g=await make_generation(db,prompt="офис, брюки длина 70 см")
     rows=[split()[0],item("брюки длина 70 см","bottom","офисные брюки"),split()[2]]
-    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t))
+    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t,diagnostic_constraint_transfer=diagnostic))
     monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=planner))
-    catalog=SimpleNamespace(search_products=AsyncMock())
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":False,"pages":[],"unknown":0,"rejected":0})
     with pytest.raises(OfficeBlocked) as e:
         await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
-    assert e.value.outcome.reason_code=="PLAN_INVALID"
-    planner.assert_called_once();catalog.search_products.assert_not_awaited()
-    assert g.office_contract["plan"]["allow_http"] is False
+    planner.assert_called_once()
+    if diagnostic:
+        assert catalog.search_products.await_count>0
+        assert any(call.args[0]=="офисные брюки" for call in catalog.search_products.await_args_list)
+        assert g.office_contract["plan"]["allow_http"] is True
+        assert g.office_contract["plan"]["diagnostics"]
+    else:
+        assert e.value.outcome.reason_code=="PLAN_INVALID"
+        catalog.search_products.assert_not_awaited()
+        assert g.office_contract["plan"]["allow_http"] is False
 
 
 @pytest.mark.asyncio

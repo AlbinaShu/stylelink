@@ -296,11 +296,8 @@ def assess_candidate(task,plan,slot,candidate,*,stage="pre_ml",outfit_id=None,al
     return assessment
 
 
-def budget_requirement(task, quantity, *, product_prices_only=False):
-    requirement={"state":task.budget_state,"limit_minor":task.budget_minor,"currency":task.currency,"quantity":quantity}
-    if product_prices_only:
-        requirement["basis"]="product_prices"
-    return requirement
+def budget_requirement(task, quantity):
+    return {"state":task.budget_state,"limit_minor":task.budget_minor,"currency":task.currency,"quantity":quantity}
 
 
 def budget_evidence(items: list[Candidate]):
@@ -314,26 +311,23 @@ def evaluate_budget_evidence(requirement, evidence) -> tuple[str,str,int|None]:
         return "UNKNOWN","BUDGET_UNKNOWN",None
     prices=evidence.get("prices_minor");currencies=evidence.get("currencies");fees=evidence.get("fees_minor")
     quantity=requirement.get("quantity")
-    product_prices_only=requirement.get("basis")=="product_prices"
-    fields=(prices,currencies) if product_prices_only else (prices,currencies,fees)
-    if not isinstance(quantity,int) or quantity<=0 or any(not isinstance(v,list) or len(v)!=quantity for v in fields):
+    if not isinstance(quantity,int) or quantity<=0 or any(not isinstance(v,list) or len(v)!=quantity for v in (prices,currencies,fees)):
         return "UNKNOWN","BUDGET_EVIDENCE_INCOMPLETE",None
     if any(c is not None and c!=requirement.get("currency") for c in currencies):return "FAIL","CURRENCY_POLICY",None
     if any(type(p) is not int or p<0 for p in prices) or any(c is None for c in currencies):return "UNKNOWN","PRICE_OR_CURRENCY_UNKNOWN",None
-    if requirement.get("state")=="CONFIRMED_NO_CEILING":return "PASS","NO_CEILING_CONFIRMED",sum(prices) if product_prices_only else None
+    if requirement.get("state")=="CONFIRMED_NO_CEILING":return "PASS","NO_CEILING_CONFIRMED",None
     limit=requirement.get("limit_minor")
     if requirement.get("state")!="KNOWN_LIMIT" or type(limit) is not int or limit<=0:return "UNKNOWN","BUDGET_UNKNOWN",None
     # A verified subtotal above the limit is a hard violation even with unknown fees.
     subtotal=sum(prices)
     if subtotal>limit:return "FAIL","BUDGET_EXCEEDED",subtotal
-    if product_prices_only:return "PASS","VERIFIED_PRODUCT_PRICES",subtotal
     if any(type(f) is not int or f<0 for f in fees):return "UNKNOWN","MANDATORY_FEES_UNKNOWN",None
     total=subtotal+sum(fees)
     return ("PASS" if total<=limit else "FAIL","VERIFIED_ALL_IN" if total<=limit else "BUDGET_EXCEEDED",total)
 
 
-def budget_gate(task, items: list[Candidate], *, product_prices_only=False) -> tuple[str,str,int|None]:
-    return evaluate_budget_evidence(budget_requirement(task,len(items),product_prices_only=product_prices_only),budget_evidence(items))
+def budget_gate(task, items: list[Candidate]) -> tuple[str,str,int|None]:
+    return evaluate_budget_evidence(budget_requirement(task,len(items)),budget_evidence(items))
 
 
 def outfit_attribute_status(constraint, values):
@@ -350,12 +344,13 @@ class FinalCheck:
     soft_relevance: int=0
 
 
-def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id, items, current: dict[str,Candidate]|None=None, outfit_id="1", *, allow_unknown_unit_contents=False, budget_product_prices_only=False):
-    requirement=budget_requirement(task,len(plan.slots),product_prices_only=budget_product_prices_only)
+def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id, items, current: dict[str,Candidate]|None=None, outfit_id="1", *, allow_unknown_unit_contents=False, legacy_budget=False):
     constraints=[Constraint("plan_conformance","plan_conformance","eq",True,scope="OUTFIT",kind="POLICY"),
                  Constraint("complete_roles","complete_roles","eq",True,scope="OUTFIT"),
-                 Constraint("budget","budget","lte",requirement,scope="OUTFIT"),
                  *(c for c in task.constraints if c.scope=="OUTFIT")]
+    if not legacy_budget:
+        requirement=budget_requirement(task,len(plan.slots))
+        constraints.insert(2,Constraint("budget","budget","lte",requirement,scope="OUTFIT"))
     expected_gates=[ExpectedGate(gate_key(task,plan,"final",c.id,"outfit",outfit_id,outfit=outfit_id),c) for c in constraints]
     results=[];evidence=[]
     def record(constraint_id,status,reason,value,ref):
@@ -394,12 +389,17 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
         status=outfit_attribute_status(c,values)
         if c.required:outcome_constraints.append(status)
         record(c.id,status,"ATTR_UNKNOWN" if status=="UNKNOWN" else None,{"values":values},snapshot_ref)
-    budget_values=budget_evidence(selected)
-    status,reason,total=evaluate_budget_evidence(requirement,budget_values)
-    record("budget",status,reason,budget_values,snapshot_ref)
+    budget_status=None
+    if legacy_budget:
+        prices=[minor(c.value("price")) for c in selected]
+        total=sum(prices) if all(p is not None for p in prices) and all(c.value("currency")==task.currency for c in selected) else None
+    else:
+        budget_values=budget_evidence(selected)
+        budget_status,reason,total=evaluate_budget_evidence(requirement,budget_values)
+        record("budget",budget_status,reason,budget_values,snapshot_ref)
     configuration=verify_gate_set(expected_gates,results,evidence=evidence)
     gates.append(configuration.record())
-    if status=="FAIL" or any(a.state=="REJECTED" for a in checks) or "FAIL" in outcome_constraints:return FinalCheck("REJECTED","FINAL_CONSTRAINT_FAIL",gates,total)
+    if budget_status=="FAIL" or any(a.state=="REJECTED" for a in checks) or "FAIL" in outcome_constraints:return FinalCheck("REJECTED","FINAL_CONSTRAINT_FAIL",gates,total)
     if configuration.state!="ELIGIBLE" or any(a.state!="ELIGIBLE" for a in checks):return FinalCheck("UNVERIFIED","ATTR_UNKNOWN",gates,total)
     # Soft preference evidence affects ordering only among fully valid outfits.
     soft_relevance=sum({"PASS":1,"FAIL":-1}.get(g.status,0) for a in (*checks,configuration) for g in a.gates if g.kind=="SOFT")
@@ -418,10 +418,11 @@ class Coverage:
     reason: str|None=None
 
 
-def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Candidate]],*,max_combinations=100000,allow_unknown_unit_contents=False,budget_product_prices_only=False):
+def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Candidate]],*,max_combinations=100000,allow_unknown_unit_contents=False,legacy_budget=False):
     roles={s.role_id for s in plan.slots}
     if {r.role for r in coverage}!=roles or any(not r.complete or not r.proof or r.unknown for r in coverage):return None
     if any(not pools.get(r) for r in roles):return "EXHAUSTED_EMPTY_ROLE"
+    if legacy_budget:return None
     combinations=1
     for r in roles:combinations*=len(pools[r])
     if combinations>max_combinations:return None
@@ -429,7 +430,7 @@ def exhaustion_proof(task,plan,coverage: list[Coverage],pools: dict[str,list[Can
         # Independent verifier, not the ranker. Unknown viable configuration prevents proof.
         if len({c.sku for c in selected})!=len(selected):continue
         states=[assess_candidate(task,plan,next(s for s in plan.slots if s.role_id==c.role),c,allow_unknown_unit_contents=allow_unknown_unit_contents).state for c in selected]
-        budget,_,_=budget_gate(task,list(selected),product_prices_only=budget_product_prices_only)
+        budget,_,_=budget_gate(task,list(selected))
         if "REJECTED" in states or budget=="FAIL":continue
         return None
     return "EXHAUSTIVE_CONFIGURATION_PROOF"

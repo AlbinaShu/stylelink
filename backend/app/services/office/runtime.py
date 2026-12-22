@@ -26,13 +26,14 @@ def provider_outcome(error,stage):
 class OfficeRuntime:
     def __init__(self,generation,profile,settings):
         self.generation=generation
-        self.task=build_task(generation,profile)
+        self.legacy_budget=settings.office_experiment_legacy_budget
+        self.diagnostic_constraint_transfer=settings.office_experiment_diagnostic_constraint_transfer
+        self.task=build_task(generation,profile,legacy_budget=self.legacy_budget)
         self.variant=settings.office_v013_prompt_variant
         self.allow_unknown_unit_contents=settings.office_experiment_allow_unknown_unit_contents
-        self.budget_product_prices_only=settings.office_experiment_budget_product_prices_only
         self.plan=None
         self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
-        self.ledger["experiment_policy"]={"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"budget_product_prices_only":self.budget_product_prices_only}
+        self.ledger["experiment_policy"]={"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer}
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()
@@ -150,7 +151,7 @@ class OfficeRuntime:
     def no_candidates(self, reason="ROLE_MISSING",*,assembler=False):
         coverage=self.coverage()
         pools={s.role_id:[c for k,c in self.candidates.items() if c.role==s.role_id and k not in self.conflicting_ids] for s in self.plan.slots}
-        proof=exhaustion_proof(self.task,self.plan,coverage,pools,allow_unknown_unit_contents=self.allow_unknown_unit_contents,budget_product_prices_only=self.budget_product_prices_only)
+        proof=exhaustion_proof(self.task,self.plan,coverage,pools,allow_unknown_unit_contents=self.allow_unknown_unit_contents,legacy_budget=self.legacy_budget)
         self.ledger["coverage"]=[asdict(r) for r in coverage]
         if any(r.unknown for r in coverage) or self.conflicting_ids:reason="ATTR_UNKNOWN"
         elif not assembler and not proof:reason="SEARCH_LIMIT_BLOCKED"
@@ -173,7 +174,7 @@ class OfficeRuntime:
             current[key]=replace(fresh,role=original.role)
         results=[];ready=[]
         for outfit in response.outfits:
-            result=check_final(self.task,self.plan,self.submitted,response.generation_id,outfit.items,current,str(outfit.rank),allow_unknown_unit_contents=self.allow_unknown_unit_contents,budget_product_prices_only=self.budget_product_prices_only)
+            result=check_final(self.task,self.plan,self.submitted,response.generation_id,outfit.items,current,str(outfit.rank),allow_unknown_unit_contents=self.allow_unknown_unit_contents,legacy_budget=self.legacy_budget)
             results.append(result)
             if result.state=="READY":ready.append((outfit,result.soft_relevance))
         self.ledger["final_checks"]=[asdict(r) for r in results]

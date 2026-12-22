@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, budget_product_prices_only=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -59,11 +59,14 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         raise ValueError("Scenario pause must be nonnegative")
     manifest["settings"]["scenario_pause_seconds"] = scenario_pause_seconds
     manifest["settings"]["allow_unknown_unit_contents"] = allow_unknown_unit_contents
-    manifest["settings"]["budget_product_prices_only"] = budget_product_prices_only
+    manifest["settings"]["legacy_budget"] = legacy_budget
+    manifest["settings"]["diagnostic_constraint_transfer"] = diagnostic_constraint_transfer
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
-    if budget_product_prices_only:
-        manifest["protocol"] += "; experimental budget uses observed product prices"
+    if legacy_budget:
+        manifest["protocol"] += "; original StyleLink budget validation"
+    if diagnostic_constraint_transfer:
+        manifest["protocol"] += "; query constraint-transfer findings are diagnostic"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -89,7 +92,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         if prior["settings"].get("allow_unknown_unit_contents", False) != allow_unknown_unit_contents:
             raise ValueError("A changed unit-contents policy requires a new paired run")
         prior_budget = stand.read(resume / "private/market_budget.json")
-        changed_budget = prior["settings"].get("budget_product_prices_only", False) != budget_product_prices_only
+        changed_budget = prior["settings"].get("legacy_budget", False) != legacy_budget or prior["settings"].get("budget_product_prices_only", False)
         if not prior_budget.get("stop_reason"):
             raise ValueError("Resume source has no recorded access stop")
         manifest["execution_order"] = prior["execution_order"]
@@ -110,6 +113,15 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             old = resume / "private" / relative
             old_state = stand.read(old / "state.json")
             market = old_state["market"]
+            if entry["scenario"] in scenarios and old_state["plans"].get("replayed_from"):
+                trial=private / relative
+                for name in ("generation.json", "generation_plan.sqlite", "plans.jsonl", "plans_result.json"):
+                    shutil.copyfile(old / name, trial / name)
+                shutil.copyfile(trial / "generation_plan.sqlite", trial / "generation.sqlite")
+                shutil.copytree(old / "original_plan", trial / "original_plan", dirs_exist_ok=True)
+                state=stand.read(trial / "state.json")
+                state["plans"]=old_state["plans"]
+                stand.write(trial / "state.json", state)
             if entry["scenario"] in scenarios and market["status"] in {"completed", "ready_for_next_stage", "failed"} and not market.get("stop_reason"):
                 shutil.copytree(old, private / relative, dirs_exist_ok=True)
                 completed_trials.append(relative.as_posix())
@@ -386,13 +398,14 @@ if __name__ == "__main__":
     parser.add_argument("--interval-seconds", type=float)
     parser.add_argument("--scenario-pause-seconds", type=float, default=0)
     parser.add_argument("--allow-unknown-unit-contents", action="store_true")
-    parser.add_argument("--budget-product-prices-only", action="store_true")
+    parser.add_argument("--legacy-budget", action="store_true")
+    parser.add_argument("--diagnostic-constraint-transfer", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.budget_product_prices_only)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:

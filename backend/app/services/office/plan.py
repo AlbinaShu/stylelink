@@ -212,15 +212,17 @@ class PlanValidation:
     allow_http: bool
     reason_code: str | None = None
     raw_source: str = "raw_text"
+    diagnostics: tuple[str, ...] = ()
 
     def record(self):
         return {"raw_status":self.raw_status,"effective_status":self.effective_status,"issues":self.issues,
                 "parsed_raw":self.parsed_raw,"effective":self.effective.model_dump() if self.effective else None,
                 "manifest":self.manifest.record() if self.manifest else None,"allow_http":self.allow_http,
-                "reason_code":self.reason_code,"raw_source":self.raw_source,"clean_version":CLEAN_VERSION}
+                "reason_code":self.reason_code,"raw_source":self.raw_source,"clean_version":CLEAN_VERSION,
+                "diagnostics":list(self.diagnostics)}
 
 
-def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text") -> PlanValidation:
+def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False) -> PlanValidation:
     if task.precheck:
         return PlanValidation("NOT_RUN","NOT_RUN",[],None,None,None,False,task.precheck.reason_code,raw_source)
     try:
@@ -229,29 +231,36 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
         parsed=StrictItems.model_validate(raw,strict=True)
     except (ValueError,TypeError,ValidationError):
         return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID",raw_source)
-    issues=validate_items(parsed,task)
+    diagnostics=[]
+    def blocking_issues(items):
+        issues=validate_items(items,task)
+        if diagnostic_constraint_transfer:
+            diagnostics.extend(issue for issue in issues if issue.startswith("CONSTRAINT_TRANSFER:"))
+            issues=[issue for issue in issues if not issue.startswith("CONSTRAINT_TRANSFER:")]
+        return issues
+    issues=blocking_issues(parsed)
     if issues:
         # A failing raw object may contain personal data; keep only role/count metadata.
         summary={"items":[{"category":i.category} for i in parsed.items],"redacted":True}
         return PlanValidation("FAIL","NOT_RUN",issues,summary,None,None,False,
-                              "TARGET_TEXT_CONFLICT" if "TARGET_TEXT_CONFLICT" in issues else "PLAN_INVALID",raw_source)
+                              "TARGET_TEXT_CONFLICT" if "TARGET_TEXT_CONFLICT" in issues else "PLAN_INVALID",raw_source,tuple(dict.fromkeys(diagnostics)))
     cleaned=SearchItems(items=[SearchItem(item_type=i.item_type.strip(),category=i.category,search_query=cleaner(i.search_query)) for i in parsed.items])
     equivalent=all(clean_office_query(a.search_query).casefold()==clean_office_query(b.search_query).casefold() for a,b in zip(parsed.items,cleaned.items))
-    issues=validate_items(cleaned,task)
+    issues=blocking_issues(cleaned)
     if not equivalent or issues:
         return PlanValidation("PASS","FAIL",[*([] if equivalent else ["CLEAN_SEMANTIC_LOSS"]),*issues],parsed.model_dump(),None,None,False,
-                              "CLEAN_SEMANTIC_LOSS" if not equivalent else "PLAN_INVALID",raw_source)
+                              "CLEAN_SEMANTIC_LOSS" if not equivalent else "PLAN_INVALID",raw_source,tuple(dict.fromkeys(diagnostics)))
     slots=tuple(Slot(i.category,i.category,types_in(i.item_type)[0],compatible_types(types_in(i.item_type)[0]),i.search_query,
                      tuple(c.id for c in task.constraints if not c.role or c.role==i.category)) for i in cleaned.items)
     plan_id=digest([task.task_id,TYPE_VERSION,CLEAN_VERSION,[s.__dict__ for s in slots]])
     manifest=PlanManifest(plan_id,task.generation_id,task.task_id,task.context_version,CLEAN_VERSION,TYPE_VERSION,
                           "dress" if "dress" in {s.category for s in slots} else "split",slots)
-    return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source)
+    return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)))
 
 
-def check_persisted_plan(task, items, record):
+def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False):
     raw={"items":[{"item_type":i.item_type,"category":i.category,"search_query":i.search_query} for i in items]}
-    checked=validate_plan(raw,task,raw_source="persisted")
+    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer)
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None

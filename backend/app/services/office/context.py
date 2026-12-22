@@ -291,7 +291,7 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
     return tuple(constraints), tuple(dict.fromkeys(unresolved)), unsupported
 
 
-def build_task(generation, profile=None, *, opposite_size_applicable=False) -> EffectiveTask:
+def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False) -> EffectiveTask:
     gender = getattr(generation, "gender", None) or getattr(profile, "gender", None)
     prompt = getattr(generation, "prompt", None) or ""
     generation_id = str(generation.id)
@@ -323,7 +323,7 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False) -> E
         outcome = blocked("TARGET_UNKNOWN", "precheck", missing=("target_line",), origin="user")
     elif outcome is None and target_line not in {gender, "unisex"} and not opposite_size_applicable:
         outcome = blocked("UNSUPPORTED_SCOPE", "precheck", refs=("size_applicability",), origin="system")
-    elif outcome is None and budget_state == "MISSING_OR_AMBIGUOUS":
+    elif outcome is None and budget_state == "MISSING_OR_AMBIGUOUS" and not legacy_budget:
         outcome = blocked("BUDGET_UNKNOWN", "precheck", missing=("budget",), origin="user")
     elif outcome is None and unresolved:
         outcome = blocked("ATTR_UNKNOWN", "precheck", refs=unresolved, origin="user")
