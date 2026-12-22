@@ -28,7 +28,8 @@ class RecordedPlan:
         return validate_plan(raw, task, raw_source="recorded_gigachat",
                              diagnostic_constraint_transfer=self.settings.get("diagnostic_constraint_transfer", False),
                              clean_service_tokens=self.settings.get("clean_service_tokens", False),
-                             open_query_types=self.settings.get("open_query_types", False))
+                             open_query_types=self.settings.get("open_query_types", False),
+                             optional_cotton_fraction=self.settings.get("optional_cotton_fraction", False))
 
 
 def replay(run):

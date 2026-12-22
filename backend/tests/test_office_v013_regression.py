@@ -194,6 +194,36 @@ def test_experiment_search_advice_does_not_omit_required_role_in_final_outfit():
     result=check_final(t,p,{c.product_uuid:c for c in cs},t.generation_id,
                        [{'product_id':c.product_uuid,'category':c.category} for c in cs])
     assert result.state=='INVALID' and result.reason_code=='ROLE_MISSING'
+
+
+def test_experiment_cotton_without_percentage_is_a_searchable_requirement():
+    text='Офисный образ: брюки из хлопка, шерсть запрещена'
+    assert task(text).precheck.blocking_refs==('MATERIAL_FRACTION_AMBIGUOUS',)
+    t=build_task(generation(text),optional_cotton_fraction=True)
+    assert t.precheck is None
+    assert any(c.field=='material_include' and c.op=='contains' and c.value=='cotton' and c.role=='bottom' for c in t.constraints)
+    assert any(c.field=='material_exclude' and c.value=='wool' and c.role is None for c in t.constraints)
+    rows=split();rows[1]['search_query']='брюки хлопок'
+    result=validate_plan({'items':rows},t,optional_cotton_fraction=True)
+    assert result.allow_http and result.effective.items[1].search_query=='брюки хлопок'
+
+
+@pytest.mark.parametrize('text,percent', [('брюки из 60% хлопка',60),('брюки хлопок 60,5%',60.5),('брюки из 55 процентов хлопка',55),('брюки 100% хлопок',100)])
+def test_experiment_explicit_cotton_fraction_reaches_the_search_query(text,percent):
+    t=build_task(generation('офис, '+text),optional_cotton_fraction=True)
+    assert t.precheck is None
+    constraint=next(c for c in t.constraints if c.field=='material_include')
+    assert constraint.value=={'fiber':'cotton','percent':percent,'part':'main'}
+    rows=split();rows[1]['search_query']='брюки прямые 80% хлопка'
+    result=validate_plan({'items':rows},t,optional_cotton_fraction=True,diagnostic_constraint_transfer=True)
+    assert result.allow_http and result.effective.items[1].search_query==f'брюки прямые {percent:g}% хлопка'
+    assert 'USER_COTTON_PERCENT_APPLIED' in result.diagnostics
+    actual={'parts':[{'part':'main','fibers':[{'fiber':'cotton','percent':percent}], 'complete':False}],'complete':False}
+    assert compare(constraint,actual)=='PASS'
+    actual['parts'][0]['fibers'][0]['percent']=percent-1
+    assert compare(constraint,actual)=='FAIL'
+    actual['parts'][0]['fibers'][0]['percent']=None
+    assert compare(constraint,actual)=='UNKNOWN'
 def get_history(s,v):return next(r for r in HISTORY['records'] if r['scenario']==s and r['version']==v)
 def history(s,v):
     r=get_history(s,v);return {'raw_issues':len(r['raw_actual']),'clean_issues':len(r['clean_actual']),'replay':r['status'],'query':r['query_status']}

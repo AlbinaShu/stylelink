@@ -177,6 +177,16 @@ def compare_typed_value(c: Constraint, value: Any) -> str:
         if c.op=="excludes":return "FAIL" if found else "PASS" if complete else "UNKNOWN"
         if c.op=="contains":return "PASS" if found else "FAIL" if complete else "UNKNOWN"
         if c.op=="eq" and isinstance(c.value,dict):
+            if c.value.get("part")=="main":
+                main=[p for p in parts if p.get("part")=="main"]
+                if len(main)!=1:return "UNKNOWN"
+                observed=[f.get("percent") for f in main[0]["fibers"] if f.get("fiber")==target]
+                if not observed:
+                    if main[0].get("complete") is not True:return "UNKNOWN"
+                    return "PASS" if c.value.get("percent")==0 else "FAIL"
+                if (any(type(n) not in (int,float) or not math.isfinite(n) or not 0<=n<=100 for n in observed) or
+                        any(n!=observed[0] for n in observed)):return "UNKNOWN"
+                return "PASS" if observed[0]==c.value.get("percent") else "FAIL"
             if not complete or not fibers:return "UNKNOWN"
             return "PASS" if all(f.get("fiber")==target and f.get("percent")==c.value.get("percent") for f in fibers) else "FAIL"
         return "UNKNOWN"

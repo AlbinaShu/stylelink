@@ -20,13 +20,16 @@ def report(run):
     technical = run / "technical_report"
     private = run / "private"
     rows, pages, http, responses, errors, replays = [], [], [], [], [], []
-    ml_calls, complete_outfits, ml_combinations = 0, 0, 0
+    ml_calls, complete_outfits, ml_combinations, gigachat_calls = 0, 0, 0, 0
     final_checks = Counter()
     preserved = set((manifest.get("continuation") or {}).get("preserved_completed_trials", []))
+    new_plans = set((manifest.get("new_gigachat_plans") or {}).get("trials", []))
     for entry in manifest["execution_order"]:
         scenario, variant = entry["scenario"], entry["variant"]
         trial = private / scenario / variant
         new_attempt = f"{scenario}/{variant}" not in preserved
+        if f"{scenario}/{variant}" in new_plans:
+            gigachat_calls += sum(e["event"] == "request" and e.get("stage") == "gigachat" for e in events(trial, "plans"))
         if new_attempt:
             ml_calls += sum(e["event"] == "backend_request" and e.get("stage") == "fashionclip" for e in events(trial, "outfits"))
         outfit_result = trial / "outfits_result.json"
@@ -105,7 +108,7 @@ def report(run):
                "verified_product_line_counts": dict(Counter((r["gender_evidence"] or {}).get("line") for r in rows)),
                "gender_evidence_status_counts": dict(Counter((r["gender_evidence"] or {}).get("status") for r in rows)),
                "exact_variant_identity_count": sum(r["verified_card_facts"].get("variant_identity") == [True] for r in rows),
-               "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": ml_calls,
+               "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": gigachat_calls, "new_ml_calls": ml_calls,
                "ml_combinations": ml_combinations, "final_check_counts": dict(final_checks),
                "complete_outfits": complete_outfits, "status": "BLOCKED"}
     stand.write(technical / "real_market_partial.json", {"summary": summary, "filter_pages": pages, "products": rows})

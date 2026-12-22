@@ -35,6 +35,7 @@ TYPE_PATTERNS = (
 )
 TYPE_ROLES = {typ: role for typ, role, _ in TYPE_PATTERNS}
 TYPE_COMPATIBILITY = {"trousers": ("trousers", "suit_trousers", "jeans", "chinos", "culottes", "joggers")}
+COTTON_FRACTION = r"(?:(\d+(?:[.,]\d+)?)\s*(?:%|процент(?:а|ов)?)\s*хлоп(?:ок|к\w*)|хлоп(?:ок|к\w*)\s*(\d+(?:[.,]\d+)?)\s*(?:%|процент(?:а|ов)?))"
 NEGATION = re.compile(r"\b(?:без|никаких|нельзя|избегать|не\s+хочу|не\s+нужн\w*|не\s+допуска\w*|не\s+долж(?:ен|на|ны|но)\s+быть|исключить|исключи|не)\s+", re.I)
 PREFERENCE = re.compile(r"\b(?:предпочита\w*|люблю|нрав(?:ится|ятся)|желательно|предпочтительно|по\s+возможности|хотелось\s+бы|лучше\s+бы|в\s+идеале)\b")
 # Strength markers resolve intent. Completeness is checked for every non-soft
@@ -143,7 +144,7 @@ def brands_in(text: str) -> set[str]:
     return {brand for brand in known_brands() if re.search(r"(?<!\w)"+re.escape(brand)+r"(?!\w)",text.casefold())}
 
 
-def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ...], tuple[str, ...], bool]:
+def constraints_from_prompt(prompt: str, ref: str, *, optional_cotton_fraction=False) -> tuple[tuple[Constraint, ...], tuple[str, ...], bool]:
     text = prompt.casefold()
     constraints: list[Constraint] = []
     unresolved: list[str] = []
@@ -230,12 +231,19 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
         role = TYPE_ROLES[types[0]] if len(types) == 1 else None
         if recognize(r"\bплоск\w*\s+подошв\w*"):
             add("heel", "eq", "flat", "shoes", kind=kind)
-        if recognize(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)"):
+        cotton_fraction=recognize(r"\b(?:из\s+)?"+COTTON_FRACTION) if optional_cotton_fraction else None
+        if cotton_fraction:
+            fraction=float((cotton_fraction.group(1) or cotton_fraction.group(2)).replace(",","."))
+            if 0<=fraction<=100:
+                add("material_include", "eq", {"fiber":"cotton","percent":fraction,"part":"main"}, role, kind=kind)
+            else:
+                unresolved.append("MATERIAL_FRACTION_INVALID")
+        elif recognize(r"\b(?:100\s*%\s*хлоп\w*|хлоп\w*\s*100\s*%)"):
             add("material_include", "eq", {"fiber":"cotton","percent":100}, role, kind=kind)
         elif recognize(r"\b(?:с\s+хлопк\w*|содерж\w*\s+хлоп\w*)"):
             add("material_include", "contains", "cotton", role, kind=kind)
         elif recognize(r"\bиз\s+хлопк\w*"):
-            if kind=="HARD":
+            if kind=="HARD" and not optional_cotton_fraction:
                 unresolved.append("MATERIAL_FRACTION_AMBIGUOUS")
             else:
                 add("material_include", "contains", "cotton", role, kind=kind)
@@ -291,14 +299,14 @@ def constraints_from_prompt(prompt: str, ref: str) -> tuple[tuple[Constraint, ..
     return tuple(constraints), tuple(dict.fromkeys(unresolved)), unsupported
 
 
-def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False) -> EffectiveTask:
+def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False, optional_cotton_fraction=False) -> EffectiveTask:
     gender = getattr(generation, "gender", None) or getattr(profile, "gender", None)
     prompt = getattr(generation, "prompt", None) or ""
     generation_id = str(generation.id)
     measurements = {k:getattr(generation,k,None) for k in ("height","weight","chest","waist","hips","shoe_size")}
     input_ref = digest({**measurements, "gender":gender, "prompt":prompt, **{k:getattr(generation,k,None) for k in ("budget","occasion","style","season","city")}})
     prompt_ref = digest(prompt)
-    constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref)
+    constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref,optional_cotton_fraction=optional_cotton_fraction)
     in_office_scope = office_scope_supported(getattr(generation,"occasion",None),prompt)
     unsupported = unsupported or not in_office_scope
     target_line, source = None, "unknown"

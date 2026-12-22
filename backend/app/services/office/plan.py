@@ -8,7 +8,7 @@ from pydantic import ConfigDict, Field, ValidationError
 
 from app.schemas.ai import SearchItem, SearchItems
 from app.services.marketplaces.yandex_gender_registry import mentioned_product_lines
-from app.services.office.context import TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, types_in
+from app.services.office.context import COTTON_FRACTION, TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, types_in
 from app.services.office.contracts import CLEAN_VERSION, TYPE_VERSION, PlanManifest, Slot, blocked, digest
 
 
@@ -107,6 +107,7 @@ def _privacy_issues(text: str, budget_minor=None, *, allow_style=False) -> list[
     if (_CLEANABLE_SERVICE if allow_style else _SERVICE).search(text):
         issues.append("RAW_SERVICE_TOKEN")
     numeric = _PRODUCT_LENGTH.sub("", text)
+    numeric = re.sub(COTTON_FRACTION, "", numeric, flags=re.I)
     numeric = re.sub(r"\b(?:рукав\w*\s+)?[1-4]/[1-4]\b|\b(?:100|[1-9]?\d)(?:[.,]\d+)?\s*%", "", numeric, flags=re.I)
     # Bare numeric values are ambiguous except explicitly allowed product dimensions/ratios.
     if re.search(r"(?<![\w.,])\d+(?:[.,]\d+)?(?![\w.,])", numeric):
@@ -149,7 +150,7 @@ def _constraint_text_present(constraint, item, typ):
         return bool(matches) and not negative and all(float(m.group(1).replace(",","."))==constraint.value for m in matches)
     if isinstance(constraint.value, dict):
         if constraint.value.get("fiber")!="cotton":return False
-        matches,negative=_feature_assertions(text,r"(?:(\d+(?:[.,]\d+)?)\s*%\s*хлоп(?:ок|к\w*)|хлоп(?:ок|к\w*)\s*(\d+(?:[.,]\d+)?)\s*%)")
+        matches,negative=_feature_assertions(text,COTTON_FRACTION)
         return bool(matches) and not negative and all(float((m.group(1) or m.group(2)).replace(",","."))==constraint.value.get("percent") for m in matches)
     pattern = patterns.get((constraint.field, constraint.value))
     return bool(pattern and _asserts(text,pattern))
@@ -228,7 +229,33 @@ class PlanValidation:
                 "diagnostics":list(self.diagnostics)}
 
 
-def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False) -> PlanValidation:
+def apply_requested_cotton_fraction(items, task):
+    adjusted=[]
+    for item in items.items:
+        query=item.search_query
+        if not query.strip():
+            adjusted.append(item)
+            continue
+        for constraint in task.constraints:
+            value=constraint.value
+            if not (constraint.required and constraint.field=="material_include" and constraint.op=="eq" and
+                    isinstance(value,dict) and value.get("fiber")=="cotton" and value.get("part")=="main"):
+                continue
+            if constraint.role and constraint.role!=item.category:continue
+            if not constraint.role and item.category not in {"top","bottom","dress","outerwear"}:continue
+            matches,negative=_feature_assertions(query.casefold(),COTTON_FRACTION)
+            percent=value["percent"]
+            if matches and not negative and all(float((m.group(1) or m.group(2)).replace(",","."))==percent for m in matches):
+                continue
+            query=re.sub(r"(?<!\w)(?:не\s+)?(?:из\s+)?"+COTTON_FRACTION," ",query,flags=re.I)
+            if percent>0:
+                query=re.sub(r"\bбез\s+хлоп(?:ка|к\w*)\b"," ",query,flags=re.I)
+            query=clean_office_query(f"{query} {percent:g}% хлопка")
+        adjusted.append(SearchItem(item_type=item.item_type,category=item.category,search_query=query))
+    return SearchItems(items=adjusted)
+
+
+def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False) -> PlanValidation:
     if task.precheck:
         return PlanValidation("NOT_RUN","NOT_RUN",[],None,None,None,False,task.precheck.reason_code,raw_source)
     try:
@@ -246,6 +273,11 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
         if any(_CLEANABLE_SERVICE.search(i.item_type+" "+i.search_query) for i in parsed.items):
             diagnostics.append("SERVICE_TOKENS_CLEANED")
         raw_privacy=["RAW_PRIVACY"] if any("RAW_PRIVACY" in _privacy_issues(i.item_type+" "+i.search_query,task.budget_minor,allow_style=True) for i in parsed.items) else []
+    if optional_cotton_fraction:
+        enriched=apply_requested_cotton_fraction(candidate,task)
+        if enriched!=candidate:
+            diagnostics.append("USER_COTTON_PERCENT_APPLIED")
+            candidate=enriched
     def blocking_issues(items):
         issues=validate_items(items,task,allow_style=clean_service_tokens)
         if diagnostic_constraint_transfer:
@@ -290,9 +322,9 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
     return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)))
 
 
-def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False):
+def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False):
     raw={"items":[{"item_type":i.item_type,"category":i.category,"search_query":i.search_query} for i in items]}
-    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types)
+    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types,optional_cotton_fraction=optional_cotton_fraction)
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None

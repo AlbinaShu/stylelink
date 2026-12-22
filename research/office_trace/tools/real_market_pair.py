@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -63,6 +63,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     manifest["settings"]["diagnostic_constraint_transfer"] = diagnostic_constraint_transfer
     manifest["settings"]["clean_service_tokens"] = clean_service_tokens
     manifest["settings"]["open_query_types"] = open_query_types
+    manifest["settings"]["optional_cotton_fraction"] = optional_cotton_fraction
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
     if legacy_budget:
@@ -73,6 +74,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         manifest["protocol"] += "; service labels cleaned and style retained"
     if open_query_types:
         manifest["protocol"] += "; query type vocabulary is diagnostic"
+    if optional_cotton_fraction:
+        manifest["protocol"] += "; cotton fraction optional, explicit percentage retained"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -119,7 +122,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             old = resume / "private" / relative
             old_state = stand.read(old / "state.json")
             market = old_state["market"]
-            if entry["scenario"] in scenarios and old_state["plans"].get("replayed_from"):
+            if entry["scenario"] in scenarios and (old_state["plans"].get("replayed_from") or old_state["plans"].get("replanned_after_precheck")):
                 trial=private / relative
                 for name in ("generation.json", "generation_plan.sqlite", "plans.jsonl", "plans_result.json"):
                     shutil.copyfile(old / name, trial / name)
@@ -410,12 +413,13 @@ if __name__ == "__main__":
     parser.add_argument("--diagnostic-constraint-transfer", action="store_true")
     parser.add_argument("--clean-service-tokens", action="store_true")
     parser.add_argument("--open-query-types", action="store_true")
+    parser.add_argument("--optional-cotton-fraction", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:
