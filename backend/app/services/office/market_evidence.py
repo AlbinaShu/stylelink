@@ -71,13 +71,20 @@ def capture_card_facts(document, product):
         fact=Fact(name,value,sku,sku,source,ref,now,CONTRACT_VERSION)
         if fact not in facts:facts.append(fact)
     objects=list(_json_ld(document))
-    matched=[o for o in objects if o.get("@type")=="Product" and str(o.get("sku"))==sku]
+    raw=product.get("raw_data") or {}
+    attrs=list(_specs(document,sku))
+    variants=[v for v in raw.get("variants",[]) if str(v.get("osku_id"))==sku]
+    # Market may serialize a different Product.sku while its Offer.url, the
+    # selected card's article and its variant table identify the requested SKU.
+    article_bound=any(name=="Артикул Маркета" and value==sku for name,value,_ in attrs)
+    matched=[o for o in objects if o.get("@type")=="Product" and (str(o.get("sku"))==sku or (article_bound and variants))]
     offers=[]
     for obj in matched:
         values=obj.get("offers")
         for offer in values if isinstance(values,list) else [values]:
             if not isinstance(offer,dict) or offer.get("@type")!="Offer":continue
-            if urlsplit(offer.get("url") or "").path.rsplit("/",1)[-1]!=sku:continue
+            offer_url=urlsplit(offer.get("url") or "")
+            if offer_url.scheme!="https" or offer_url.hostname!="market.yandex.ru" or offer_url.path.rsplit("/",1)[-1]!=sku:continue
             offers.append(offer)
             add("variant_identity",True,"structured_variant")
             if minor(offer.get("price")) is not None:add("price",offer["price"],"structured_variant")
@@ -97,12 +104,11 @@ def capture_card_facts(document, product):
                 types=types_in(name)
                 if len(types)==1:
                     typ=types[0];add("category",TYPE_ROLES[typ],"structured_card");add("item_type",typ,"structured_card");break
-    raw=product.get("raw_data") or {}
     proof=raw.get("gender_evidence") or {}
     if proof.get("status")=="PASS" and proof.get("line") and proof.get("mapping_version") and any(str(e.get("sku"))==sku for e in proof.get("evidence",[])):
         add("product_line",proof["line"],"structured_card")
         add("policy_filter",True,"policy_log")
-    for name,value,display in _specs(document,sku):
+    for name,value,display in attrs:
         normalized=value.strip().casefold()
         if name=="Бренд":add("brand",value,"structured_card")
         if name=="Цвет товара":
@@ -121,13 +127,12 @@ def capture_card_facts(document, product):
             if normalized in {"1 шт.","1 шт","1 предмет"}:add("unit_contents","single","structured_card")
             elif "комплект" in normalized or "набор" in normalized:add("unit_contents","set","structured_card")
         if name=="Тип" and normalized in {"костюм","комплект"}:add("unit_contents","set","structured_card")
-    attrs=list(_specs(document,sku))
     main={v for n,v,_ in attrs if n=="Состав материала"};lining={v for n,v,_ in attrs if n in {"Материал подкладки","Состав подкладки"}}
     if len(main)<=1 and len(lining)<=1:
         material=_composition(next(iter(main),None),next(iter(lining),None))
         if material:
             add("material_include",material,"structured_card");add("material_exclude",material,"structured_card")
-    matched_sizes=list(dict.fromkeys(str(v["size"]) for v in raw.get("variants",[]) if str(v.get("osku_id"))==sku and v.get("size") is not None))
+    matched_sizes=list(dict.fromkeys(str(v["size"]) for v in variants if v.get("size") is not None))
     if matched_sizes and offers:add("variant_sizes",matched_sizes,"structured_variant")
     return [f.__dict__ for f in facts]
 

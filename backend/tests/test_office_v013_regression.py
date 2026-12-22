@@ -219,6 +219,31 @@ def test_experiment_season_labels_are_localized_in_market_queries(token,translat
     assert 'SEASON_LOCALIZED' in localized.diagnostics
 
 
+@pytest.mark.parametrize('article,variant,offer_host,offer_sku,expected', [
+    ('2000','2000','market.yandex.ru','2000',True),
+    ('1000','2000','market.yandex.ru','2000',False),
+    ('2000','1000','market.yandex.ru','2000',False),
+    ('2000','2000','market.yandex.ru','1000',False),
+    ('2000','2000','example.invalid','2000',False),
+])
+def test_market_offer_url_article_and_variant_bind_different_product_sku(monkeypatch,article,variant,offer_host,offer_sku,expected):
+    from app.services.office import market_evidence
+
+    objects=[{'@type':'Product','sku':'1000','offers':{'@type':'Offer','url':f'https://{offer_host}/card/bryuki/{offer_sku}',
+                                                      'price':1000,'priceCurrency':'RUB','availability':'https://schema.org/InStock'}},
+             {'@type':'BreadcrumbList','itemListElement':[{'item':{'name':'Брюки для взрослых'}}]}]
+    monkeypatch.setattr(market_evidence,'_json_ld',lambda document:iter(objects))
+    monkeypatch.setattr(market_evidence,'_specs',lambda document,sku:iter([('Артикул Маркета',article,'full')]))
+    product={'external_id':'2000','product_url':'https://market.yandex.ru/card/bryuki/2000','price':1000,
+             'raw_data':{'variants':[{'osku_id':variant,'size':'52'}]}}
+    facts={f['field']:f['value'] for f in market_evidence.capture_card_facts('',product)}
+    if expected:
+        assert facts['variant_identity'] is True and facts['category']=='bottom' and facts['item_type']=='trousers'
+        assert facts['price']==1000 and facts['stock'] is True and facts['variant_sizes']==['52']
+    else:
+        assert not {'variant_identity','price','stock','category','variant_sizes'} & facts.keys()
+
+
 @pytest.mark.parametrize('text,percent', [('брюки из 60% хлопка',60),('брюки хлопок 60,5%',60.5),('брюки из 55 процентов хлопка',55),('брюки 100% хлопок',100)])
 def test_experiment_explicit_cotton_fraction_reaches_the_search_query(text,percent):
     t=build_task(generation('офис, '+text),optional_cotton_fraction=True)
