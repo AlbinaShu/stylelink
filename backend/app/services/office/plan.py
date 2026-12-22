@@ -220,13 +220,75 @@ class PlanValidation:
     reason_code: str | None = None
     raw_source: str = "raw_text"
     diagnostics: tuple[str, ...] = ()
+    repair: dict | None = None
 
     def record(self):
         return {"raw_status":self.raw_status,"effective_status":self.effective_status,"issues":self.issues,
                 "parsed_raw":self.parsed_raw,"effective":self.effective.model_dump() if self.effective else None,
                 "manifest":self.manifest.record() if self.manifest else None,"allow_http":self.allow_http,
                 "reason_code":self.reason_code,"raw_source":self.raw_source,"clean_version":CLEAN_VERSION,
-                "diagnostics":list(self.diagnostics)}
+                "diagnostics":list(self.diagnostics),"repair":self.repair}
+
+
+@dataclass(frozen=True)
+class PlanCompletion:
+    original: StrictItems
+    missing_categories: tuple[str, ...]
+    category_corrections: dict[int, str]
+
+
+def missing_plan_categories(raw, task, validation, *, open_query_types=False):
+    if task.precheck or any(issue!="PLAN_STRUCTURE" for issue in validation.issues):
+        return None
+    try:
+        original=StrictItems.model_validate_json(raw) if isinstance(raw,str) else StrictItems.model_validate(raw.model_dump() if hasattr(raw,"model_dump") else raw)
+    except (TypeError,ValueError,ValidationError):
+        return None
+    roles=[item.category for item in original.items]
+    corrections={}
+    if open_query_types:
+        for index,item in enumerate(original.items):
+            types=types_in(item.item_type); query_types=types_in(item.search_query)
+            if len(types)!=1 or len(query_types)!=1 or query_types[0] not in compatible_types(types[0]):continue
+            expected=TYPE_ROLES[types[0]]
+            if expected!=item.category and expected not in roles:
+                corrections[index]=expected
+                roles[index]=expected
+    required_by_user={c.role for c in task.constraints if c.required and c.field=="item_type" and c.op=="eq" and c.role}
+    required={"dress","shoes"} if "dress" in roles or "dress" in required_by_user else {"top","bottom","shoes"}
+    required|=required_by_user
+    if not set(roles).issubset(required|{"outerwear","accessory"}) or ({"dress"}&required and {"top","bottom"}&required):
+        return None
+    missing=tuple(role for role in ("dress","top","bottom","shoes","outerwear","accessory") if role in required and role not in roles)
+    if not missing or len(original.items)+len(missing)>6:
+        return None
+    return PlanCompletion(original,missing,corrections)
+
+
+def merge_completed_plan(completion: PlanCompletion, reply):
+    """Keep every existing search phrase; accept only requested additions/corrections."""
+    additions=[]
+    originals=list(completion.original.items)
+    expected_corrections=dict(completion.category_corrections)
+    original_keys={(item.item_type,item.search_query):index for index,item in enumerate(originals)}
+    if len(original_keys)!=len(originals):return None
+    confirmed=set()
+    for item in reply.items:
+        index=original_keys.get((item.item_type,item.search_query))
+        if index is not None:
+            if index in confirmed:return None
+            expected=expected_corrections.get(index,originals[index].category)
+            if item.category!=expected:return None
+            confirmed.add(index)
+            originals[index]=item
+        elif item.category in completion.missing_categories:
+            additions.append(item)
+        else:
+            return None
+    if not set(expected_corrections).issubset(confirmed):return None
+    if len(additions)!=len(completion.missing_categories) or {i.category for i in additions}!=set(completion.missing_categories):
+        return None
+    return SearchItems(items=originals+additions)
 
 
 def apply_requested_cotton_fraction(items, task):
@@ -328,4 +390,7 @@ def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None
+    previous=(record or {}).get("plan",{})
+    checked.repair=previous.get("repair")
+    checked.diagnostics=tuple(dict.fromkeys((*previous.get("diagnostics",[]),*checked.diagnostics)))
     return checked

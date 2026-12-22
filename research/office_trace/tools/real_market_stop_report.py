@@ -24,12 +24,15 @@ def report(run):
     final_checks = Counter()
     preserved = set((manifest.get("continuation") or {}).get("preserved_completed_trials", []))
     new_plans = set((manifest.get("new_gigachat_plans") or {}).get("trials", []))
+    new_repairs = set((manifest.get("new_gigachat_repairs") or {}).get("trials", []))
     for entry in manifest["execution_order"]:
         scenario, variant = entry["scenario"], entry["variant"]
         trial = private / scenario / variant
         new_attempt = f"{scenario}/{variant}" not in preserved
         if f"{scenario}/{variant}" in new_plans:
             gigachat_calls += sum(e["event"] == "request" and e.get("stage") == "gigachat" for e in events(trial, "plans"))
+        if f"{scenario}/{variant}" in new_repairs:
+            gigachat_calls += sum(e["event"] == "repair_request" and e.get("stage") == "gigachat" for e in events(trial, "plans"))
         if new_attempt:
             ml_calls += sum(e["event"] == "backend_request" and e.get("stage") == "fashionclip" for e in events(trial, "outfits"))
         outfit_result = trial / "outfits_result.json"

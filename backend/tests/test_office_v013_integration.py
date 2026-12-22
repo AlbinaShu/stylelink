@@ -1,5 +1,6 @@
 """Exercise the actual GenerationPipeline opt-in branch without external calls."""
 from contextlib import asynccontextmanager
+import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
@@ -245,6 +246,52 @@ async def test_experiment_uses_open_type_and_cleans_service_labels_before_search
     planner.assert_called_once()
     assert {call.args[0] for call in catalog.search_products.await_args_list}=={"платье зима business style","лодочки без каблука"}
     assert g.office_contract["plan"]["allow_http"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant,jacket_category",[("A","outerwear"),("B","top")])
+async def test_experiment_requests_only_missing_categories_from_gigachat(db,monkeypatch,variant,jacket_category):
+    configure(monkeypatch,db,variant)
+    for flag in ("office_experiment_diagnostic_constraint_transfer","office_experiment_open_query_types","office_experiment_repair_missing_categories"):
+        monkeypatch.setattr(pipeline.settings,flag,True)
+    g=await make_generation(db,prompt="Пиджак, брюки и лоферы; без аксессуаров")
+    await db.refresh(g)
+    jacket=item("пиджак",jacket_category,"пиджак женский деловой")
+    initial=[jacket,item("брюки","bottom"),item("лоферы","shoes")]
+    supplement=[item("рубашка","top","женская рубашка под пиджак")]
+    # The new query itself must name just one type, so use a plain product phrase.
+    supplement[0]["search_query"]="женская офисная рубашка"
+    if jacket_category=="top":supplement.append({**jacket,"category":"outerwear"})
+    def reply(rows):
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({"items":rows},ensure_ascii=False)))]),None
+    service=GigaChatService.__new__(GigaChatService)
+    service.client=SimpleNamespace(chat_parse=Mock(side_effect=[reply(initial),reply(supplement)]))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:service)
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":False,"pages":[],"unknown":0,"rejected":0})
+    with pytest.raises(OfficeBlocked):await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+    assert service.client.chat_parse.call_count==2
+    assert g.office_contract["plan"]["repair"]["status"]=="completed"
+    assert {call.args[0] for call in catalog.search_products.await_args_list}=={"пиджак женский деловой","брюки","лоферы","женская офисная рубашка"}
+    assert {s["category"] for s in g.office_contract["plan"]["manifest"]["slots"]}=={"top","bottom","shoes","outerwear"}
+    with pytest.raises(OfficeBlocked):await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+    assert service.client.chat_parse.call_count==2
+    assert g.office_contract["plan"]["repair"]["status"]=="completed"
+
+
+def test_experiment_does_not_retry_complete_plan_or_rewrite_existing_query(monkeypatch):
+    monkeypatch.setattr(pipeline.settings,"office_experiment_repair_missing_categories",True)
+    service=GigaChatService.__new__(GigaChatService);service.client=SimpleNamespace(chat_parse=Mock())
+    g=generation();t=build_task(g)
+    result=service.complete_office_plan(g,t,"A",{"items":split()})
+    assert result.allow_http
+    service.client.chat_parse.assert_not_called()
+    rows=[item("пиджак","outerwear"),item("брюки","bottom"),item("лоферы","shoes")]
+    revised=[item("блузка","top"),item("брюки","bottom","другие брюки")]
+    service.client.chat_parse.return_value=(SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({"items":revised},ensure_ascii=False)))]),None)
+    result=service.complete_office_plan(g,t,"A",{"items":rows})
+    assert not result.allow_http and result.repair["status"]=="failed"
+    assert result.repair["result_issues"]==["REPAIR_SCOPE_MISMATCH"]
+    service.client.chat_parse.assert_called_once()
 
 
 @pytest.mark.asyncio

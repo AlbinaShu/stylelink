@@ -32,6 +32,20 @@ class RecordedPlan:
                              optional_cotton_fraction=self.settings.get("optional_cotton_fraction", False))
 
 
+def archive_current_plan(trial):
+    original=trial/"original_plan"
+    archive=original
+    if original.exists():
+        history=trial/"plan_history"
+        history.mkdir(exist_ok=True)
+        archive=history/str(len(list(history.iterdir()))+1)
+    archive.mkdir()
+    for name in ("generation.json","generation.sqlite","generation_plan.sqlite","plans.jsonl","plans_result.json"):
+        if (trial/name).exists():
+            (trial/name).rename(archive/name)
+    return archive
+
+
 def replay(run):
     manifest = stand.read(run / "private/manifest.json")
     settings=manifest["settings"]
@@ -60,15 +74,7 @@ def replay(run):
             raise ValueError("Exactly one saved raw model response is required")
         source_sha = stand.sha(source / "plans.jsonl")
         source_run = state["plans"].get("replayed_from") or state["plans"]["reused_from"]
-        archive = original
-        if original.exists():
-            history=trial / "plan_history"
-            history.mkdir(exist_ok=True)
-            archive=history / str(len(list(history.iterdir()))+1)
-        archive.mkdir()
-        for name in ("generation.json", "generation.sqlite", "generation_plan.sqlite", "plans.jsonl", "plans_result.json"):
-            if (trial / name).exists():
-                (trial / name).rename(archive / name)
+        archive_current_plan(trial)
         planner = lambda: RecordedPlan(responses[0], source_run, source_sha, settings)
         with patch.object(requests.sessions.Session, "send", side_effect=AssertionError("Network disabled for plan revalidation")):
             result = asyncio.run(stand.pipeline_stage(trial, entry["variant"], "plans", stand.NoCatalog(), planner=planner))
