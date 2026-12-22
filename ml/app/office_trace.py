@@ -37,7 +37,7 @@ def archive_image(url, data):
         url_hash = hashlib.sha256(url.encode()).hexdigest()
         target = root / "images" / url_hash / f"{digest}.image"
         target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_suffix(f".{uuid4().hex}.tmp")
+        temporary = target.parent / f".{uuid4().hex}.tmp"
         temporary.write_bytes(data)
         temporary.replace(target)
     except OSError:

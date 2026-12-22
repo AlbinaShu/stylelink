@@ -20,9 +20,23 @@ def report(run):
     technical = run / "technical_report"
     private = run / "private"
     rows, pages, http, responses, errors, replays = [], [], [], [], [], []
+    ml_calls, complete_outfits, ml_combinations = 0, 0, 0
+    final_checks = Counter()
+    preserved = set((manifest.get("continuation") or {}).get("preserved_completed_trials", []))
     for entry in manifest["execution_order"]:
         scenario, variant = entry["scenario"], entry["variant"]
         trial = private / scenario / variant
+        new_attempt = f"{scenario}/{variant}" not in preserved
+        if new_attempt:
+            ml_calls += sum(e["event"] == "backend_request" and e.get("stage") == "fashionclip" for e in events(trial, "outfits"))
+        outfit_result = trial / "outfits_result.json"
+        if outfit_result.exists():
+            outcome = stand.read(outfit_result)
+            contract = outcome.get("contract") or {}
+            ml_combinations += len((contract.get("assembler") or {}).get("response", {}).get("outfits", []))
+            final_checks.update(row.get("state", "UNKNOWN") for row in contract.get("final_checks", []))
+            if outcome.get("backend_status") == "completed" and outcome.get("status") == "completed":
+                complete_outfits += len(outcome.get("outfits", []))
         log = events(trial, "market")
         guard_checks = {
             (event.get("source_query_id"), event.get("search_attempt"), str(check["sku"])): check
@@ -30,12 +44,14 @@ def report(run):
             for check in event["checks"]
         }
         requests = {e["http_attempt"]: e for e in log if e["event"] == "http_request"}
-        http.extend(requests.values())
-        errors.extend(e for e in log if e["event"] == "http_error")
+        if new_attempt:
+            http.extend(requests.values())
+            errors.extend(e for e in log if e["event"] == "http_error")
         for replay in (e for e in log if e["event"] == "http_replay"):
             raw = trial / replay["raw_file"]
             assert stand.sha(raw) == replay["sha256"], "Replayed response hash mismatch"
-            replays.append(replay)
+            if new_attempt:
+                replays.append(replay)
             parsed = urlsplit(replay["url"])
             if parsed.path == "/search":
                 filters = []
@@ -49,7 +65,8 @@ def report(run):
         for response in (e for e in log if e["event"] == "http_response"):
             raw = trial / response["raw_file"]
             assert stand.sha(raw) == response["sha256"], "Raw response hash mismatch"
-            responses.append(response)
+            if new_attempt:
+                responses.append(response)
             request = requests[response["http_attempt"]]
             if request["path"] != "/search" or response["status"] != 200:
                 continue
@@ -88,8 +105,9 @@ def report(run):
                "verified_product_line_counts": dict(Counter((r["gender_evidence"] or {}).get("line") for r in rows)),
                "gender_evidence_status_counts": dict(Counter((r["gender_evidence"] or {}).get("status") for r in rows)),
                "exact_variant_identity_count": sum(r["verified_card_facts"].get("variant_identity") == [True] for r in rows),
-               "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": 0,
-               "complete_outfits": 0, "status": "BLOCKED"}
+               "brands": dict(Counter(r["brand"] for r in rows)), "guard_decision_counts": dict(Counter(r["strict_backend_guard"] for r in rows)), "new_gigachat_calls": 0, "new_ml_calls": ml_calls,
+               "ml_combinations": ml_combinations, "final_check_counts": dict(final_checks),
+               "complete_outfits": complete_outfits, "status": "BLOCKED"}
     stand.write(technical / "real_market_partial.json", {"summary": summary, "filter_pages": pages, "products": rows})
     with (technical / "real_market_partial.csv").open("w", encoding="utf-8-sig", newline="") as file:
         writer = csv.writer(file, delimiter=";")
