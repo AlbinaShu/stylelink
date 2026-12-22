@@ -259,7 +259,6 @@ class GigaChatService:
 
     def office_user_context(self, generation, task):
         # The same read-only effective values and builder are used for both arms.
-        from app.services.office.contracts import CONTEXT_VERSION
         from app.services.office.context import localize_season_text
 
         effective = SimpleNamespace(**{k: getattr(generation,k,None) for k in (
@@ -269,7 +268,7 @@ class GigaChatService:
             effective.budget = "без ограничения"
         if settings.office_experiment_localize_season and isinstance(effective.season,str):
             effective.season=localize_season_text(effective.season)
-        wearer = f"\nКонтекст {CONTEXT_VERSION}: пол выше — целевая товарная линия. Носитель: {task.wearer}, исходный пол носителя: {task.wearer_gender or 'не указан'}. Мерки относятся к этому носителю."
+        wearer = f"\nКонтекст {task.context_version}: пол выше — целевая товарная линия. Носитель: {task.wearer}, исходный пол носителя: {task.wearer_gender or 'не указан'}. Мерки относятся к этому носителю."
         return effective,wearer
 
     def office_system_prompt(self, variant: str) -> str:

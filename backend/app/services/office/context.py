@@ -6,7 +6,7 @@ from pathlib import Path
 from app.services.marketplaces.providers import ProviderError
 from app.services.marketplaces.yandex_gender_registry import resolve_gender_target
 from app.services.office.contracts import (
-    CONTEXT_VERSION, Constraint, EffectiveTask, blocked, digest, minor,
+    CONTEXT_VERSION, MODEL_CONTEXT_VERSION, Constraint, EffectiveTask, blocked, digest, minor,
 )
 
 
@@ -308,15 +308,21 @@ def constraints_from_prompt(prompt: str, ref: str, *, optional_cotton_fraction=F
     return tuple(constraints), tuple(dict.fromkeys(unresolved)), unsupported
 
 
-def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False, optional_cotton_fraction=False) -> EffectiveTask:
+def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False, optional_cotton_fraction=False, model_interprets_request=False) -> EffectiveTask:
     gender = getattr(generation, "gender", None) or getattr(profile, "gender", None)
     prompt = getattr(generation, "prompt", None) or ""
     generation_id = str(generation.id)
     measurements = {k:getattr(generation,k,None) for k in ("height","weight","chest","waist","hips","shoe_size")}
     input_ref = digest({**measurements, "gender":gender, "prompt":prompt, **{k:getattr(generation,k,None) for k in ("budget","occasion","style","season","city")}})
     prompt_ref = digest(prompt)
-    constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref,optional_cotton_fraction=optional_cotton_fraction)
-    in_office_scope = office_scope_supported(getattr(generation,"occasion",None),prompt)
+    if model_interprets_request:
+        # Interpret free-form style and purchase intent in GigaChat. Only the
+        # established PR36 wearer/line resolver and structured inputs remain.
+        constraints, unresolved, unsupported = (), (), False
+        in_office_scope = getattr(generation, "occasion", None) in OFFICE_OCCASIONS
+    else:
+        constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref,optional_cotton_fraction=optional_cotton_fraction)
+        in_office_scope = office_scope_supported(getattr(generation,"occasion",None),prompt)
     unsupported = unsupported or not in_office_scope
     target_line, source = None, "unknown"
     wearer = "SELF"
@@ -331,7 +337,7 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False, lega
         except ProviderError as exc:
             outcome = blocked("TARGET_CONFLICT", "precheck", provider_code=str(exc), origin="user")
     amount = minor(getattr(generation, "budget", None))
-    unlimited = bool(re.search(r"\b(?:без\s+ограничени\w*\s+бюджет\w*|бюджет\s+не\s+ограничен)", prompt, re.I))
+    unlimited = not model_interprets_request and bool(re.search(r"\b(?:без\s+ограничени\w*\s+бюджет\w*|бюджет\s+не\s+ограничен)", prompt, re.I))
     budget_state = "KNOWN_LIMIT" if amount is not None and amount > 0 and not unlimited else (
         "CONFIRMED_NO_CEILING" if unlimited and getattr(generation,"budget",None) is None else "MISSING_OR_AMBIGUOUS")
     if unsupported:
@@ -344,11 +350,12 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False, lega
         outcome = blocked("BUDGET_UNKNOWN", "precheck", missing=("budget",), origin="user")
     elif outcome is None and unresolved:
         outcome = blocked("ATTR_UNKNOWN", "precheck", refs=unresolved, origin="user")
-    elif outcome is None and (measurements["chest"] is None or measurements["shoe_size"] is None):
+    elif not model_interprets_request and outcome is None and (measurements["chest"] is None or measurements["shoe_size"] is None):
         outcome = blocked("ATTR_UNKNOWN", "precheck", missing=tuple(k for k in ("chest","shoe_size") if measurements[k] is None), origin="user")
-    elif outcome is None and not any(c.required and c.field=="item_type" and c.op=="eq" and c.role=="dress" for c in constraints) and measurements["waist"] is None and measurements["hips"] is None:
+    elif not model_interprets_request and outcome is None and not any(c.required and c.field=="item_type" and c.op=="eq" and c.role=="dress" for c in constraints) and measurements["waist"] is None and measurements["hips"] is None:
         outcome = blocked("ATTR_UNKNOWN", "precheck", missing=("waist_or_hips",), origin="user")
-    return EffectiveTask(generation_id,input_ref,CONTEXT_VERSION,wearer,gender,digest([generation_id,gender]),
+    context_version = MODEL_CONTEXT_VERSION if model_interprets_request else CONTEXT_VERSION
+    return EffectiveTask(generation_id,input_ref,context_version,wearer,gender,digest([generation_id,gender]),
         digest({**measurements,"gender":gender}),target_line,source,getattr(generation,"occasion",None),getattr(generation,"style",None),
         getattr(generation,"season",None),budget_state,amount if budget_state=="KNOWN_LIMIT" else None,"RUB",prompt_ref,
         constraints,unresolved,"UNSUPPORTED" if unsupported else "OFFICE",outcome)

@@ -9,7 +9,7 @@ from pydantic import ConfigDict, Field, ValidationError
 from app.schemas.ai import SearchItem, SearchItems
 from app.services.marketplaces.yandex_gender_registry import mentioned_product_lines
 from app.services.office.context import COTTON_FRACTION, TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, localize_season_text, types_in
-from app.services.office.contracts import CLEAN_VERSION, TYPE_VERSION, PlanManifest, Slot, blocked, digest
+from app.services.office.contracts import CLEAN_VERSION, TYPE_VERSION, MODEL_CONTEXT_VERSION, PlanManifest, Slot, blocked, digest
 
 
 class StrictItem(SearchItem):
@@ -347,6 +347,10 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
             candidate=localized
     def blocking_issues(items):
         issues=validate_items(items,task,allow_style=clean_service_tokens)
+        if task.context_version == MODEL_CONTEXT_VERSION:
+            semantic_diagnostics = {"QUERY_ALTERNATIVE_UNSUPPORTED", "QUERY_NEGATION_UNRESOLVED", "UNREQUESTED_BRAND"}
+            diagnostics.extend(issue for issue in issues if issue in semantic_diagnostics)
+            issues = [issue for issue in issues if issue not in semantic_diagnostics]
         if diagnostic_constraint_transfer:
             diagnostics.extend(issue for issue in issues if issue.startswith("CONSTRAINT_TRANSFER:"))
             issues=[issue for issue in issues if not issue.startswith("CONSTRAINT_TRANSFER:")]

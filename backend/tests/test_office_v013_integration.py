@@ -28,7 +28,7 @@ def configure(monkeypatch, db, variant="B"):
     async def session():
         yield db
     monkeypatch.setattr(pipeline,"AsyncSessionLocal",session)
-    for key,val in dict(office_v013_enabled=True,office_v013_prompt_variant=variant,catalog_provider="yandex_market",
+    for key,val in dict(office_v013_enabled=True,office_v013_prompt_variant=variant,office_experiment_model_interprets_request=False,catalog_provider="yandex_market",
                         yandex_brand_filter_enabled=True,yandex_size_filter_enabled=True,yandex_gender_filter_enabled=True).items():
         monkeypatch.setattr(pipeline.settings,key,val)
 
@@ -50,6 +50,63 @@ def test_common_prompt_builder_preserves_same_effective_context_and_original_wea
     assert "Пол: male" in a and "исходный пол носителя: female" in b
     assert g.gender=="female" and "G09." in b and SEARCH_ITEMS_SYSTEM_PROMPT in a
     assert "Q02" not in a.split("Данные пользователя:")[1]
+
+
+P1_01_PROMPT = (
+    "Нужен современный спокойный офисный образ smart casual для рабочего дня и встреч. "
+    "Брюки, комфортная посадка в области талии и бёдер, верх, удобная обувь. "
+    "Юбки не рассматриваю. Предпочитаю сдержанную палитру, конкретный цвет не принципиален"
+)
+
+
+@pytest.mark.parametrize("prompt", [
+    P1_01_PROMPT,
+    "Офис, брюки. Юбки не рассматриваю",
+    "Офис, брюки. Юбки не нужны",
+    "Офис, брюки. Юбки исключены",
+    "Офис, брюки, комфортная посадка в области талии и бёдер",
+    "Офис, брюки, верх, удобная обувь",
+    "Офис, брюки, конкретный цвет не принципиален",
+])
+def test_model_interprets_free_form_request(prompt):
+    g = generation(prompt, budget=15000)
+    t = build_task(g, legacy_budget=True, model_interprets_request=True)
+    assert t.precheck is None
+    assert t.constraints == t.unresolved_constraints == ()
+    assert t.target_line == "female" and t.budget_minor == 1500000
+    service = GigaChatService.__new__(GigaChatService)
+    for variant in ("A", "B"):
+        assert prompt in service.build_office_prompt(g, t, variant)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant", ["A", "B"])
+async def test_p1_01_reaches_catalog_with_model_interpretation(db, monkeypatch, variant):
+    configure(monkeypatch, db, variant)
+    monkeypatch.setattr(pipeline.settings, "office_experiment_model_interprets_request", True)
+    monkeypatch.setattr(pipeline.settings, "office_experiment_legacy_budget", True)
+    g = await make_generation(db, prompt=P1_01_PROMPT, budget=15000)
+    items = split()
+    items[1]["search_query"] = "прямые брюки женские с эластичным поясом"
+
+    def generate(row, task, actual_variant):
+        assert row.prompt == P1_01_PROMPT and actual_variant == variant
+        assert not task.constraints and task.precheck is None
+        return validate_plan({"items": items}, task)
+
+    model = Mock(side_effect=generate)
+    monkeypatch.setattr(pipeline, "GigaChatService", lambda: SimpleNamespace(generate_office_plan=model))
+    catalog = SimpleNamespace(search_products=AsyncMock(return_value=[]), last_search_coverage={"complete": False, "unknown": 1})
+    with pytest.raises(OfficeBlocked):
+        await pipeline.GenerationPipeline()._run(g.id, SimpleNamespace(catalog=catalog))
+    model.assert_called_once()
+    calls = catalog.search_products.await_args_list
+    assert {call.kwargs["fallback_category"] for call in calls} == {"top", "bottom", "shoes"}
+    assert all(call.kwargs["target_gender"] == "female" for call in calls)
+    assert {call.kwargs["target_size"] for call in calls} == {"54", "39"}
+    assert any(call.args[0] == items[1]["search_query"] for call in calls)
+    assert g.office_contract["experiment_policy"]["model_interprets_request"] is True
+    assert g.office_contract["task"]["constraints"] == [] or g.office_contract["task"]["constraints"] == ()
 
 
 def test_raw_sdk_parse_exception_not_reconstructed_or_logged():

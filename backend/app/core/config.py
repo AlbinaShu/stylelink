@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     yandex_gender_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_gender_registry.json"
     office_v013_enabled: bool = False
     office_v013_prompt_variant: Literal["A", "B"] = "B"
+    office_experiment_model_interprets_request: bool = True
     office_experiment_allow_unknown_unit_contents: bool = False
     office_experiment_allow_unknown_gender_after_filter: bool = False
     office_experiment_legacy_budget: bool = False
