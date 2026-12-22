@@ -290,7 +290,7 @@ class GigaChatService:
                          sdk_response=response.model_dump(mode="json") if hasattr(response, "model_dump") else None,
                          sdk_parsed=parsed.model_dump(mode="json") if isinstance(parsed, StrictItems) else None)
         if isinstance(raw,str):
-            return validate_plan(raw,task,diagnostic_constraint_transfer=settings.office_experiment_diagnostic_constraint_transfer)
+            return validate_plan(raw,task,diagnostic_constraint_transfer=settings.office_experiment_diagnostic_constraint_transfer,clean_service_tokens=settings.office_experiment_clean_service_tokens,open_query_types=settings.office_experiment_open_query_types)
         if isinstance(parsed,StrictItems):
-            return validate_plan(parsed,task,raw_source="sdk_parsed_only",diagnostic_constraint_transfer=settings.office_experiment_diagnostic_constraint_transfer)
+            return validate_plan(parsed,task,raw_source="sdk_parsed_only",diagnostic_constraint_transfer=settings.office_experiment_diagnostic_constraint_transfer,clean_service_tokens=settings.office_experiment_clean_service_tokens,open_query_types=settings.office_experiment_open_query_types)
         return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID","unavailable")

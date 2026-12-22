@@ -30,6 +30,7 @@ _PRIVACY = re.compile(
 )
 _PRICE = re.compile(r"\b(?:бюджет|стоимость|цена|budget|price)\b|\d\s*(?:₽|руб\w*|р\.|rub|usd|eur|\$|€)|\bдо\s+\d{3,}\b", re.I)
 _SERVICE = re.compile(r"\b(?:style|season|budget|gender|height|weight|category|item_type|search_query)\b|\b(?:wildberries|ozon|яндекс\s*маркет)\b", re.I)
+_CLEANABLE_SERVICE = re.compile(r"\b(?:season|budget|gender|height|weight|category|item_type|search_query)\b|\b(?:wildberries|ozon|яндекс\s*маркет)\b", re.I)
 _DIMENSION = re.compile(r"\b\d+(?:[.,]\d+)?\s*см\b", re.I)
 _PRODUCT_LENGTH = re.compile(r"\b(?:длин\w*|рукав\w*|высот\w*\s+(?:каблук\w*|подошв\w*))\s*[:=]?\s*\d+(?:[.,]\d+)?\s*см\b",re.I)
 _QUERY_NEGATION = re.compile(r"\b(?:не|без|никаки\w*|кроме|исключая|исключить|отсутстви\w*|лиш[её]н\w*|not|no|without)\b")
@@ -92,13 +93,18 @@ def clean_office_query(query: str) -> str:
     return re.sub(r"\s+", " ", query).strip(" ,.;-")
 
 
-def _privacy_issues(text: str, budget_minor=None) -> list[str]:
+def clean_service_labels(text: str) -> str:
+    # Remove only the label and its optional separator; retain the actual search terms.
+    return clean_office_query(re.sub(r"(?:"+_CLEANABLE_SERVICE.pattern+r")\s*[:=]?", " ", text, flags=re.I))
+
+
+def _privacy_issues(text: str, budget_minor=None, *, allow_style=False) -> list[str]:
     issues = []
     if _PRIVACY.search(text) or any(not any(a.start() <= m.start() and a.end() >= m.end() for a in _PRODUCT_LENGTH.finditer(text)) for m in _DIMENSION.finditer(text)):
         issues.append("RAW_PRIVACY")
     if _PRICE.search(text):
         issues.append("RAW_PRICE")
-    if _SERVICE.search(text):
+    if (_CLEANABLE_SERVICE if allow_style else _SERVICE).search(text):
         issues.append("RAW_SERVICE_TOKEN")
     numeric = _PRODUCT_LENGTH.sub("", text)
     numeric = re.sub(r"\b(?:рукав\w*\s+)?[1-4]/[1-4]\b|\b(?:100|[1-9]?\d)(?:[.,]\d+)?\s*%", "", numeric, flags=re.I)
@@ -149,7 +155,7 @@ def _constraint_text_present(constraint, item, typ):
     return bool(pattern and _asserts(text,pattern))
 
 
-def validate_items(items: SearchItems, task) -> list[str]:
+def validate_items(items: SearchItems, task, *, allow_style=False) -> list[str]:
     issues=[]
     roles=[i.category for i in items.items]
     role_set=set(roles)
@@ -163,7 +169,7 @@ def validate_items(items: SearchItems, task) -> list[str]:
             issues.append("BLANK_FIELD")
             continue
         text=item.item_type+" "+item.search_query
-        issues.extend(_privacy_issues(text, task.budget_minor))
+        issues.extend(_privacy_issues(text, task.budget_minor, allow_style=allow_style))
         if _QUERY_ALTERNATIVE.search(text.casefold()):
             issues.append("QUERY_ALTERNATIVE_UNSUPPORTED")
         if _POSTPOSED_OR_UNSCOPED_NEGATION.search(text.casefold()):
@@ -222,7 +228,7 @@ class PlanValidation:
                 "diagnostics":list(self.diagnostics)}
 
 
-def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False) -> PlanValidation:
+def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False) -> PlanValidation:
     if task.precheck:
         return PlanValidation("NOT_RUN","NOT_RUN",[],None,None,None,False,task.precheck.reason_code,raw_source)
     try:
@@ -232,35 +238,61 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
     except (ValueError,TypeError,ValidationError):
         return PlanValidation("FAIL","NOT_RUN",["PARSE_INVALID"],None,None,None,False,"PARSE_INVALID",raw_source)
     diagnostics=[]
+    candidate=parsed
+    raw_privacy=[]
+    if clean_service_tokens:
+        candidate=SearchItems(items=[SearchItem(item_type=clean_service_labels(i.item_type),category=i.category,
+                                                search_query=clean_service_labels(i.search_query)) for i in parsed.items])
+        if any(_CLEANABLE_SERVICE.search(i.item_type+" "+i.search_query) for i in parsed.items):
+            diagnostics.append("SERVICE_TOKENS_CLEANED")
+        raw_privacy=["RAW_PRIVACY"] if any("RAW_PRIVACY" in _privacy_issues(i.item_type+" "+i.search_query,task.budget_minor,allow_style=True) for i in parsed.items) else []
     def blocking_issues(items):
-        issues=validate_items(items,task)
+        issues=validate_items(items,task,allow_style=clean_service_tokens)
         if diagnostic_constraint_transfer:
             diagnostics.extend(issue for issue in issues if issue.startswith("CONSTRAINT_TRANSFER:"))
             issues=[issue for issue in issues if not issue.startswith("CONSTRAINT_TRANSFER:")]
+        if open_query_types:
+            type_diagnostics={"TYPE_CATEGORY_MISMATCH","QUERY_TYPE_NOT_AFFIRMED","DUPLICATE_TYPE"}
+            diagnostics.extend(issue for issue in issues if issue in type_diagnostics)
+            issues=[issue for issue in issues if issue not in type_diagnostics]
         return issues
-    issues=blocking_issues(parsed)
+    issues=list(dict.fromkeys(raw_privacy+blocking_issues(candidate)))
     if issues:
         # A failing raw object may contain personal data; keep only role/count metadata.
         summary={"items":[{"category":i.category} for i in parsed.items],"redacted":True}
         return PlanValidation("FAIL","NOT_RUN",issues,summary,None,None,False,
                               "TARGET_TEXT_CONFLICT" if "TARGET_TEXT_CONFLICT" in issues else "PLAN_INVALID",raw_source,tuple(dict.fromkeys(diagnostics)))
-    cleaned=SearchItems(items=[SearchItem(item_type=i.item_type.strip(),category=i.category,search_query=cleaner(i.search_query)) for i in parsed.items])
-    equivalent=all(clean_office_query(a.search_query).casefold()==clean_office_query(b.search_query).casefold() for a,b in zip(parsed.items,cleaned.items))
+    cleaned=SearchItems(items=[SearchItem(item_type=i.item_type.strip(),category=i.category,search_query=cleaner(i.search_query)) for i in candidate.items])
+    equivalent=all(clean_office_query(a.search_query).casefold()==clean_office_query(b.search_query).casefold() for a,b in zip(candidate.items,cleaned.items))
     issues=blocking_issues(cleaned)
     if not equivalent or issues:
         return PlanValidation("PASS","FAIL",[*([] if equivalent else ["CLEAN_SEMANTIC_LOSS"]),*issues],parsed.model_dump(),None,None,False,
                               "CLEAN_SEMANTIC_LOSS" if not equivalent else "PLAN_INVALID",raw_source,tuple(dict.fromkeys(diagnostics)))
-    slots=tuple(Slot(i.category,i.category,types_in(i.item_type)[0],compatible_types(types_in(i.item_type)[0]),i.search_query,
-                     tuple(c.id for c in task.constraints if not c.role or c.role==i.category)) for i in cleaned.items)
+    slots=[]
+    for i in cleaned.items:
+        types=types_in(i.item_type)
+        query_types=types_in(i.search_query)
+        recognized=(len(types)==1 and len(query_types)==1 and TYPE_ROLES[types[0]]==i.category and
+                    query_types[0] in compatible_types(types[0]) and _type_asserted(i.item_type,types[0]) and
+                    _type_asserted(i.search_query,query_types[0]))
+        if open_query_types and not recognized:
+            proposed_type=i.item_type
+            allowed_types=tuple(typ for typ,role in TYPE_ROLES.items() if role==i.category)
+        else:
+            proposed_type=types[0]
+            allowed_types=compatible_types(proposed_type)
+        slots.append(Slot(i.category,i.category,proposed_type,allowed_types,i.search_query,
+                          tuple(c.id for c in task.constraints if not c.role or c.role==i.category)))
+    slots=tuple(slots)
     plan_id=digest([task.task_id,TYPE_VERSION,CLEAN_VERSION,[s.__dict__ for s in slots]])
     manifest=PlanManifest(plan_id,task.generation_id,task.task_id,task.context_version,CLEAN_VERSION,TYPE_VERSION,
                           "dress" if "dress" in {s.category for s in slots} else "split",slots)
     return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)))
 
 
-def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False):
+def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False):
     raw={"items":[{"item_type":i.item_type,"category":i.category,"search_query":i.search_query} for i in items]}
-    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer)
+    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types)
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None

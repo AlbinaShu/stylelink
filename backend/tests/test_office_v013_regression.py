@@ -11,7 +11,7 @@ from uuid import uuid5, NAMESPACE_URL
 
 import pytest
 
-from app.services.office.context import build_task
+from app.services.office.context import build_task, TYPE_ROLES
 from app.services.office.contracts import Constraint, blocked, CONTEXT_VERSION, CLEAN_VERSION, GUARD_VERSION
 from app.services.office.plan import validate_plan
 from app.services.office.guard import (Candidate, Fact, ExpectedGate, GateResult, Evidence, Coverage, FinalCheck,
@@ -154,6 +154,46 @@ def test_experiment_missing_constraint_in_query_is_diagnostic():
 def test_experiment_original_budget_allows_missing_limit():
     assert task(budget=None).precheck.reason_code=='BUDGET_UNKNOWN'
     assert build_task(generation(budget=None),legacy_budget=True).precheck is None
+
+
+@pytest.mark.parametrize('query,expected,allowed', [
+    ('деловое платье зима business style','деловое платье зима business style',True),
+    ('деловое платье season: зима business style Ozon','деловое платье зима business style',True),
+    ('деловое платье height 168 business style',None,False),
+    ('деловое платье budget 12000',None,False),
+])
+def test_experiment_service_label_cleanup(query, expected, allowed):
+    t=task('платье, обувь без каблука')
+    rows=[item('платье','dress',query),item('туфли без каблука','shoes')]
+    result=validate_plan({'items':rows},t,clean_service_tokens=True)
+    assert result.allow_http is allowed
+    if allowed:
+        assert result.effective.items[0].search_query==expected
+
+
+@pytest.mark.parametrize('rows,role', [
+    ([item('деловое платье','dress'),item('лодочки без каблука','shoes')],'shoes'),
+    ([item('пиджак','top'),item('брюки','bottom'),item('лоферы','shoes')],'top'),
+    ([item('рубашка','top'),item('джинсовые брюки','bottom'),item('лоферы','shoes')],'bottom'),
+])
+def test_experiment_query_type_mismatch_is_advisory(rows,role):
+    t=task();strict=validate_plan({'items':rows},t)
+    assert not strict.allow_http and 'TYPE_CATEGORY_MISMATCH' in strict.issues
+    result=validate_plan({'items':rows},t,open_query_types=True,diagnostic_constraint_transfer=True)
+    assert result.allow_http and 'TYPE_CATEGORY_MISMATCH' in result.diagnostics
+    slot=next(s for s in result.manifest.slots if s.role_id==role)
+    assert slot.source_query==next(i['search_query'] for i in rows if i['category']==role)
+    assert slot.compatible_types and all(TYPE_ROLES[typ]==role for typ in slot.compatible_types)
+
+
+def test_experiment_search_advice_does_not_omit_required_role_in_final_outfit():
+    t=task('офис, обязательно жакет')
+    validation=validate_plan({'items':split()},t,diagnostic_constraint_transfer=True)
+    assert validation.allow_http
+    p=validation.manifest;cs=[candidate(s,i) for i,s in enumerate(p.slots,1)]
+    result=check_final(t,p,{c.product_uuid:c for c in cs},t.generation_id,
+                       [{'product_id':c.product_uuid,'category':c.category} for c in cs])
+    assert result.state=='INVALID' and result.reason_code=='ROLE_MISSING'
 def get_history(s,v):return next(r for r in HISTORY['records'] if r['scenario']==s and r['version']==v)
 def history(s,v):
     r=get_history(s,v);return {'raw_issues':len(r['raw_actual']),'clean_issues':len(r['clean_actual']),'replay':r['status'],'query':r['query_status']}

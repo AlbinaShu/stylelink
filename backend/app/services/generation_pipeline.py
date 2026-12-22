@@ -332,7 +332,7 @@ class GenerationPipeline:
                         saved_manifest = saved_record.get("plan", {}).get("manifest") or {}
                         order = {slot["category"]: index for index, slot in enumerate(saved_manifest.get("slots", []))}
                         search_items.sort(key=lambda row: order.get(row.category, len(order)))
-                        validation = check_persisted_plan(office.task, search_items, saved_record, diagnostic_constraint_transfer=office.diagnostic_constraint_transfer)
+                        validation = check_persisted_plan(office.task, search_items, saved_record, diagnostic_constraint_transfer=office.diagnostic_constraint_transfer, clean_service_tokens=office.clean_service_tokens, open_query_types=office.open_query_types)
                         if validation is None or saved_record.get("prompt_variant") != office.variant:
                             office.ledger["previous_plan_ref"] = saved_manifest.get("plan_id")
                             office.stop(blocked("PLAN_INVALID", "plan", refs=("stale_persisted_plan",)))

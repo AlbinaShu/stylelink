@@ -229,6 +229,25 @@ async def test_r37_required_feature_in_label_only_blocks_actual_catalog(db,monke
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_experiment_uses_open_type_and_cleans_service_labels_before_search(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_diagnostic_constraint_transfer",True)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_clean_service_tokens",True)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_open_query_types",True)
+    g=await make_generation(db,prompt="офис, платье, обувь без каблука")
+    rows=[item("платье","dress","платье season: зима business style"),item("лодочки без каблука","shoes")]
+    planner=Mock(side_effect=lambda g,t,v:validate_plan({"items":rows},t,diagnostic_constraint_transfer=True,clean_service_tokens=True,open_query_types=True))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_office_plan=planner))
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":False,"pages":[],"unknown":0,"rejected":0})
+    with pytest.raises(OfficeBlocked):
+        await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
+    planner.assert_called_once()
+    assert {call.args[0] for call in catalog.search_products.await_args_list}=={"платье зима business style","лодочки без каблука"}
+    assert g.office_contract["plan"]["allow_http"] is True
+
+
+@pytest.mark.asyncio
 async def test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path(db,monkeypatch):
     configure(monkeypatch,db)
     monkeypatch.setattr(pipeline.settings,"office_v013_enabled",False)

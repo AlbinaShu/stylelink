@@ -370,6 +370,8 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
     selected=[submitted[i] for i in ids]
     roles=[c.role for c in selected]
     expected={s.role_id for s in plan.slots}
+    required_roles={c.role for c in task.constraints if c.required and c.field=="item_type" and c.op=="eq" and c.role}
+    if not required_roles.issubset(roles):return invalid("ROLE_MISSING",missing_role=True)
     if set(roles)!=expected or len(roles)!=len(expected):return invalid("ROLE_MISSING" if set(roles)<expected else "PLAN_CONFORMANCE_FAIL",missing_role=True)
     if len({c.sku for c in selected})!=len(selected) or len({c.variant for c in selected})!=len(selected) or any(c.variant is None for c in selected):return invalid("PLAN_CONFORMANCE_FAIL")
     if current is not None and any(i not in current or submitted[i].fingerprint!=current[i].fingerprint for i in ids):return invalid("STALE_VARIANT_OR_PRICE",stale=True)
