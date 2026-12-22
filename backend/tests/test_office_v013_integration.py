@@ -318,6 +318,23 @@ def test_completion_prompt_keeps_full_user_context_and_color_prohibition():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("variant",["A","B"])
+async def test_experiment_localizes_season_in_model_context_and_market_request(db,monkeypatch,variant):
+    configure(monkeypatch,db,variant)
+    monkeypatch.setattr(pipeline.settings,"office_experiment_localize_season",True)
+    g=await make_generation(db)
+    service=GigaChatService.__new__(GigaChatService)
+    rows=split();rows[0]["search_query"]="рубашка женская spring-autumn casual"
+    service.client=SimpleNamespace(chat_parse=Mock(return_value=(SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({"items":rows},ensure_ascii=False)))]),None)))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:service)
+    catalog=SimpleNamespace(search_products=AsyncMock(return_value=[]),last_search_coverage={"complete":False,"pages":[],"unknown":0,"rejected":0})
+    with pytest.raises(OfficeBlocked):await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog,reviews=NoReviews()))
+    assert "Сезон: весна-осень" in service.client.chat_parse.call_args.args[0]
+    assert g.season=="spring-autumn"
+    assert any(call.args[0]=="рубашка женская весна-осень casual" for call in catalog.search_products.await_args_list)
+
+
+@pytest.mark.asyncio
 async def test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path(db,monkeypatch):
     configure(monkeypatch,db)
     monkeypatch.setattr(pipeline.settings,"office_v013_enabled",False)

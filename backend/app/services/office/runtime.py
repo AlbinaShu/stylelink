@@ -32,12 +32,13 @@ class OfficeRuntime:
         self.open_query_types=settings.office_experiment_open_query_types
         self.optional_cotton_fraction=settings.office_experiment_optional_cotton_fraction
         self.repair_missing_categories=settings.office_experiment_repair_missing_categories
+        self.localize_season=settings.office_experiment_localize_season
         self.task=build_task(generation,profile,legacy_budget=self.legacy_budget,optional_cotton_fraction=self.optional_cotton_fraction)
         self.variant=settings.office_v013_prompt_variant
         self.allow_unknown_unit_contents=settings.office_experiment_allow_unknown_unit_contents
         self.plan=None
         self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
-        self.ledger["experiment_policy"]={"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories}
+        self.ledger["experiment_policy"]={"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season}
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()

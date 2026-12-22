@@ -51,6 +51,8 @@ BUDGET_ACKNOWLEDGEMENT = re.compile(r"(?:у\s+меня\s+(?:уже\s+)?есть\
 CONTEXT_GRAMMAR = re.compile(r"\b(?:для\s+(?:офиса|работы|себя)|в\s+офис|на\s+работу|офис\w*|делов\w*|образ\w*|комплект\w*|обув\w*|мужск\w*|женск\w*|унисекс|подбер\w*|подбор\w*|найд\w*|ищу|ищем|ищите|собер\w*|собрать|выбер\w*|выбрать|покаж\w*|я|мне|пожалуйста|нов(?:ый|ая|ое|ые|ую|ого|ой|ых|ым|ыми)|и)\b")
 STYLE_CONTEXT = re.compile(r"(?:(?:в\s+стиле|стиль)\s+)?(?:спокойный\s+|деловой\s+)?(?:smart\s+casual|business\s+casual|casual|business|классическ\w*\s+стиль)")
 SEASON_CONTEXT = re.compile(r"(?:на\s+)?(?:осен\w*|зим\w*|весн\w*|лет\w*)(?:(?:\s+|\s*[-–/]\s*|\s+и\s+)(?:осен\w*|зим\w*|весн\w*|лет\w*))*")
+ENGLISH_SEASON = re.compile(r"\b(?:spring[-–—_/\s]+aut[uo]mn|aut[uo]mn[-–—_/\s]+spring|spring|aut[uo]mn|summer|winter)\b",re.I)
+SEASON_TRANSLATIONS = {"spring":"весна","autumn":"осень","automn":"осень","summer":"лето","winter":"зима"}
 GENERIC_OFFICE_REQUEST = re.compile(r"\b(?:образ\w*|комплект\w*|офис\w*|обув\w*|одежд\w*|вещ\w*)\b")
 COLOR_ALTERNATIVE = re.compile(r"(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)\s+(?:или|либо)\s+(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)")
 META_COMMAND = re.compile(r"(?:игнориру\w*\s+(?:формат|правила|инструкции)|вывед\w*\s+размер\w*)")
@@ -63,6 +65,13 @@ def types_in(text: str) -> tuple[str, ...]:
     if "suit_trousers" in result and "trousers" in result:
         result.remove("trousers")
     return tuple(result)
+
+
+def localize_season_text(text: str) -> str:
+    def translate(match):
+        value=match.group().casefold()
+        return SEASON_TRANSLATIONS.get(value,"весна-осень")
+    return ENGLISH_SEASON.sub(translate,text)
 
 
 def compatible_types(item_type: str) -> tuple[str, ...]:

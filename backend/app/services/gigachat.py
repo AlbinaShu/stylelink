@@ -260,12 +260,15 @@ class GigaChatService:
     def office_user_context(self, generation, task):
         # The same read-only effective values and builder are used for both arms.
         from app.services.office.contracts import CONTEXT_VERSION
+        from app.services.office.context import localize_season_text
 
         effective = SimpleNamespace(**{k: getattr(generation,k,None) for k in (
             "occasion","style","season","budget","height","weight","chest","waist","hips","prompt"
         )}, gender=task.target_line)
         if task.budget_state == "CONFIRMED_NO_CEILING":
             effective.budget = "без ограничения"
+        if settings.office_experiment_localize_season and isinstance(effective.season,str):
+            effective.season=localize_season_text(effective.season)
         wearer = f"\nКонтекст {CONTEXT_VERSION}: пол выше — целевая товарная линия. Носитель: {task.wearer}, исходный пол носителя: {task.wearer_gender or 'не указан'}. Мерки относятся к этому носителю."
         return effective,wearer
 
@@ -355,7 +358,8 @@ class GigaChatService:
         options={"diagnostic_constraint_transfer":settings.office_experiment_diagnostic_constraint_transfer,
                  "clean_service_tokens":settings.office_experiment_clean_service_tokens,
                  "open_query_types":settings.office_experiment_open_query_types,
-                 "optional_cotton_fraction":settings.office_experiment_optional_cotton_fraction}
+                 "optional_cotton_fraction":settings.office_experiment_optional_cotton_fraction,
+                 "localize_season":settings.office_experiment_localize_season}
         initial=validate_plan(raw,task,raw_source=raw_source,**options)
         if not settings.office_experiment_repair_missing_categories:
             return initial

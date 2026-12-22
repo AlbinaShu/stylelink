@@ -39,7 +39,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False):
     old_manifest = stand.read(source / "private/manifest.json")
     stand.initialize(run)
     private = run / "private"
@@ -65,6 +65,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     manifest["settings"]["open_query_types"] = open_query_types
     manifest["settings"]["optional_cotton_fraction"] = optional_cotton_fraction
     manifest["settings"]["repair_missing_categories"] = repair_missing_categories
+    manifest["settings"]["localize_season"] = localize_season
     if allow_unknown_unit_contents:
         manifest["protocol"] = "actual Yandex Market pair; office-v0.1.3 experimental common guard permitting absent unit contents"
     if legacy_budget:
@@ -79,6 +80,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         manifest["protocol"] += "; cotton fraction optional, explicit percentage retained"
     if repair_missing_categories:
         manifest["protocol"] += "; one GigaChat completion call for missing categories"
+    if localize_season:
+        manifest["protocol"] += "; seasons localized to Russian before search"
     manifest["source_plans"] = {"run": source.name, "manifest_sha256": stand.sha(source / "private/manifest.json"), "trials": {}}
     for entry in manifest["execution_order"]:
         relative = Path(entry["scenario"]) / entry["variant"]
@@ -418,12 +421,13 @@ if __name__ == "__main__":
     parser.add_argument("--open-query-types", action="store_true")
     parser.add_argument("--optional-cotton-fraction", action="store_true")
     parser.add_argument("--repair-missing-categories", action="store_true")
+    parser.add_argument("--localize-season", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:

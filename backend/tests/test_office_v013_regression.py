@@ -208,6 +208,17 @@ def test_experiment_cotton_without_percentage_is_a_searchable_requirement():
     assert result.allow_http and result.effective.items[1].search_query=='брюки хлопок'
 
 
+@pytest.mark.parametrize('token,translated', [('spring-autumn','весна-осень'),('spring-automn','весна-осень'),('summer','лето'),('winter','зима'),('spring','весна'),('autumn','осень')])
+def test_experiment_season_labels_are_localized_in_market_queries(token,translated):
+    t=task();rows=split();rows[0]['search_query']=f'рубашка женская {token} smart casual'
+    raw=validate_plan({'items':rows},t)
+    localized=validate_plan({'items':rows},t,localize_season=True)
+    assert localized.allow_http and raw.allow_http
+    assert localized.effective.items[0].search_query==f'рубашка женская {translated} smart casual'
+    assert localized.parsed_raw['items'][0]['search_query']==rows[0]['search_query']
+    assert 'SEASON_LOCALIZED' in localized.diagnostics
+
+
 @pytest.mark.parametrize('text,percent', [('брюки из 60% хлопка',60),('брюки хлопок 60,5%',60.5),('брюки из 55 процентов хлопка',55),('брюки 100% хлопок',100)])
 def test_experiment_explicit_cotton_fraction_reaches_the_search_query(text,percent):
     t=build_task(generation('офис, '+text),optional_cotton_fraction=True)

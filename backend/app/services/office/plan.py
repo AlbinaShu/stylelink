@@ -8,7 +8,7 @@ from pydantic import ConfigDict, Field, ValidationError
 
 from app.schemas.ai import SearchItem, SearchItems
 from app.services.marketplaces.yandex_gender_registry import mentioned_product_lines
-from app.services.office.context import COTTON_FRACTION, TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, types_in
+from app.services.office.context import COTTON_FRACTION, TYPE_PATTERNS, TYPE_ROLES, brands_in, compatible_types, localize_season_text, types_in
 from app.services.office.contracts import CLEAN_VERSION, TYPE_VERSION, PlanManifest, Slot, blocked, digest
 
 
@@ -317,7 +317,7 @@ def apply_requested_cotton_fraction(items, task):
     return SearchItems(items=adjusted)
 
 
-def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False) -> PlanValidation:
+def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False) -> PlanValidation:
     if task.precheck:
         return PlanValidation("NOT_RUN","NOT_RUN",[],None,None,None,False,task.precheck.reason_code,raw_source)
     try:
@@ -340,6 +340,11 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
         if enriched!=candidate:
             diagnostics.append("USER_COTTON_PERCENT_APPLIED")
             candidate=enriched
+    if localize_season:
+        localized=SearchItems(items=[SearchItem(item_type=i.item_type,category=i.category,search_query=localize_season_text(i.search_query)) for i in candidate.items])
+        if localized!=candidate:
+            diagnostics.append("SEASON_LOCALIZED")
+            candidate=localized
     def blocking_issues(items):
         issues=validate_items(items,task,allow_style=clean_service_tokens)
         if diagnostic_constraint_transfer:
@@ -384,9 +389,9 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
     return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)))
 
 
-def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False):
+def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False):
     raw={"items":[{"item_type":i.item_type,"category":i.category,"search_query":i.search_query} for i in items]}
-    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types,optional_cotton_fraction=optional_cotton_fraction)
+    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types,optional_cotton_fraction=optional_cotton_fraction,localize_season=localize_season)
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None
