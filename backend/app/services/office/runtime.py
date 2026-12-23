@@ -42,14 +42,18 @@ class OfficeRuntime:
         self.allow_unknown_gender_after_filter=settings.office_experiment_allow_unknown_gender_after_filter
         self.plan=None
         self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
-        self.ledger["experiment_policy"]={"model_interprets_request":self.model_interprets_request,"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"allow_unknown_gender_after_filter":self.allow_unknown_gender_after_filter,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season,"localize_style":self.localize_style}
+        self.ledger["experiment_policy"]={"model_interprets_request":self.model_interprets_request,"brand_filter_enabled":settings.yandex_brand_filter_enabled,"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"allow_unknown_gender_after_filter":self.allow_unknown_gender_after_filter,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season,"localize_style":self.localize_style}
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()
         self.snapshots={}
         self.submitted={}
         self.precheck=self.task.precheck
-        if self.precheck is None and (settings.catalog_provider!="yandex_market" or not all((settings.yandex_brand_filter_enabled,settings.yandex_size_filter_enabled,settings.yandex_gender_filter_enabled))):
+        catalog_ready = (settings.catalog_provider == "yandex_market"
+                         and settings.yandex_size_filter_enabled and settings.yandex_gender_filter_enabled)
+        if not self.model_interprets_request:
+            catalog_ready = catalog_ready and settings.yandex_brand_filter_enabled
+        if self.precheck is None and not catalog_ready:
             self.precheck=blocked("INTEGRATION_BLOCKED","precheck",refs=("common_catalog_configuration",))
 
     def save(self):

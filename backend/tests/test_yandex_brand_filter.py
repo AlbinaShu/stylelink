@@ -168,6 +168,31 @@ async def test_contextual_provider_sends_and_enforces_same_pool(occasion, style,
 
 
 @pytest.mark.asyncio
+async def test_disabled_brand_filter_retains_unlisted_products_and_other_filters():
+    from app.core.config import settings
+    from app.services.marketplaces.providers import ProviderRegistry
+    from test_yandex_gender_filter import search_page, card
+
+    config = settings.model_copy(update={"catalog_provider": "yandex_market", "reviews_provider": "none",
+        "yandex_brand_filter_enabled": False, "yandex_context_brand_filter_enabled": True,
+        "yandex_gender_filter_enabled": True, "yandex_size_filter_enabled": True,
+        "office_v013_enabled": True})
+    async with ProviderRegistry(config, occasion="office", style="casual") as providers:
+        market = providers.catalog
+        market._get_html = AsyncMock(side_effect=[
+            search_page(1, [1, 2], ["14805993", "14805994"], total=2, has_next=False),
+            product_html(1, "Unlisted test brand") + card(1, "женский"),
+            product_html(2, None) + card(2, "женский"),
+        ])
+        results = await market.search_products("брюки", fallback_category="bottom", target_gender="female",
+                                               target_size="54", price_from=1000, price_to=5000)
+        assert [product["external_id"] for product in results] == [1, 2]
+        params = market._get_html.await_args_list[0].kwargs["params"]
+        assert params["glfilter"] == ["73979747:83727992,83728006,83728010", "14805991:14805993,14805994"]
+        assert params["pricefrom"] == "1000" and params["priceto"] == "5000"
+
+
+@pytest.mark.asyncio
 async def test_search_sends_entire_verified_registry_in_one_request():
     path = Path(__file__).resolve().parents[1] / "app" / "data" / "brand_registry.json"
     allowlist = load_yandex_brand_allowlist(path)

@@ -97,7 +97,7 @@ def initialize(run, *, localize_style=True):
         "system_prompt_sha256": {variant: hashlib.sha256(prompt.encode()).hexdigest() for variant, prompt in prompts.items()},
         "settings": {"catalog": "yandex_market", "region": 35, "brand_pool_sha": POOL_SHA, "brand_size_gender_filters": True,
                      "interval_min": 5, "interval_max": 10, "search_limit": 20, "page_limit": 3, "outfit_count": 3,
-                     "context_brand_filter": False,
+                     "brand_filter": True, "context_brand_filter": False,
                      "model_interprets_request": False,
                      "allow_unknown_unit_contents": False,
                      "allow_unknown_gender_after_filter": False,
@@ -124,7 +124,7 @@ def configure(manifest):
                        "JWT_SECRET": "local-office-trace", "SMTP_USER": "", "SMTP_PASSWORD": "", "SMTP_FROM": "local@example.invalid",
                        "GIGACHAT_CREDENTIALS": os.getenv("OFFICE_AB_GIGACHAT_CREDENTIALS", "unused-local"),
                        "GIGACHAT_MODEL": manifest["model"] or "unused-local", "CATALOG_PROVIDER": "yandex_market",
-                       "OFFICE_V013_ENABLED": "true", "YANDEX_BRAND_FILTER_ENABLED": "true", "YANDEX_SIZE_FILTER_ENABLED": "true",
+                       "OFFICE_V013_ENABLED": "true", "YANDEX_BRAND_FILTER_ENABLED": str(settings.get("brand_filter", True)).lower(), "YANDEX_SIZE_FILTER_ENABLED": "true",
                        "YANDEX_CONTEXT_BRAND_FILTER_ENABLED": str(settings.get("context_brand_filter", False)).lower(),
                        "OFFICE_EXPERIMENT_MODEL_INTERPRETS_REQUEST": str(settings.get("model_interprets_request", False)).lower(),
                        "OFFICE_EXPERIMENT_ALLOW_UNKNOWN_UNIT_CONTENTS": str(settings.get("allow_unknown_unit_contents", False)).lower(),
@@ -237,7 +237,7 @@ class MarketBudget:
 
 
 class LiveCatalog:
-    def __init__(self, trial, interval_min=5, interval_max=10, allow_unknown_gender_after_filter=False):
+    def __init__(self, trial, interval_min=5, interval_max=10, allow_unknown_gender_after_filter=False, brand_filter=True):
         from app.services.marketplaces.yandex_market import YandexMarketMarketplace
         from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
         from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
@@ -253,7 +253,7 @@ class LiveCatalog:
             brands = {row["label"]: row["id"] for row in rows}
             if any(registry.get(label) != ident for label, ident in brands.items()):
                 raise ValueError("Frozen H0 pool differs from current registry")
-            self.markets[name] = YandexMarketMarketplace(allowed_brands=brands,
+            self.markets[name] = YandexMarketMarketplace(allowed_brands=brands if brand_filter else None,
                 size_registry=load_yandex_size_registry(data / "yandex_size_registry.json"),
                 gender_registry=load_yandex_gender_registry(data / "yandex_gender_registry.json"),
                 office_contract_enabled=True, allow_unknown_gender_after_filter=allow_unknown_gender_after_filter, min_request_interval_seconds=interval_min, max_request_interval_seconds=interval_max,
@@ -441,7 +441,7 @@ def run_stage(run, stage, max_http):
             elif stage == "market":
                 budget.trial = trial
                 with patch.object(requests.sessions.Session, "send", budget.intercept(requests.sessions.Session.send)):
-                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial, interval_min, interval_max, manifest["settings"].get("allow_unknown_gender_after_filter", False))))
+                    result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, LiveCatalog(trial, interval_min, interval_max, manifest["settings"].get("allow_unknown_gender_after_filter", False), manifest["settings"].get("brand_filter", True))))
             else:
                 result = asyncio.run(pipeline_stage(trial, entry["variant"], stage, ReplayCatalog(read(trial / "market_calls.json"))))
             state[stage] = {"status": result["status"], "error_type": result["error_type"], "finished_at": now()}

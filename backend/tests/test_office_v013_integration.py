@@ -81,10 +81,12 @@ def test_model_interprets_free_form_request(prompt):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("variant", ["A", "B"])
-async def test_p1_01_reaches_catalog_with_model_interpretation(db, monkeypatch, variant):
+@pytest.mark.parametrize("brand_filter", [True, False])
+async def test_p1_01_reaches_catalog_with_model_interpretation(db, monkeypatch, variant, brand_filter):
     configure(monkeypatch, db, variant)
     monkeypatch.setattr(pipeline.settings, "office_experiment_model_interprets_request", True)
     monkeypatch.setattr(pipeline.settings, "office_experiment_legacy_budget", True)
+    monkeypatch.setattr(pipeline.settings, "yandex_brand_filter_enabled", brand_filter)
     g = await make_generation(db, prompt=P1_01_PROMPT, budget=15000)
     items = split()
     items[1]["search_query"] = "прямые брюки женские с эластичным поясом"
@@ -106,6 +108,7 @@ async def test_p1_01_reaches_catalog_with_model_interpretation(db, monkeypatch, 
     assert {call.kwargs["target_size"] for call in calls} == {"54", "39"}
     assert any(call.args[0] == items[1]["search_query"] for call in calls)
     assert g.office_contract["experiment_policy"]["model_interprets_request"] is True
+    assert g.office_contract["experiment_policy"]["brand_filter_enabled"] is brand_filter
     assert g.office_contract["task"]["constraints"] == [] or g.office_contract["task"]["constraints"] == ()
 
 

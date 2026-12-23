@@ -45,6 +45,7 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
     private = run / "private"
     manifest = stand.read(private / "manifest.json")
     manifest["model"] = old_manifest["model"]
+    manifest["settings"]["brand_filter"] = old_manifest["settings"].get("brand_filter", True)
     manifest["pairwise_tool_sha256"] = pairwise_tool_hashes()
     manifest["protocol"] = "actual Yandex Market O01 pair; reuse identical GigaChat plans; office-v0.1.3 common strict Backend"
     manifest["settings"]["http_budget"] = "no added ceiling; normal Backend search/page/retry limits; stop on access challenge"
@@ -114,6 +115,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
             raise ValueError("A changed unit-contents policy requires a new paired run")
         if prior["settings"].get("localize_style", False) != manifest["settings"]["localize_style"]:
             raise ValueError("A changed search-language policy requires a new plan run")
+        if prior["settings"].get("brand_filter", True) != manifest["settings"]["brand_filter"]:
+            raise ValueError("A changed brand-filter policy requires a new retrieval run")
         prior_budget = stand.read(resume / "private/market_budget.json")
         changed_budget = prior["settings"].get("legacy_budget", False) != legacy_budget or prior["settings"].get("budget_product_prices_only", False)
         if not prior_budget.get("stop_reason"):
@@ -370,7 +373,7 @@ def market_attempt(run, manifest, budget, entry):
     try:
         settings = manifest["settings"]
         catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10),
-                                    settings.get("allow_unknown_gender_after_filter", False))
+                                    settings.get("allow_unknown_gender_after_filter", False), settings.get("brand_filter", True))
         replay = None
         if manifest.get("continuation"):
             relative = Path(entry["scenario"]) / entry["variant"]
