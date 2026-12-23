@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
+from app.services.marketplaces.brand_registry import load_context_brand_pools, load_yandex_brand_allowlist
 from app.services.marketplaces.yandex_market import (
     YandexMarketAccessBlocked, YandexMarketMarketplace,
 )
@@ -107,6 +107,64 @@ def test_bundled_registry_contains_verified_brand_ids():
     assert mapped["O'STIN"] == "8510419"
     assert mapped["Zarina"] == "11002810"
     assert mapped["ТВОЕ"] == "8523720"
+
+
+@pytest.mark.parametrize("occasion,style,context,expected_counts", [
+    ("office", "casual", "office", (38, 15, 13)),
+    ("office", "sport", "office", (38, 15, 13)),
+    ("walk", "sport", "sporty_casual", (55, 29, 13)),
+    ("walk", "sport-casual", "sporty_casual", (55, 29, 13)),
+])
+def test_contextual_registry_selects_brands_by_occasion_style_and_category(occasion, style, context, expected_counts):
+    path = Path(__file__).resolve().parents[1] / "app/data/brand_registry.json"
+    selection = load_context_brand_pools(path, occasion=occasion, style=style)
+    assert selection is not None and selection.context == context
+    assert tuple(len(selection.by_category[role]) for role in ("top", "shoes", "accessory")) == expected_counts
+    assert selection.by_category["bottom"] == selection.by_category["top"]
+    assert ("Under Armour" in selection.all_brands) == (context == "sporty_casual")
+    assert ("Under Armour" in selection.by_category["top"]) == (context == "sporty_casual")
+    assert "SVESTA" in selection.by_category["top"]
+    assert "SVESTA" not in selection.by_category["shoes"]
+    assert ("skechers" in {label.casefold() for label in selection.by_category["shoes"]}) == (context == "sporty_casual")
+    assert set(selection.all_brands.items()) <= set(load_yandex_brand_allowlist(path).items())
+
+
+def test_other_context_keeps_legacy_brand_policy():
+    path = Path(__file__).resolve().parents[1] / "app/data/brand_registry.json"
+    assert load_context_brand_pools(path, occasion="date", style="romantic") is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("occasion,style,enabled,expected", [
+    ("office", "casual", True, [2]), ("walk", "sport", True, [1, 2]),
+    ("office", "casual", False, [1, 2]),
+])
+async def test_contextual_provider_sends_and_enforces_same_pool(occasion, style, enabled, expected):
+    from app.core.config import settings
+    from app.services.marketplaces.providers import ProviderRegistry
+
+    config = settings.model_copy(update={"catalog_provider": "yandex_market", "reviews_provider": "none",
+        "yandex_brand_filter_enabled": True, "yandex_context_brand_filter_enabled": enabled,
+        "yandex_gender_filter_enabled": False, "yandex_size_filter_enabled": False,
+        "office_v013_enabled": False})
+    async with ProviderRegistry(config, occasion=occasion, style=style) as providers:
+        market = providers.catalog
+        search = '<a href="/card/product/1"></a><a href="/card/product/2"></a>'
+        cards = {1: product_html(1, "Under Armour"), 2: product_html(2, "SVESTA")}
+
+        async def get_html(url, params=None):
+            if url == market.SEARCH_URL:
+                return search
+            return cards[int(url.rsplit("/", 1)[-1])]
+
+        market._get_html = AsyncMock(side_effect=get_html)
+        results = await market.search_products("топ", fallback_category="top", page=2, price_from=1000, price_to=5000)
+        assert [product["external_id"] for product in results] == expected
+        params = market._get_html.await_args_list[0].kwargs["params"]
+        ids = params["glfilter"].split(":", 1)[1].split(",")
+        assert ("8339319" in ids) == (1 in expected)
+        assert "8456417" in ids
+        assert params["page"] == 2 and params["pricefrom"] == "1000"
 
 
 @pytest.mark.asyncio

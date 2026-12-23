@@ -12,7 +12,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневное, праздничное, дом, офис",
+      "office_candidate": true
     },
     {
       "brand_key": "averi",
@@ -20,7 +26,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Капсулы, верх, платья, брюки, трикотаж",
+      "office_candidate": true
     },
     {
       "brand_key": "dimma",
@@ -32,7 +44,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Верхняя одежда, платья, ежедневный гардероб",
+      "office_candidate": true
     },
     {
       "brand_key": "intikoma",
@@ -40,7 +58,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, жакеты, брюки, верх",
+      "office_candidate": true
     },
     {
       "brand_key": "lavira",
@@ -48,7 +72,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, юбки, брюки, блузы",
+      "office_candidate": true
     },
     {
       "brand_key": "modress",
@@ -60,7 +90,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Верхняя одежда, базовые и выходные образы",
+      "office_candidate": true
     },
     {
       "brand_key": "olsi",
@@ -72,7 +108,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Блузы, брюки, платья; повседневный офис",
+      "office_candidate": true
     },
     {
       "brand_key": "svesta",
@@ -84,7 +126,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Блузы, платья; женственный офис/casual",
+      "office_candidate": true
     },
     {
       "brand_key": "vintage_production",
@@ -96,7 +144,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, костюмы, база",
+      "office_candidate": true
     },
     {
       "brand_key": "befree",
@@ -108,7 +162,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "База, тренды, обувь и аксессуары",
+      "office_candidate": true
     },
     {
       "brand_key": "emka",
@@ -120,7 +180,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, классика, платья, брюки",
+      "office_candidate": true
     },
     {
       "brand_key": "finn_flare",
@@ -132,7 +198,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Верхняя одежда, база, спортивный кэжуал",
+      "office_candidate": true
     },
     {
       "brand_key": "forus",
@@ -144,7 +216,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Классика, кэжуал, трикотаж, офис",
+      "office_candidate": true
     },
     {
       "brand_key": "lc_waikiki",
@@ -156,7 +234,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "База, рубашки, джинсы; LCW Grace plus-size",
+      "office_candidate": true
     },
     {
       "brand_key": "ostin",
@@ -168,7 +252,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Кэжуал, база, деним",
+      "office_candidate": true
     },
     {
       "brand_key": "sela",
@@ -180,7 +270,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "База, деним, верх, трикотаж",
+      "office_candidate": true
     },
     {
       "brand_key": "vay",
@@ -192,7 +288,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Трикотаж: джемперы, юбки, платья; база",
+      "office_candidate": true
     },
     {
       "brand_key": "vilatte",
@@ -200,7 +302,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневное, платья, трикотаж, семейная одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "zarina",
@@ -212,7 +320,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, платья, деним, трикотаж",
+      "office_candidate": true
     },
     {
       "brand_key": "baden",
@@ -224,7 +338,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Лодочки, ботинки, кроссовки; комфорт",
+      "office_candidate": true
     },
     {
       "brand_key": "ecco",
@@ -236,7 +356,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Кеды, кроссовки, сандалии; комфортный casual",
+      "office_candidate": true
     },
     {
       "brand_key": "respect",
@@ -248,7 +374,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Туфли, ботинки; городской офис",
+      "office_candidate": true
     },
     {
       "brand_key": "tamaris",
@@ -260,7 +392,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Ботинки, кеды, лодочки; городская классика",
+      "office_candidate": true
     },
     {
       "brand_key": "arny_praht",
@@ -272,7 +410,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "labbra",
@@ -284,7 +428,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "4forms",
@@ -292,7 +442,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Полный гардероб, жакеты, платья, топы",
+      "office_candidate": true
     },
     {
       "brand_key": "grand_grom",
@@ -300,7 +456,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, трикотаж; повседневный",
+      "office_candidate": true
     },
     {
       "brand_key": "lady_sharm",
@@ -308,7 +470,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, нарядное, повседневное, верх",
+      "office_candidate": true
     },
     {
       "brand_key": "lina",
@@ -316,7 +484,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Одежда больших размеров; базовый casual",
+      "office_candidate": true
     },
     {
       "brand_key": "silver_string",
@@ -324,7 +498,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Блузы, платья; классика",
+      "office_candidate": true
     },
     {
       "brand_key": "baon",
@@ -336,7 +516,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Верх, трикотаж, повседневная одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "gloria_jeans",
@@ -348,7 +534,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Деним, база, спорт-кэжуал",
+      "office_candidate": true
     },
     {
       "brand_key": "koton",
@@ -360,7 +552,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Базовая одежда, верхняя, платья; casual",
+      "office_candidate": true
     },
     {
       "brand_key": "lusio",
@@ -368,7 +566,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Костюмы, трикотаж, брюки; элегантная база",
+      "office_candidate": true
     },
     {
       "brand_key": "pompa",
@@ -380,7 +584,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Пальто, платья, деловая одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "ruxara",
@@ -388,7 +598,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, рубашки, трикотаж, офис",
+      "office_candidate": true
     },
     {
       "brand_key": "12_storeez",
@@ -396,7 +612,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Пальто, костюмы, трикотаж; минимализм",
+      "office_candidate": true
     },
     {
       "brand_key": "charuel",
@@ -404,7 +626,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Костюмы, платья; деловой/элегантный",
+      "office_candidate": true
     },
     {
       "brand_key": "citystress",
@@ -412,7 +640,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья и женская одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "colin_s",
@@ -420,7 +654,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Деним, футболки; casual",
+      "office_candidate": true
     },
     {
       "brand_key": "gate31",
@@ -432,7 +672,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Рубашки, жакеты, пальто; минимализм",
+      "office_candidate": true
     },
     {
       "brand_key": "lime",
@@ -444,7 +690,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Деним, костюмы, платья; актуальная городская мода",
+      "office_candidate": true
     },
     {
       "brand_key": "love_republic",
@@ -456,7 +708,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Женская одежда, аксессуары, вечернее",
+      "office_candidate": false
     },
     {
       "brand_key": "m_reason",
@@ -468,7 +726,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Пальто, платья; женственный офис",
+      "office_candidate": true
     },
     {
       "brand_key": "mankato",
@@ -476,7 +740,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, брюки; городской casual",
+      "office_candidate": true
     },
     {
       "brand_key": "calipso",
@@ -484,7 +754,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Ботинки, туфли; городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "caprice",
@@ -492,7 +768,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Туфли, кроссовки; комфортная классика",
+      "office_candidate": true
     },
     {
       "brand_key": "ekonika",
@@ -500,7 +782,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Челси, лодочки, лоферы; модный городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "geox",
@@ -512,7 +800,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Кроссовки, ботинки; casual",
+      "office_candidate": true
     },
     {
       "brand_key": "kari",
@@ -524,7 +818,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Кроссовки, туфли; бюджетная база",
+      "office_candidate": true
     },
     {
       "brand_key": "mascotte",
@@ -536,7 +836,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Сабо, ботинки, туфли; городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "ralf_ringer",
@@ -548,7 +854,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Лоферы, туфли, ботинки; базовая обувь",
+      "office_candidate": true
     },
     {
       "brand_key": "rieker",
@@ -560,7 +872,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Туфли, ботинки; комфортный casual",
+      "office_candidate": true
     },
     {
       "brand_key": "skechers",
@@ -572,7 +890,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Кроссовки, спортивный casual",
+      "office_candidate": false
     },
     {
       "brand_key": "thomas_munz",
@@ -584,7 +908,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Туфли, ботинки; практичная классика",
+      "office_candidate": true
     },
     {
       "brand_key": "zenden",
@@ -596,7 +926,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Ботинки, туфли; everyday",
+      "office_candidate": true
     },
     {
       "brand_key": "a_fina",
@@ -608,7 +944,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "askent",
@@ -620,7 +962,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "coccinelle",
@@ -632,7 +980,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "david_jones",
@@ -644,7 +998,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "eleganzza",
@@ -656,7 +1016,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "fabretti",
@@ -668,7 +1034,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "francesco_marconi",
@@ -680,7 +1052,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "furla",
@@ -692,7 +1070,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "palio",
@@ -704,7 +1088,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки; завершение образа, городской стиль",
+      "office_candidate": true
     },
     {
       "brand_key": "bulakh",
@@ -712,7 +1102,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Гардероб, капсулы, верх, низ",
+      "office_candidate": true
     },
     {
       "brand_key": "maria_dagmar",
@@ -720,7 +1116,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Полный гардероб, верхняя одежда, нарядное",
+      "office_candidate": true
     },
     {
       "brand_key": "overlab",
@@ -728,7 +1130,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Джемперы, платья, офис, тёплая одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "shirokaya_natura",
@@ -736,7 +1144,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "plus_size_specialist",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Блузы, брюки, костюмы, корректирующие вещи",
+      "office_candidate": true
     },
     {
       "brand_key": "elza",
@@ -744,7 +1158,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, костюмы, нарядное",
+      "office_candidate": true
     },
     {
       "brand_key": "zara",
@@ -756,7 +1176,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневная, офисная, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "mango",
@@ -768,7 +1194,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, повседневная, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "h_m",
@@ -780,7 +1212,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Базовая повседневная, офис, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "uniqlo",
@@ -792,7 +1230,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Базовая одежда, трикотаж, casual",
+      "office_candidate": true
     },
     {
       "brand_key": "reserved",
@@ -804,7 +1248,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневная и офисная",
+      "office_candidate": true
     },
     {
       "brand_key": "sinsay",
@@ -812,7 +1262,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Базовая, домашняя, повседневная",
+      "office_candidate": true
     },
     {
       "brand_key": "mohito",
@@ -824,7 +1280,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис и нарядная одежда",
+      "office_candidate": true
     },
     {
       "brand_key": "lichi",
@@ -832,7 +1294,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Платья, вечерняя, офисная",
+      "office_candidate": true
     },
     {
       "brand_key": "toptop",
@@ -844,7 +1312,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Модная повседневная, офис, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "2mood",
@@ -856,7 +1330,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневная, городская, верхняя",
+      "office_candidate": true
     },
     {
       "brand_key": "studio_29",
@@ -864,7 +1344,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, повседневная, жакеты",
+      "office_candidate": true
     },
     {
       "brand_key": "all_we_need",
@@ -872,7 +1358,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, минимализм, платья",
+      "office_candidate": true
     },
     {
       "brand_key": "i_am_studio",
@@ -880,7 +1372,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, повседневная, дизайнерская",
+      "office_candidate": true
     },
     {
       "brand_key": "ushatava",
@@ -892,7 +1390,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Дизайнерская, повседневная",
+      "office_candidate": true
     },
     {
       "brand_key": "present_simple",
@@ -900,7 +1404,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Минимализм, трикотаж, офис",
+      "office_candidate": true
     },
     {
       "brand_key": "savage",
@@ -908,7 +1418,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Повседневная, верхняя, офис",
+      "office_candidate": true
     },
     {
       "brand_key": "tom_tailor",
@@ -920,7 +1436,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Деним, casual, базовая",
+      "office_candidate": true
     },
     {
       "brand_key": "united_colors_of_benetton",
@@ -932,7 +1454,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Трикотаж, casual, базовая",
+      "office_candidate": true
     },
     {
       "brand_key": "nelva",
@@ -940,7 +1468,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офисная, платья, классика",
+      "office_candidate": true
     },
     {
       "brand_key": "elis",
@@ -948,7 +1482,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офис, повседневная, платья",
+      "office_candidate": true
     },
     {
       "brand_key": "lalis",
@@ -956,7 +1496,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Офисная, повседневная, платья",
+      "office_candidate": true
     },
     {
       "brand_key": "akhmadullina_dreams",
@@ -968,7 +1514,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Дизайнерская, вечерняя, платья",
+      "office_candidate": false
     },
     {
       "brand_key": "sabellino",
@@ -976,7 +1528,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Вечерняя, офис, аксессуары",
+      "office_candidate": true
     },
     {
       "brand_key": "vassa_co",
@@ -988,7 +1546,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Деловая, костюмная, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "concept_club",
@@ -996,7 +1560,13 @@
       "marketplaces": {
         "yandex_market": null,
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Масс-маркет, повседневная, вечерняя",
+      "office_candidate": true
     },
     {
       "brand_key": "mark_formelle",
@@ -1008,7 +1578,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "extended_size_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Трикотаж, базовая, домашняя",
+      "office_candidate": true
     },
     {
       "brand_key": "tvoe",
@@ -1020,7 +1596,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Базовая, домашняя, casual",
+      "office_candidate": true
     },
     {
       "brand_key": "oodji",
@@ -1032,7 +1614,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Масс-маркет, офис, повседневная",
+      "office_candidate": true
     },
     {
       "brand_key": "demix",
@@ -1044,7 +1632,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная одежда, фитнес, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "nike",
@@ -1056,7 +1651,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, фитнес, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "adidas",
@@ -1068,7 +1670,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "puma",
@@ -1080,7 +1689,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "reebok",
@@ -1092,7 +1708,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, фитнес, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "new_balance",
@@ -1104,7 +1727,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "asics",
@@ -1116,7 +1746,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "fila",
@@ -1128,7 +1765,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, casual, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "under_armour",
@@ -1140,7 +1784,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, фитнес, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "columbia",
@@ -1152,7 +1803,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Аутдор, верхняя, походная, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "outventure",
@@ -1164,7 +1822,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Аутдор, походная, спортивная",
+      "office_candidate": false
     },
     {
       "brand_key": "kappa",
@@ -1176,7 +1840,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, casual, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "anta",
@@ -1188,7 +1859,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, бег, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "joma",
@@ -1200,7 +1878,14 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel",
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Спортивная, командная, обувь",
+      "office_candidate": false
     },
     {
       "brand_key": "splav",
@@ -1212,7 +1897,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "sportswear",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Аутдор, туристическая одежда",
+      "office_candidate": false
     },
     {
       "brand_key": "zolla",
@@ -1224,7 +1915,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "general_apparel",
+      "catalog_scopes": [
+        "apparel"
+      ],
+      "catalog_categories_style_ru": "Масс-маркет, офис, casual",
+      "office_candidate": true
     },
     {
       "brand_key": "marmalato",
@@ -1236,7 +1933,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Сумки, украшения, обувь",
+      "office_candidate": true
     },
     {
       "brand_key": "sokolov",
@@ -1248,7 +1951,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "accessories",
+      "catalog_scopes": [
+        "accessory"
+      ],
+      "catalog_categories_style_ru": "Ювелирные украшения",
+      "office_candidate": true
     },
     {
       "brand_key": "keddo",
@@ -1260,7 +1969,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Повседневная обувь",
+      "office_candidate": true
     },
     {
       "brand_key": "belwest",
@@ -1272,7 +1987,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Офисная, повседневная обувь",
+      "office_candidate": true
     },
     {
       "brand_key": "vitacci",
@@ -1284,7 +2005,13 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Офисная, вечерняя обувь",
+      "office_candidate": true
     },
     {
       "brand_key": "tervolina",
@@ -1296,7 +2023,15 @@
           "verified_date": "2026-12-20"
         },
         "wildberries": null
-      }
+      },
+      "catalog_group": "footwear",
+      "catalog_scopes": [
+        "shoes"
+      ],
+      "catalog_categories_style_ru": "Офисная, повседневная обувь",
+      "office_candidate": true
     }
-  ]
+  ],
+  "context_policy_version": "2026-12-23.1",
+  "catalog_source": "bva12/stylelink-research@2f855ee75071d7151ebb2f25cab6ab995dd0064c:04_brands/brands_registry_v2.json"
 }

@@ -449,9 +449,11 @@ class NoReviews:
 
 class ProviderRegistry:
     """One registry per generation: shared bounded call budget and HTTP session."""
-    def __init__(self, settings, pickup_point_id: int | None = None):
+    def __init__(self, settings, pickup_point_id: int | None = None, *, occasion: str | None = None, style: str | None = None):
         self.settings = settings
         self.pickup_point_id = pickup_point_id
+        self.occasion = occasion
+        self.style = style
 
     async def __aenter__(self):
         s = self.settings
@@ -466,13 +468,17 @@ class ProviderRegistry:
         try:
             # Lazy import keeps standalone provider probes independent of DB/GigaChat.
             from app.services.marketplaces.yandex_market import YandexMarketMarketplace
-            from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
+            from app.services.marketplaces.brand_registry import load_context_brand_pools, load_yandex_brand_allowlist
             from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
             from app.services.marketplaces.yandex_gender_registry import load_yandex_gender_registry
             allowed_brands = (
                 load_yandex_brand_allowlist(s.brand_registry_path)
                 if s.catalog_provider == "yandex_market" and s.yandex_brand_filter_enabled
                 else None
+            )
+            context_brand_pools = (
+                load_context_brand_pools(s.brand_registry_path, occasion=self.occasion, style=self.style)
+                if allowed_brands is not None and s.yandex_context_brand_filter_enabled else None
             )
             size_registry = (
                 load_yandex_size_registry(s.yandex_size_registry_path)
@@ -486,6 +492,7 @@ class ProviderRegistry:
             )
             legacy = YandexMarketMarketplace(
                 allowed_brands=allowed_brands,
+                context_brand_pools=context_brand_pools,
                 size_registry=size_registry,
                 gender_registry=gender_registry,
                 office_contract_enabled=s.catalog_provider == "yandex_market" and s.office_v013_enabled,

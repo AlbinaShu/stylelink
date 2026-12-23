@@ -232,9 +232,10 @@ class GenerationPipeline:
                 if generation is None:
                     return
                 pickup_point_id = generation.wb_pickup_point_id
+                occasion, style = generation.occasion, generation.style
 
             async with ProviderRegistry(
-                settings, pickup_point_id=pickup_point_id
+                settings, pickup_point_id=pickup_point_id, occasion=occasion, style=style
             ) as providers:
                 await self._run(generation_id, providers)
         except Exception as error:

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     # Pilot defaults preserve the legacy source; enable paid providers explicitly.
     catalog_provider: Literal["yandex_market", "bhapi_wb"] = "bhapi_wb"
     yandex_brand_filter_enabled: bool = False
+    yandex_context_brand_filter_enabled: bool = False
     brand_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "brand_registry.json"
     yandex_size_filter_enabled: bool = False
     yandex_size_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_size_registry.json"

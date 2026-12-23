@@ -13,6 +13,7 @@ from weakref import WeakKeyDictionary
 import requests
 
 from app.services.marketplaces.base import MarketplaceService
+from app.services.marketplaces.brand_registry import ContextBrandPools
 from app.services.marketplaces.yandex_size_registry import build_yandex_size_filter
 from app.services.marketplaces.providers import ProviderError
 from app.services.marketplaces.yandex_gender_registry import (
@@ -83,6 +84,7 @@ class YandexMarketMarketplace(MarketplaceService):
         gender_registry: YandexGenderRegistry | None = None,
         office_contract_enabled: bool = False,
         allow_unknown_gender_after_filter: bool = False,
+        context_brand_pools: ContextBrandPools | None = None,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -99,22 +101,31 @@ class YandexMarketMarketplace(MarketplaceService):
         self._office_contract_enabled = office_contract_enabled
         self._allow_unknown_gender_after_filter = allow_unknown_gender_after_filter
         self.last_search_coverage = None
-        self._allowed_brands = (
+        self._context_brand_pools = context_brand_pools
+        if context_brand_pools is not None:
+            allowed_brands = context_brand_pools.all_brands
+        self._allowed_brands, self._brand_filter_value = self._prepare_brand_filter(allowed_brands)
+        self._category_brand_filters = {
+            category: self._prepare_brand_filter(pool)
+            for category, pool in context_brand_pools.by_category.items()
+        } if context_brand_pools is not None else {}
+        self._access_blocked = False
+        self._strict_access = allowed_brands is not None or size_registry is not None or gender_registry is not None
+
+    @classmethod
+    def _prepare_brand_filter(cls, allowed_brands):
+        normalized = (
             None if allowed_brands is None
             else frozenset(normalize_brand(brand) for brand in allowed_brands)
         )
-        self._brand_filter_value = None
-        if self._allowed_brands is not None and (
-            not self._allowed_brands or "" in self._allowed_brands
-        ):
+        if normalized is not None and (not normalized or "" in normalized):
             raise ValueError("Enabled Yandex brand filter requires nonempty brand labels")
-        if allowed_brands is not None:
-            brand_ids = list(dict.fromkeys(allowed_brands.values()))
-            if any(not re.fullmatch(r"[1-9][0-9]*", brand_id) for brand_id in brand_ids):
-                raise ValueError("Yandex brand filter requires positive numeric value IDs")
-            self._brand_filter_value = f"{self.BRAND_FILTER_ID}:{','.join(brand_ids)}"
-        self._access_blocked = False
-        self._strict_access = allowed_brands is not None or size_registry is not None or gender_registry is not None
+        if allowed_brands is None:
+            return None, None
+        brand_ids = list(dict.fromkeys(allowed_brands.values()))
+        if any(not re.fullmatch(r"[1-9][0-9]*", brand_id) for brand_id in brand_ids):
+            raise ValueError("Yandex brand filter requires positive numeric value IDs")
+        return normalized, f"{cls.BRAND_FILTER_ID}:{','.join(brand_ids)}"
     async def _wait_for_rate_limit(self, slot: _MarketRequestSlot) -> None:
         """
         Не позволяет новым HTTP-запросам стартовать
@@ -937,8 +948,18 @@ class YandexMarketMarketplace(MarketplaceService):
         filters = []
         coverage = {"pages": [], "rejected": 0, "unknown": 0, "retained": 0, "complete": False, "reason": None}
         self.last_search_coverage = coverage if self._office_contract_enabled else None
-        if self._brand_filter_value is not None:
-            filters.append(self._brand_filter_value)
+        allowed_brands, brand_filter = self._category_brand_filters.get(
+            fallback_category, (self._allowed_brands, self._brand_filter_value)
+        )
+        if brand_filter is not None:
+            filters.append(brand_filter)
+        if self._context_brand_pools is not None:
+            brand_policy = {"context": self._context_brand_pools.context,
+                            "version": self._context_brand_pools.version,
+                            "category": fallback_category,
+                            "brand_count": len(allowed_brands), "glfilter": brand_filter}
+            coverage["brand_policy"] = brand_policy
+            trace.record("market", "brand_pool_selected", **brand_policy)
 
         gender_filter = None
         gender_checks = {"PASS": 0, "REJECTED": 0, "UNVERIFIED": 0}
@@ -1025,12 +1046,12 @@ class YandexMarketMarketplace(MarketplaceService):
                         "mapping_version": self._gender_registry.version,
                     }
 
-                if self._allowed_brands is not None:
+                if allowed_brands is not None:
                     brand = product.get("brand")
                     if (
                         product["raw_data"]["brand_source"] != "json_ld"
                         or not isinstance(brand, str)
-                        or normalize_brand(brand) not in self._allowed_brands
+                        or normalize_brand(brand) not in allowed_brands
                     ):
                         coverage["rejected" if brand and product["raw_data"]["brand_source"] == "json_ld" else "unknown"] += 1
                         trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
