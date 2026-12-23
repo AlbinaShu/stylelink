@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     office_experiment_localize_style: bool = True
     yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
     yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
+    yandex_deferred_retry_enabled: bool = False
+    yandex_deferred_retry_initial_seconds: float = Field(default=60.0, gt=0)
+    yandex_deferred_retry_step_seconds: float = Field(default=30.0, gt=0)
     yandex_search_max_pages: int = Field(default=3, ge=1, le=5)
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")

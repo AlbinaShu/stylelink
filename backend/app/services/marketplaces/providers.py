@@ -499,6 +499,9 @@ class ProviderRegistry:
                 allow_unknown_gender_after_filter=s.office_v013_enabled and s.office_experiment_allow_unknown_gender_after_filter,
                 min_request_interval_seconds=s.yandex_request_interval_seconds,
                 max_request_interval_seconds=s.yandex_request_interval_max_seconds,
+                deferred_retry_enabled=s.catalog_provider == "yandex_market" and s.yandex_deferred_retry_enabled,
+                deferred_retry_initial_seconds=s.yandex_deferred_retry_initial_seconds,
+                deferred_retry_step_seconds=s.yandex_deferred_retry_step_seconds,
                 search_limit=s.marketplace_search_limit,
                 max_search_pages=s.yandex_search_max_pages,
             )

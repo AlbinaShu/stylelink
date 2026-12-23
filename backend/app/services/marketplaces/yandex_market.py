@@ -2,10 +2,14 @@ import logging
 import asyncio
 import html
 import json
+import math
 import random
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from itertools import count
 from typing import Any
 from urllib.parse import urlsplit
 from weakref import WeakKeyDictionary
@@ -38,6 +42,7 @@ class YandexMarketAccessBlocked(RuntimeError):
 class _MarketRequestSlot:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     last_started_at: float | None = None
+    retry_not_before: float | None = None
 
 
 # A backend event loop serves many generations; all share one Market request slot.
@@ -73,6 +78,9 @@ class YandexMarketMarketplace(MarketplaceService):
     # Начальная задержка для exponential backoff.
     RETRY_BASE_DELAY = 1.0
 
+    DEFERRED_RETRY_INITIAL_SECONDS = 60.0
+    DEFERRED_RETRY_STEP_SECONDS = 30.0
+
     def __init__(
         self,
         allowed_brands: dict[str, str] | None = None,
@@ -85,6 +93,9 @@ class YandexMarketMarketplace(MarketplaceService):
         office_contract_enabled: bool = False,
         allow_unknown_gender_after_filter: bool = False,
         context_brand_pools: ContextBrandPools | None = None,
+        deferred_retry_enabled: bool = False,
+        deferred_retry_initial_seconds: float = DEFERRED_RETRY_INITIAL_SECONDS,
+        deferred_retry_step_seconds: float = DEFERRED_RETRY_STEP_SECONDS,
     ) -> None:
         if max_request_interval_seconds is None:
             max_request_interval_seconds = min_request_interval_seconds
@@ -92,6 +103,13 @@ class YandexMarketMarketplace(MarketplaceService):
             raise ValueError("Yandex Market request interval range must satisfy 1 <= min <= max <= 60 seconds")
         self._min_request_interval = min_request_interval_seconds
         self._max_request_interval = max_request_interval_seconds
+        if not all(math.isfinite(value) and value > 0 for value in (
+            deferred_retry_initial_seconds, deferred_retry_step_seconds
+        )):
+            raise ValueError("Deferred retry delays must be finite and positive")
+        self._deferred_retry_enabled = deferred_retry_enabled
+        self._deferred_retry_initial_seconds = deferred_retry_initial_seconds
+        self._deferred_retry_step_seconds = deferred_retry_step_seconds
         if not 1 <= search_limit <= 30 or not 1 <= max_search_pages <= 5:
             raise ValueError("Invalid Yandex Market search limit or page bound")
         self._search_limit = search_limit
@@ -127,44 +145,65 @@ class YandexMarketMarketplace(MarketplaceService):
             raise ValueError("Yandex brand filter requires positive numeric value IDs")
         return normalized, f"{cls.BRAND_FILTER_ID}:{','.join(brand_ids)}"
     async def _wait_for_rate_limit(self, slot: _MarketRequestSlot) -> None:
-        """
-        Не позволяет новым HTTP-запросам стартовать
-        чаще MIN_REQUEST_INTERVAL.
-        """
-
+        """Enforce the shared minimum interval and any outstanding cooldown."""
+        wait_time = 0.0
         if slot.last_started_at is not None:
             interval = self._min_request_interval
             if self._max_request_interval > interval:
                 interval = random.uniform(interval, self._max_request_interval)
             wait_time = interval - (time.monotonic() - slot.last_started_at)
-            if wait_time > 0:
-                await asyncio.sleep(wait_time)
+        if slot.retry_not_before is not None:
+            wait_time = max(wait_time, slot.retry_not_before - time.monotonic())
+        if wait_time > 0:
+            await asyncio.sleep(wait_time)
+        slot.retry_not_before = None
         slot.last_started_at = time.monotonic()
+
+    def _retry_delay(self, attempt: int, reason: str, retry_after: str | None = None) -> float:
+        if self._deferred_retry_enabled:
+            delay = self._deferred_retry_initial_seconds + attempt * self._deferred_retry_step_seconds
+        else:
+            jitter = random.uniform(0.5, 1.5) if reason == "captcha" else random.uniform(0, 0.5)
+            delay = self.RETRY_BASE_DELAY * (2 ** attempt) + jitter
+        if retry_after:
+            try:
+                server_delay = float(retry_after)
+            except ValueError:
+                try:
+                    date = parsedate_to_datetime(retry_after)
+                    server_delay = (date - datetime.now(timezone.utc)).total_seconds()
+                except (TypeError, ValueError, OverflowError):
+                    server_delay = 0.0
+            if math.isfinite(server_delay) and server_delay >= 0:
+                if self._deferred_retry_enabled:
+                    delay = max(delay, server_delay)
+                elif reason == "rate_limit":
+                    delay = server_delay
+        return delay
+
+    async def _wait_before_retry(
+        self, slot: _MarketRequestSlot, attempt: int, reason: str, retry_after: str | None = None,
+    ) -> None:
+        delay = self._retry_delay(attempt, reason, retry_after)
+        logger.warning("marketplace_retry_scheduled reason=%s attempt=%s delay_seconds=%s",
+                       reason, attempt + 1, delay)
+        slot.retry_not_before = time.monotonic() + delay
+        await asyncio.sleep(delay)
+        slot.retry_not_before = None
 
     async def _get_html(
         self,
         url: str,
         params: dict[str, Any] | None = None,
     ) -> str:
-        """
-        Получает HTML.
-
-        Защита:
-        - один одновременный запрос для всех генераций в одном backend event loop;
-        - минимальный интервал между запросами;
-        - timeout;
-        - retry сетевых ошибок;
-        - retry 429;
-        - retry 5xx;
-        - exponential backoff + jitter.
-        """
-
+        """Fetch HTML with serialized requests and the configured retry policy."""
         slot = _market_request_slot()
         async with slot.lock:
-            for attempt in range(self.MAX_RETRIES + 1):
+            for attempt in count():
                 if self._access_blocked:
                     raise YandexMarketAccessBlocked("Yandex Market access was blocked")
                 await self._wait_for_rate_limit(slot)
+                exhausted = not self._deferred_retry_enabled and attempt >= self.MAX_RETRIES
 
                 try:
                     response = await asyncio.to_thread(
@@ -176,115 +215,57 @@ class YandexMarketMarketplace(MarketplaceService):
                             "Accept-Language": "ru-RU,ru;q=0.9",
                         },
                         timeout=15,
+                        **({"allow_redirects": False} if self._deferred_retry_enabled else {}),
                     )
-
                 except requests.RequestException as exc:
-                    logger.warning(
-                        "marketplace_request_failed attempt=%s error=%s",
-                        attempt + 1,
-                        type(exc).__name__,
-                    )
-                    if attempt >= self.MAX_RETRIES:
+                    logger.warning("marketplace_request_failed attempt=%s error=%s",
+                                   attempt + 1, type(exc).__name__)
+                    if exhausted:
                         raise
-
-                    delay = (
-                        self.RETRY_BASE_DELAY * (2 ** attempt)
-                        + random.uniform(0, 0.5)
-                    )
-
-                    await asyncio.sleep(delay)
+                    await self._wait_before_retry(slot, attempt, "network_error")
                     continue
 
-                # Успешный HTTP-ответ.
-                if response.status_code < 400:
+                status = response.status_code
+                headers = getattr(response, "headers", {})
+                retry_after = headers.get("Retry-After")
+                if status < 400:
                     body = response.content.decode("utf-8", errors="replace")
+                    captcha_paths = {"/showcaptcha", "/captcha"}
+                    is_redirect = 300 <= status < 400
                     is_captcha = (
-                        urlsplit(response.url).path.rstrip("/") in {"/showcaptcha", "/captcha"}
+                        urlsplit(response.url).path.rstrip("/") in captcha_paths
+                        or (is_redirect and urlsplit(headers.get("Location", "")).path.rstrip("/") in captcha_paths)
                         or "Вы не робот?" in body[:5000]
                         or "Are you not a robot?" in body[:5000]
                         or "Please confirm that you are not a robot" in body[:5000]
                     )
                     if is_captcha:
-                        if self._strict_access:
+                        if self._strict_access and not self._deferred_retry_enabled:
                             self._access_blocked = True
-                            raise YandexMarketAccessBlocked(
-                                "Yandex Market requested a CAPTCHA"
-                            )
-                        if attempt >= self.MAX_RETRIES:
-                            raise YandexMarketAccessBlocked(
-                                "Yandex Market requested a CAPTCHA"
-                            )
-
-                        delay = (
-                            self.RETRY_BASE_DELAY * (2 ** attempt)
-                            + random.uniform(0.5, 1.5)
-                        )
-
-                        await asyncio.sleep(delay)
+                            raise YandexMarketAccessBlocked("Yandex Market requested a CAPTCHA")
+                        if exhausted:
+                            raise YandexMarketAccessBlocked("Yandex Market requested a CAPTCHA")
+                        await self._wait_before_retry(slot, attempt, "captcha", retry_after)
                         continue
-
+                    if self._deferred_retry_enabled and is_redirect:
+                        raise YandexMarketAccessBlocked("Yandex Market returned an unexpected redirect")
                     return body
 
-                if self._strict_access and response.status_code in (403, 429):
+                stop_on_forbidden = status == 403 and (self._strict_access or self._deferred_retry_enabled)
+                stop_on_rate_limit = status == 429 and self._strict_access and not self._deferred_retry_enabled
+                if stop_on_forbidden or stop_on_rate_limit:
                     self._access_blocked = True
-                    raise YandexMarketAccessBlocked(
-                        f"Yandex Market denied access: HTTP {response.status_code}"
-                    )
+                    raise YandexMarketAccessBlocked(f"Yandex Market denied access: HTTP {status}")
 
-                # Too Many Requests.
-                if response.status_code == 429:
-                    logger.warning(
-                        "marketplace_rate_limited attempt=%s",
-                        attempt + 1,
-                    )
-                    if attempt >= self.MAX_RETRIES:
+                if status == 429 or 500 <= status < 600:
+                    if exhausted:
                         response.raise_for_status()
-
-                    retry_after = response.headers.get("Retry-After")
-
-                    try:
-                        delay = (
-                            float(retry_after)
-                            if retry_after
-                            else None
-                        )
-                    except ValueError:
-                        delay = None
-
-                    if delay is None:
-                        delay = (
-                            self.RETRY_BASE_DELAY * (2 ** attempt)
-                            + random.uniform(0, 0.5)
-                        )
-
-                    await asyncio.sleep(delay)
+                    reason = "rate_limit" if status == 429 else "server_error"
+                    await self._wait_before_retry(slot, attempt, reason, retry_after)
                     continue
 
-                # Временная ошибка сервера.
-                if 500 <= response.status_code < 600:
-                    logger.warning(
-                        "marketplace_server_error status=%s attempt=%s",
-                        response.status_code,
-                        attempt + 1,
-                    )
-                    if attempt >= self.MAX_RETRIES:
-                        response.raise_for_status()
-
-                    delay = (
-                        self.RETRY_BASE_DELAY * (2 ** attempt)
-                        + random.uniform(0, 0.5)
-                    )
-
-                    await asyncio.sleep(delay)
-                    continue
-
-                # 400 / 403 / 404 и остальные ошибки
-                # повторно не запрашиваем.
+                # Other HTTP errors are terminal, including explicit forbidden responses.
                 response.raise_for_status()
-
-            raise RuntimeError(
-                "Yandex Market request failed after retries"
-            )
 
     @staticmethod
     def _normalize_category(
