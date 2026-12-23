@@ -78,8 +78,8 @@ class YandexMarketMarketplace(MarketplaceService):
     # Начальная задержка для exponential backoff.
     RETRY_BASE_DELAY = 1.0
 
-    DEFERRED_RETRY_INITIAL_SECONDS = 60.0
-    DEFERRED_RETRY_STEP_SECONDS = 30.0
+    DEFERRED_RETRY_INITIAL_SECONDS = 30.0
+    DEFERRED_RETRY_STEP_SECONDS = 15.0
 
     def __init__(
         self,
@@ -901,12 +901,25 @@ class YandexMarketMarketplace(MarketplaceService):
         target_size: str | None = None,
         target_gender: str | None = None,
         gender_source: str | None = None,
+        target_season: str | None = None,
+        diversity_enabled: bool = False,
+        diversity_eligibility=None,
+        candidate_limit: int | None = None,
     ) -> list[dict[str, Any]]:
         """
         Ищет товары на Яндекс Маркете и загружает
         подробные данные карточек.
         """
         from app.services.office import trace
+        from app.services.marketplaces.season_relevance import assess_card_season, normalize_search_season, season_set
+        from app.services.marketplaces.yandex_model_identity import model_distribution, model_identity
+        from dataclasses import asdict
+
+        if season_set(target_season):
+            correction = normalize_search_season(search_query, target_season, fallback_category)
+            if correction.query != search_query:
+                trace.record("market", "season_query_normalized", **asdict(correction))
+                search_query = correction.query
 
         # -------------------------------------------------
         # 1. Получаем HTML страницы поиска
@@ -928,6 +941,10 @@ class YandexMarketMarketplace(MarketplaceService):
 
         filters = []
         coverage = {"pages": [], "rejected": 0, "unknown": 0, "retained": 0, "complete": False, "reason": None}
+        season_enabled = bool(season_set(target_season))
+        season_checks = {"PASS": 0, "UNKNOWN": 0, "REJECTED": 0}
+        if season_enabled:
+            coverage["season_checks"] = season_checks
         self.last_search_coverage = coverage if self._office_contract_enabled else None
         allowed_brands, brand_filter = self._category_brand_filters.get(
             fallback_category, (self._allowed_brands, self._brand_filter_value)
@@ -981,13 +998,26 @@ class YandexMarketMarketplace(MarketplaceService):
                 product = self._parse_product_card(
                     card_html
                 )
+                structured_attributes = None
+                if season_enabled or diversity_enabled or trace.enabled():
+                    from app.services.office.market_evidence import _specs
+                    try:
+                        structured_attributes = list(_specs(card_html, str(product.get("external_id"))))
+                    except (AttributeError, TypeError, ValueError) as error:
+                        trace.record("market", "card_attributes_unavailable", url=url,
+                                     sku=str(product.get("external_id")), error_type=type(error).__name__)
+                if diversity_enabled:
+                    raw=product.setdefault("raw_data",{})
+                    identity=model_identity(card_html,product.get("external_id"),structured_attributes or (),raw.get("variants",()))
+                    raw["model_identity"]=identity
+                    trace.record("market","model_identity",sku=str(product.get("external_id")),**identity)
                 if trace.enabled():
-                    from app.services.office.market_evidence import _specs, _json_ld
+                    from app.services.office.market_evidence import _json_ld
 
                     sku = str(product.get("external_id"))
                     try:
                         attributes = [{"name": name, "value": value, "source": display}
-                                      for name, value, display in _specs(card_html, sku)]
+                                      for name, value, display in (structured_attributes or ())]
                         json_ld = [obj for obj in _json_ld(card_html)
                                    if obj.get("@type") == "Product" and str(obj.get("sku")) == sku]
                     except (AttributeError, TypeError, ValueError) as error:
@@ -1038,6 +1068,18 @@ class YandexMarketMarketplace(MarketplaceService):
                         trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
                                      decision="excluded", reason="brand_not_allowed_or_unverified",
                                      brand=brand, brand_source=product["raw_data"]["brand_source"])
+                        return None
+
+                if season_enabled:
+                    season = assess_card_season(target_season, structured_attributes or ())
+                    season_checks[season.status] += 1
+                    product.setdefault("raw_data", {})["season_evidence"] = asdict(season)
+                    trace.record("market", "season_card_decision", sku=str(product.get("external_id")),
+                                 url=url, **asdict(season))
+                    if season.status == "REJECTED":
+                        coverage["rejected"] += 1
+                        trace.record("market", "card_decision", url=url, sku=str(product.get("external_id")),
+                                     decision="excluded", reason="season_conflict", season_evidence=asdict(season))
                         return None
 
                 if self._office_contract_enabled:
@@ -1114,7 +1156,22 @@ class YandexMarketMarketplace(MarketplaceService):
         seen_skus: set[int] = set()
         products: list[dict[str, Any]] = []
         attempted = 0
-        card_budget = self._search_limit * self._max_search_pages
+        search_limit = candidate_limit if candidate_limit is not None else self._search_limit
+        if not 1 <= search_limit <= self._search_limit:
+            raise ValueError("Invalid candidate limit")
+        card_budget = search_limit * self._max_search_pages
+        # Keep the existing pagination/card budget and the storage ceiling (50).
+        retained_limit = min(card_budget, 50) if diversity_enabled else search_limit
+
+        eligible_products=[]
+
+        def target_reached():
+            if len(products) >= retained_limit:
+                return True
+            if candidate_limit is not None and diversity_enabled:
+                return len(eligible_products) >= search_limit
+            return len(products) >= search_limit and (not diversity_enabled or (len(eligible_products)>=search_limit and not model_distribution(eligible_products)["dominant"]))
+
         reason = "page_limit"
 
         for current_page in range(page, page + self._max_search_pages):
@@ -1159,7 +1216,7 @@ class YandexMarketMarketplace(MarketplaceService):
                     new_urls.append(url)
 
             for url in new_urls:
-                if len(products) >= self._search_limit or attempted >= card_budget:
+                if target_reached() or attempted >= card_budget:
                     break
                 attempted += 1
                 product = await load_product(url)
@@ -1168,6 +1225,8 @@ class YandexMarketMarketplace(MarketplaceService):
                 if product is not None and product["external_id"] not in seen_skus:
                     seen_skus.add(product["external_id"])
                     products.append(product)
+                    if diversity_enabled and (diversity_eligibility is None or diversity_eligibility(product)):
+                        eligible_products.append(product)
                     trace.record("market", "card_decision", url=url, sku=str(product["external_id"]),
                                  decision="retained", product=product)
                 elif product is not None:
@@ -1179,7 +1238,7 @@ class YandexMarketMarketplace(MarketplaceService):
                 current_page, page_info.get("total"), len(new_urls), attempted, len(products),
                 page_info.get("hasNextPage"),
             )
-            if len(products) >= self._search_limit:
+            if target_reached():
                 reason = "target_reached"
                 break
             if attempted >= card_budget:
@@ -1198,18 +1257,28 @@ class YandexMarketMarketplace(MarketplaceService):
             if not products and gender_checks["UNVERIFIED"]:
                 coverage["reason"] = "gender_evidence_unknown"
                 raise ProviderError("yandex_gender_evidence_unknown")
-            if not products and page_info.get("hasNextPage") is not False and page_info.get("total") != 0:
+            if not products and not season_checks["REJECTED"] and page_info.get("hasNextPage") is not False and page_info.get("total") != 0:
                 coverage["reason"] = "bounded_search"
                 raise ProviderError("yandex_gender_search_incomplete")
         coverage["retained"] = len(products)
         coverage["reason"] = reason
+        if diversity_enabled:
+            coverage["model_diversity"]={**model_distribution(eligible_products),"nominal_target":search_limit,
+                                         "extra_retained":max(0,len(products)-search_limit),
+                                         "page_limit":self._max_search_pages,"card_budget":card_budget}
+            trace.record("market","model_diversity_completed",**coverage["model_diversity"],stop_reason=reason)
+        if season_enabled:
+            trace.record("market", "season_search_completed", target=target_season,
+                         checks=season_checks, retained=len(products), desired_count=search_limit,
+                         attempted_cards=attempted, pages=len(coverage["pages"]),
+                         stop_reason=reason, max_pages=self._max_search_pages, card_budget=card_budget)
         # Only an explicitly verified empty scope can be considered exhaustive here. A nonzero
         # SERP may contain unseen or duplicate premium offers even if hasNextPage is false.
         coverage["complete"] = bool(gender_filter and page_info.get("total") == 0 and not seen_urls and not coverage["unknown"])
         if coverage["complete"]:
             coverage["proof"] = "verified_zero_total"
         logger.info("yandex_search_completed accepted=%s target=%s attempted=%s reason=%s",
-                    len(products), self._search_limit, attempted, reason)
+                    len(products), search_limit, attempted, reason)
         return products
 
     @staticmethod

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from app.services.office.contracts import OfficeBlocked, blocked, CONTRACT_VERSION, GUARD_VERSION
 from app.services.office.context import build_task
 from app.services.office.guard import Coverage, assess_candidate, check_final, exhaustion_proof, request_outcome
-from app.services.office.market_evidence import candidate_from_product
+from app.services.office.market_evidence import candidate_available_sizes, candidate_from_product
 from app.services.office import trace
 
 
@@ -35,14 +35,29 @@ class OfficeRuntime:
         self.localize_season=settings.office_experiment_localize_season
         self.localize_style=settings.office_experiment_localize_style
         self.model_interprets_request=settings.office_experiment_model_interprets_request
+        self.walk_enabled=getattr(settings,"office_experiment_walk_enabled",False)
         self.task=build_task(generation,profile,legacy_budget=self.legacy_budget,optional_cotton_fraction=self.optional_cotton_fraction,
-                             model_interprets_request=self.model_interprets_request)
+                             model_interprets_request=self.model_interprets_request,walk_enabled=self.walk_enabled)
         self.variant=settings.office_v013_prompt_variant
+        self.iteration3_enabled=getattr(settings,"office_experiment_iteration3_enabled",False)
+        self.allow_card_sizes=getattr(settings,"office_experiment_card_sizes_enabled",False)
+        self.standalone_shirt_blouse_enabled=getattr(settings,"office_experiment_standalone_shirt_blouse_enabled",False)
+        self.alternative_search_enabled=getattr(settings,"office_experiment_alternative_search_enabled",False)
+        prior_contract = getattr(generation, "office_contract", None) or {}
+        if (prior_contract.get("plan") or {}).get("manifest"):
+            self.alternative_search_enabled = prior_contract.get("experiment_policy", {}).get("alternative_search_enabled", False)
         self.allow_unknown_unit_contents=settings.office_experiment_allow_unknown_unit_contents
         self.allow_unknown_gender_after_filter=settings.office_experiment_allow_unknown_gender_after_filter
         self.plan=None
         self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
         self.ledger["experiment_policy"]={"model_interprets_request":self.model_interprets_request,"brand_filter_enabled":settings.yandex_brand_filter_enabled,"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"allow_unknown_gender_after_filter":self.allow_unknown_gender_after_filter,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season,"localize_style":self.localize_style}
+        self.ledger["experiment_policy"]["season_relevance_enabled"] = getattr(settings,"yandex_season_relevance_enabled",False)
+        self.ledger["experiment_policy"]["iteration3_enabled"]=self.iteration3_enabled
+        self.ledger["experiment_policy"]["plan_review_enabled"]=getattr(settings,"office_experiment_plan_review_enabled",False)
+        self.ledger["experiment_policy"]["walk_enabled"]=self.walk_enabled
+        self.ledger["experiment_policy"]["card_sizes_enabled"]=self.allow_card_sizes
+        self.ledger["experiment_policy"]["standalone_shirt_blouse_enabled"]=self.standalone_shirt_blouse_enabled
+        self.ledger["experiment_policy"]["alternative_search_enabled"]=self.alternative_search_enabled
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()
@@ -71,6 +86,20 @@ class OfficeRuntime:
         self.plan=validation.manifest
         self.save()
 
+    def inspect_card(self, search_item, item):
+        source_role=search_item.category
+        candidate=candidate_from_product(item,self.task,self.generation,source_role,search_item.id,allow_card_sizes=self.allow_card_sizes)
+        slot=next((s for s in self.plan.slots if s.category==candidate.category),None)
+        if self.iteration3_enabled and source_role=="outerwear" and (candidate.actual_type=="shirt" or self.standalone_shirt_blouse_enabled):
+            layer=next((s for s in self.plan.slots if s.category=="outerwear" and s.compatible_types==("shirt",)),None)
+            if layer is not None:
+                slot=layer
+        if slot is None or not candidate.actual_type:
+            return candidate, None, None
+        candidate=replace(candidate,role=slot.role_id)
+        assessment=assess_candidate(self.task,self.plan,slot,candidate,allow_unknown_unit_contents=self.allow_unknown_unit_contents,allow_unknown_gender_after_filter=self.allow_unknown_gender_after_filter)
+        return candidate, slot, assessment
+
     def select_cards(self,search_item,products,coverage,search_options):
         source_role=search_item.category
         observation={"role":source_role,"source_query_id":str(search_item.id),"coverage":deepcopy(coverage),"price_from":search_options.get("price_from"),"price_to":search_options.get("price_to"),"retained_by_provider":len(products),"eligible":0,"rejected":0,"unknown":0}
@@ -80,14 +109,11 @@ class OfficeRuntime:
         self.pending={}
         accepted=[]
         for item in products:
-            candidate=candidate_from_product(item,self.task,self.generation,source_role,search_item.id)
-            slot=next((s for s in self.plan.slots if s.category==candidate.category),None)
-            if slot is None or not candidate.actual_type:
+            candidate,slot,assessment=self.inspect_card(search_item,item)
+            if assessment is None:
                 observation["unknown" if not candidate.category or not candidate.actual_type else "rejected"]+=1
                 self.ledger["candidate_checks"].append({"sku":candidate.sku,"source_role":source_role,"actual_category":candidate.category,"state":"UNVERIFIED" if not candidate.category or not candidate.actual_type else "REJECTED","reason":"RETRIEVAL_MISMATCH"})
                 continue
-            candidate=replace(candidate,role=slot.role_id)
-            assessment=assess_candidate(self.task,self.plan,slot,candidate,allow_unknown_unit_contents=self.allow_unknown_unit_contents,allow_unknown_gender_after_filter=self.allow_unknown_gender_after_filter)
             self.ledger["candidate_checks"].append({"sku":candidate.sku,"variant":candidate.variant,"source_role":source_role,"role":slot.role_id,"assessment":assessment.record(),"facts":[asdict(f) for f in candidate.facts]})
             if assessment.state!="ELIGIBLE":
                 observation["rejected" if assessment.state=="REJECTED" else "unknown"]+=1
@@ -95,22 +121,40 @@ class OfficeRuntime:
             observation["eligible"]+=1
             row=deepcopy(item)
             row["category"]=candidate.category
-            # Keep the current proven variant sizes only. Existing size algorithm is still applied below.
-            if candidate.value("variant_sizes") is not None:row["sizes"]=candidate.value("variant_sizes")
+            # Keep the proven selectable card sizes in the experimental mode.
+            sizes=candidate_available_sizes(candidate,allow_card_sizes=self.allow_card_sizes)
+            if sizes is not None:
+                row["sizes"]=sizes
+            if self.allow_card_sizes and candidate.value("size_match") is not None:
+                row.setdefault("raw_data", {})["size_match"]=candidate.value("size_match")
             self.pending[candidate.sku]=candidate
             accepted.append(row)
         self.save()
         return accepted
 
-    async def search(self, marketplace, search_item, options):
+    async def search(self, marketplace, search_item, options, *, query=None):
         with trace.scope(source_query_id=str(search_item.id), role=search_item.category,
                          search_attempt=len(self.ledger["retrieval"])+1):
-            return await self._search_observed(marketplace, search_item, options)
+            return await self._search_observed(marketplace, search_item, options, query=query)
 
-    async def _search_observed(self, marketplace, search_item, options):
-        trace.record("backend", "search_request", query=search_item.search_query, options=options)
+    async def _search_observed(self, marketplace, search_item, options, *, query=None):
+        effective_query = search_item.search_query if query is None else query
+        if effective_query != search_item.search_query:
+            correction={"source_query_id":str(search_item.id),"role":search_item.category,
+                        "original":search_item.search_query,"effective":effective_query,"target_season":options.get("target_season")}
+            if correction not in self.ledger.setdefault("season_query_corrections",[]):
+                self.ledger["season_query_corrections"].append(correction)
+                self.save()
+        trace.record("backend", "search_request", query=effective_query, options=options)
         try:
-            products=await marketplace.search_products(search_item.search_query,**options)
+            market_options=dict(options)
+            if options.get("diversity_enabled"):
+                seen = {c.sku for c in self.candidates.values()} if options.get("candidate_limit") else set()
+                def eligible(item):
+                    candidate,slot,assessment=self.inspect_card(search_item,item)
+                    return candidate.sku not in seen and assessment is not None and assessment.state=="ELIGIBLE" and slot.role_id==search_item.category
+                market_options["diversity_eligibility"]=eligible
+            products=await marketplace.search_products(effective_query,**market_options)
         except Exception as error:
             trace.record("backend", "search_error", error_type=type(error).__name__,
                          outcome=asdict(provider_outcome(error,"retrieval")))
@@ -119,6 +163,9 @@ class OfficeRuntime:
                 "price_to":options.get("price_to"),"retained_by_provider":0,"eligible":0,"rejected":0,"unknown":1,
                 "error":asdict(provider_outcome(error,"retrieval"))})
             self.save()
+            if options.get("candidate_limit") and str(error) in {"yandex_gender_evidence_unknown", "yandex_gender_search_incomplete"}:
+                # This alternative was inconclusive; the remaining queries for the role may still supply candidates.
+                return []
             raise
         offset=len(self.ledger["candidate_checks"])
         selected=self.select_cards(search_item,products,getattr(marketplace,"last_search_coverage",None),options)
@@ -154,6 +201,10 @@ class OfficeRuntime:
             attempts=[a for a in self.ledger["retrieval"] if a["role"]==slot.role_id]
             full=next((a for a in reversed(attempts) if a["price_from"] is None and a["price_to"] is None),None)
             complete=bool(full and full["coverage"] and full["coverage"].get("complete"))
+            if self.alternative_search_enabled:
+                full_by_query = {a["source_query_id"]: a for a in attempts if a["price_from"] is None and a["price_to"] is None}
+                expected = sum(i["category"] == slot.role_id for i in self.ledger["plan"]["effective"]["items"])
+                complete = len(full_by_query) == expected and all(a["coverage"] and a["coverage"].get("complete") for a in full_by_query.values())
             unknown=sum(a["unknown"]+(a["coverage"] or {}).get("unknown",0) for a in attempts)
             rows.append(Coverage(slot.role_id,complete,(full["coverage"].get("proof") if complete else None),
                 sum(c.role==slot.role_id for key,c in self.candidates.items() if key not in self.conflicting_ids),
@@ -183,7 +234,7 @@ class OfficeRuntime:
             key=str(p.id);original=self.submitted.get(key)
             if original is None:continue
             data={"external_id":p.external_id,"raw_data":p.raw_data,"price":p.price}
-            fresh=candidate_from_product(data,self.task,self.generation,original.source_role,original.source_query_id,p.id)
+            fresh=candidate_from_product(data,self.task,self.generation,original.source_role,original.source_query_id,p.id,allow_card_sizes=self.allow_card_sizes)
             current[key]=replace(fresh,role=original.role)
         results=[];ready=[]
         for outfit in response.outfits:

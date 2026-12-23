@@ -1,10 +1,10 @@
 """Strict raw/effective plan validation, safe cleanup and immutable plan binding."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 import json
 import re
-from typing import Callable
+from typing import Callable, Literal
 
-from pydantic import ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.schemas.ai import SearchItem, SearchItems
 from app.services.marketplaces.yandex_gender_registry import mentioned_product_lines
@@ -18,6 +18,27 @@ class StrictItem(SearchItem):
 
 class StrictItems(SearchItems):
     model_config = ConfigDict(extra="forbid", strict=True)
+    items: list[StrictItem] = Field(min_length=1, max_length=6)
+
+
+class AlternativeCompletion(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    items: list[StrictItem] = Field(min_length=0, max_length=2)
+    reason: str
+
+
+class ReviewRequirement(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    quote: str
+    kind: Literal["required", "forbidden", "preference"]
+    interpretation: str
+
+
+class PlanReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    requirements: list[ReviewRequirement]
+    findings: list[str]
+    verdict: Literal["confirmed", "corrected"]
     items: list[StrictItem] = Field(min_length=1, max_length=6)
 
 
@@ -156,11 +177,20 @@ def _constraint_text_present(constraint, item, typ):
     return bool(pattern and _asserts(text,pattern))
 
 
-def validate_items(items: SearchItems, task, *, allow_style=False) -> list[str]:
+def validate_items(items: SearchItems, task, *, allow_style=False, iteration3_enabled=False, alternative_search_enabled=False) -> list[str]:
     issues=[]
     roles=[i.category for i in items.items]
     role_set=set(roles)
-    if len(roles)!=len(role_set): issues.append("DUPLICATE_CATEGORY")
+    if alternative_search_enabled:
+        if any(roles.count(role) > (3 if role in {"top", "bottom", "shoes", "dress"} else 1) for role in role_set):
+            issues.append("ALTERNATIVE_ROLE_LIMIT")
+        queries = [(i.category, i.search_query.strip().casefold()) for i in items.items]
+        if len(queries) != len(set(queries)):
+            issues.append("DUPLICATE_QUERY")
+        types_by_role = [(i.category, types_in(i.item_type) or (i.item_type.strip().casefold(),)) for i in items.items]
+        if len(types_by_role) != len(set(types_by_role)):
+            issues.append("DUPLICATE_ALTERNATIVE_TYPE")
+    elif len(roles)!=len(role_set): issues.append("DUPLICATE_CATEGORY")
     core={"dress","shoes"} if "dress" in role_set else {"top","bottom","shoes"}
     if not core.issubset(role_set) or not role_set.issubset(core|{"outerwear","accessory"}):
         issues.append("PLAN_STRUCTURE")
@@ -185,7 +215,7 @@ def validate_items(items: SearchItems, task, *, allow_style=False) -> list[str]:
             issues.append("TARGET_TEXT_CONFLICT")
         types=types_in(item.item_type)
         query_types=types_in(item.search_query)
-        if len(types)!=1 or len(query_types)!=1 or (types and TYPE_ROLES[types[0]]!=item.category) or (types and query_types and query_types[0] not in compatible_types(types[0])):
+        if len(types)!=1 or len(query_types)!=1 or (types and not (TYPE_ROLES[types[0]]==item.category or (iteration3_enabled and item.category=="outerwear" and types[0]=="shirt"))) or (types and query_types and query_types[0] not in compatible_types(types[0])):
             issues.append("TYPE_CATEGORY_MISMATCH")
             continue
         if not _type_asserted(item.item_type,types[0]) or not _type_asserted(item.search_query,query_types[0]):
@@ -221,13 +251,23 @@ class PlanValidation:
     raw_source: str = "raw_text"
     diagnostics: tuple[str, ...] = ()
     repair: dict | None = None
+    season_corrections: tuple[dict, ...] = ()
+    review: dict | None = None
+    alternative_completion: dict | None = None
 
     def record(self):
-        return {"raw_status":self.raw_status,"effective_status":self.effective_status,"issues":self.issues,
+        record = {"raw_status":self.raw_status,"effective_status":self.effective_status,"issues":self.issues,
                 "parsed_raw":self.parsed_raw,"effective":self.effective.model_dump() if self.effective else None,
                 "manifest":self.manifest.record() if self.manifest else None,"allow_http":self.allow_http,
                 "reason_code":self.reason_code,"raw_source":self.raw_source,"clean_version":CLEAN_VERSION,
                 "diagnostics":list(self.diagnostics),"repair":self.repair}
+        if self.season_corrections:
+            record["season_corrections"] = list(self.season_corrections)
+        if self.review is not None:
+            record["review"] = self.review
+        if self.alternative_completion is not None:
+            record["alternative_completion"] = self.alternative_completion
+        return record
 
 
 @dataclass(frozen=True)
@@ -237,7 +277,7 @@ class PlanCompletion:
     category_corrections: dict[int, str]
 
 
-def missing_plan_categories(raw, task, validation, *, open_query_types=False):
+def missing_plan_categories(raw, task, validation, *, open_query_types=False, iteration3_enabled=False):
     if task.precheck or any(issue!="PLAN_STRUCTURE" for issue in validation.issues):
         return None
     try:
@@ -251,6 +291,7 @@ def missing_plan_categories(raw, task, validation, *, open_query_types=False):
             types=types_in(item.item_type); query_types=types_in(item.search_query)
             if len(types)!=1 or len(query_types)!=1 or query_types[0] not in compatible_types(types[0]):continue
             expected=TYPE_ROLES[types[0]]
+            if iteration3_enabled and item.category=="outerwear" and types[0]=="shirt":continue
             if expected!=item.category and expected not in roles:
                 corrections[index]=expected
                 roles[index]=expected
@@ -317,7 +358,7 @@ def apply_requested_cotton_fraction(items, task):
     return SearchItems(items=adjusted)
 
 
-def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False, localize_style=False) -> PlanValidation:
+def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query, raw_source="raw_text", diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False, localize_style=False, season_relevance_enabled=False, iteration3_enabled=False, standalone_shirt_blouse_enabled=False, alternative_search_enabled=False) -> PlanValidation:
     if task.precheck:
         return PlanValidation("NOT_RUN","NOT_RUN",[],None,None,None,False,task.precheck.reason_code,raw_source)
     try:
@@ -340,6 +381,17 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
         if enriched!=candidate:
             diagnostics.append("USER_COTTON_PERCENT_APPLIED")
             candidate=enriched
+    season_corrections = []
+    if season_relevance_enabled:
+        from app.services.marketplaces.season_relevance import normalize_search_season
+        normalized = []
+        for item in candidate.items:
+            correction = normalize_search_season(item.search_query, task.season, item.category)
+            if correction.query != item.search_query or correction.ambiguous_fragments:
+                season_corrections.append({"category": item.category, **asdict(correction)})
+                diagnostics.append(correction.reason)
+            normalized.append(SearchItem(item_type=item.item_type, category=item.category, search_query=correction.query))
+        candidate = SearchItems(items=normalized)
     if localize_season:
         localized=SearchItems(items=[SearchItem(item_type=i.item_type,category=i.category,search_query=localize_season_text(i.search_query)) for i in candidate.items])
         if localized!=candidate:
@@ -352,7 +404,7 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
             diagnostics.append("STYLE_LOCALIZED")
             candidate = localized
     def blocking_issues(items):
-        issues=validate_items(items,task,allow_style=clean_service_tokens)
+        issues=validate_items(items,task,allow_style=clean_service_tokens,iteration3_enabled=iteration3_enabled,alternative_search_enabled=alternative_search_enabled)
         if task.context_version == MODEL_CONTEXT_VERSION:
             semantic_diagnostics = {"QUERY_ALTERNATIVE_UNSUPPORTED", "QUERY_NEGATION_UNRESOLVED", "UNREQUESTED_BRAND"}
             diagnostics.extend(issue for issue in issues if issue in semantic_diagnostics)
@@ -381,7 +433,7 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
     for i in cleaned.items:
         types=types_in(i.item_type)
         query_types=types_in(i.search_query)
-        recognized=(len(types)==1 and len(query_types)==1 and TYPE_ROLES[types[0]]==i.category and
+        recognized=(len(types)==1 and len(query_types)==1 and (TYPE_ROLES[types[0]]==i.category or (iteration3_enabled and i.category=="outerwear" and types[0]=="shirt")) and
                     query_types[0] in compatible_types(types[0]) and _type_asserted(i.item_type,types[0]) and
                     _type_asserted(i.search_query,query_types[0]))
         if open_query_types and not recognized:
@@ -390,22 +442,48 @@ def validate_plan(raw, task, *, cleaner: Callable[[str],str]=clean_office_query,
         else:
             proposed_type=types[0]
             allowed_types=compatible_types(proposed_type)
+        if alternative_search_enabled and len(types)==1 and TYPE_ROLES[types[0]]==i.category:
+            proposed_type=types[0]
+            allowed_types=compatible_types(proposed_type)
+            if open_query_types and len(query_types)==1 and TYPE_ROLES[query_types[0]]==i.category:
+                allowed_types=tuple(dict.fromkeys((*allowed_types, *compatible_types(query_types[0]))))
+        if standalone_shirt_blouse_enabled and types==("shirt",):
+            if i.category=="top":
+                proposed_type="shirt"
+                allowed_types=("shirt","blouse")
+            elif iteration3_enabled and i.category=="outerwear":
+                proposed_type="shirt"
+                allowed_types=("shirt",)
         slots.append(Slot(i.category,i.category,proposed_type,allowed_types,i.search_query,
                           tuple(c.id for c in task.constraints if not c.role or c.role==i.category)))
+    if alternative_search_enabled:
+        grouped = {}
+        for slot in slots:
+            prior = grouped.get(slot.role_id)
+            grouped[slot.role_id] = replace(prior, compatible_types=tuple(dict.fromkeys((*prior.compatible_types, *slot.compatible_types)))) if prior else slot
+        slots = list(grouped.values())
     slots=tuple(slots)
-    plan_id=digest([task.task_id,TYPE_VERSION,CLEAN_VERSION,[s.__dict__ for s in slots]])
+    plan_parts = [task.task_id, TYPE_VERSION, CLEAN_VERSION, [s.__dict__ for s in slots]]
+    if alternative_search_enabled:
+        plan_parts.append(cleaned.model_dump())
+    plan_id=digest(plan_parts)
     manifest=PlanManifest(plan_id,task.generation_id,task.task_id,task.context_version,CLEAN_VERSION,TYPE_VERSION,
                           "dress" if "dress" in {s.category for s in slots} else "split",slots)
-    return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)))
+    return PlanValidation("PASS","PASS",[],parsed.model_dump(),cleaned,manifest,True,None,raw_source,tuple(dict.fromkeys(diagnostics)),season_corrections=tuple(season_corrections))
 
 
-def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False, localize_style=False):
+def check_persisted_plan(task, items, record, *, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, localize_season=False, localize_style=False, season_relevance_enabled=False, iteration3_enabled=False, standalone_shirt_blouse_enabled=False, alternative_search_enabled=False):
     raw={"items":[{"item_type":i.item_type,"category":i.category,"search_query":i.search_query} for i in items]}
-    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types,optional_cotton_fraction=optional_cotton_fraction,localize_season=localize_season,localize_style=localize_style)
+    checked=validate_plan(raw,task,raw_source="persisted",diagnostic_constraint_transfer=diagnostic_constraint_transfer,clean_service_tokens=clean_service_tokens,open_query_types=open_query_types,optional_cotton_fraction=optional_cotton_fraction,localize_season=localize_season,localize_style=localize_style,season_relevance_enabled=season_relevance_enabled,iteration3_enabled=iteration3_enabled,standalone_shirt_blouse_enabled=standalone_shirt_blouse_enabled,alternative_search_enabled=alternative_search_enabled)
     stored=(record or {}).get("plan",{}).get("manifest") or {}
     if not checked.allow_http or stored.get("plan_id") != checked.manifest.plan_id or (record or {}).get("task",{}).get("task_id")!=task.task_id:
         return None
     previous=(record or {}).get("plan",{})
     checked.repair=previous.get("repair")
+    checked.review=previous.get("review")
+    checked.alternative_completion=previous.get("alternative_completion")
     checked.diagnostics=tuple(dict.fromkeys((*previous.get("diagnostics",[]),*checked.diagnostics)))
+    if previous.get("season_corrections"):
+        checked.season_corrections=tuple(previous["season_corrections"])
+        checked.parsed_raw=previous.get("parsed_raw")
     return checked

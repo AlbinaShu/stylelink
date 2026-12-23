@@ -1,6 +1,7 @@
 import json
 import logging
 from itertools import chain, product
+from math import prod
 
 from app.model_runtime import get_outfit_models
 from app.schemas import Outfit, OutfitItem, OutfitProduct, OutfitRequest, OutfitResponse
@@ -14,6 +15,107 @@ MAX_PRODUCTS_PER_CATEGORY = 8
 
 def _similarity(left: list[float], right: list[float]) -> float:
     return max(0.0, min(1.0, (sum(a * b for a, b in zip(left, right)) + 1) / 2))
+
+
+def category_limits(groups, required):
+    limits = {category: min(MAX_PRODUCTS_PER_CATEGORY, len(groups[category])) for category in required}
+    bound = max(10000, prod(limits.values()))
+    if not all(limits.values()):
+        return limits
+    while True:
+        expandable = [category for category in required if limits[category] < len(groups[category])
+                      and prod(limits.values()) // limits[category] * (limits[category] + 1) <= bound]
+        if not expandable:
+            return limits
+        category = min(expandable, key=lambda category: limits[category] / len(groups[category]))
+        limits[category] += 1
+
+
+def diversity_dimensions(candidate):
+    return (
+        {(item.category, item.model_key) for item in candidate if item.model_key},
+        {(item.category, item.silhouette, item.cut) for item in candidate if item.silhouette or item.cut},
+        {(item.category, item.verified_color) for item in candidate if item.verified_color},
+        {tuple(sorted((item.category, item.verified_color) for item in candidate))}
+        if all(item.verified_color for item in candidate) else set(),
+        {tuple(sorted(item.category for item in candidate))},
+    )
+
+
+def select_diverse(ranked, count, reference=()):
+    selected = []
+    used_ids = set()
+    seen_dimensions = [set() for _ in range(5)]
+    remaining = list(ranked)
+    decisions = {}
+    while remaining and len(selected) < count:
+        disjoint = [entry for entry in remaining if not (used_ids & {item.product_id for item in entry[1]})]
+        pool = disjoint or remaining
+        best_score = round(pool[0][0], 4)
+        equivalent = [entry for entry in pool if round(entry[0], 4) == best_score]
+        def diversity(entry):
+            return tuple(len(values - seen) for values, seen in zip(diversity_dimensions(entry[1]), seen_dimensions))
+        chosen = max(equivalent, key=diversity)
+        selected.append(chosen)
+        for entry in equivalent:
+            if entry != chosen:
+                decisions[tuple(item.product_id for item in entry[1])] = "equal_score_diversity"
+        decisions[tuple(item.product_id for item in chosen[1])] = len(selected)
+        used_ids.update(item.product_id for item in chosen[1])
+        for values, seen in zip(diversity_dimensions(chosen[1]), seen_dimensions):
+            seen.update(values)
+        remaining.remove(chosen)
+    if reference:
+        # Compare against the existing capped assembler on exactly the same pool.
+        # Each ranked result must meet its reference score at API precision.
+        floors = sorted((round(score, 4) for score, _ in reference), reverse=True)
+
+        def preserves_quality(entries):
+            scores = sorted((round(score, 4) for score, _ in entries), reverse=True)
+            return len(scores) >= len(floors) and all(score >= floor for score, floor in zip(scores, floors))
+
+        if not preserves_quality(selected):
+            selected = list(reference)
+            for entry in ranked:
+                if len(selected) == count:
+                    break
+                if entry not in selected:
+                    selected.append(entry)
+
+        def diversity_of_set(entries):
+            dimensions = [set() for _ in range(5)]
+            for _, candidate in entries:
+                for values, total in zip(diversity_dimensions(candidate), dimensions):
+                    total.update(values)
+            return tuple(len(values) for values in dimensions)
+
+        # Search for a better family/silhouette/color combination while keeping
+        # all existing hard checks and the ranked baseline quality floors.
+        for position in range(len(selected)):
+            other = selected[:position] + selected[position + 1:]
+            other_ids = {item.product_id for _, candidate in other for item in candidate}
+            original_ids = {item.product_id for item in selected[position][1]}
+            allowed_overlap = len(other_ids & original_ids)
+            best = selected[position]
+            best_diversity = diversity_of_set(selected)
+            for entry in ranked:
+                if round(entry[0], 4) < floors[-1]:
+                    break
+                if entry in other:
+                    continue
+                if len(other_ids & {item.product_id for item in entry[1]}) > allowed_overlap:
+                    continue
+                proposal = [*other, entry]
+                if not preserves_quality(proposal):
+                    continue
+                diversity = diversity_of_set(proposal)
+                if diversity > best_diversity or (diversity == best_diversity and entry[0] > best[0]):
+                    best, best_diversity = entry, diversity
+            selected[position] = best
+        selected.sort(key=lambda entry: entry[0], reverse=True)
+        decisions = {tuple(item.product_id for item in candidate): index
+                     for index, (_, candidate) in enumerate(selected, 1)}
+    return selected, decisions
 
 
 def create_outfits(request: OutfitRequest) -> OutfitResponse:
@@ -65,7 +167,12 @@ def create_outfits(request: OutfitRequest) -> OutfitResponse:
         by_category[category] = sorted(
             [item for item in items if item.product_id in vectors],
             key=lambda item: relevance[item.product_id], reverse=True,
-        )[:MAX_PRODUCTS_PER_CATEGORY]
+        )
+    reference_ids = {item.product_id for items in by_category.values() for item in items[:MAX_PRODUCTS_PER_CATEGORY]}
+    limits = (category_limits(by_category, required) if request.experimental_diversity and required
+              else {category: MAX_PRODUCTS_PER_CATEGORY for category in by_category})
+    for category, items in by_category.items():
+        by_category[category] = items[:limits.get(category, MAX_PRODUCTS_PER_CATEGORY)]
 
     if tracing:
         category_positions = {item.product_id: index for items in by_category.values()
@@ -129,6 +236,20 @@ def create_outfits(request: OutfitRequest) -> OutfitResponse:
         used_product_ids.update(product_ids)
         if len(selected_outfits) == request.outfit_count:
             break
+    reference = []
+    if request.experimental_diversity:
+        reference_used = set()
+        for entry in ranked:
+            ids = {item.product_id for item in entry[1]}
+            if not ids.issubset(reference_ids) or ids & reference_used:
+                continue
+            reference.append(entry)
+            reference_used.update(ids)
+            if len(reference) == request.outfit_count:
+                break
+        selected_outfits, decisions = select_diverse(ranked, request.outfit_count, reference)
+        if tracing:
+            selection_trace = decisions
     outfits = [
         Outfit(
             rank=rank,
@@ -157,10 +278,11 @@ def create_outfits(request: OutfitRequest) -> OutfitResponse:
     if tracing:
         write_rankings(request.generation_id, {
             "status": "completed" if outfits else "empty", "category_counts": category_counts,
-            "products": product_trace, "rejected_budget": rejected_budget, "rejected_vectors": rejected_vectors,
+            "products": product_trace, "category_limits": limits, "experimental_diversity": request.experimental_diversity,
+            "reference_scores": [round(score,4) for score,_ in reference], "rejected_budget": rejected_budget, "rejected_vectors": rejected_vectors,
             "ranked_combinations": [{"rank": index, "score": score,
                                      "product_ids": [str(item.product_id) for item in candidate],
-                                     "selection": selection_trace.get(tuple(item.product_id for item in candidate), "outfit_count_limit")}
+                                     "selection": selection_trace.get(tuple(item.product_id for item in candidate), "quality_or_diversity_selection" if request.experimental_diversity else "outfit_count_limit")}
                                     for index, (score, candidate) in enumerate(ranked, 1)],
             "outfits": [outfit.model_dump(mode="json") for outfit in outfits],
         })

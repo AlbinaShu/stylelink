@@ -60,6 +60,33 @@ def _composition(main,lining):
     return {"parts":parts,"complete":len(parts)==2 and all(p["complete"] for p in parts)} if parts else None
 
 
+def bound_card_size_variants(raw, sku, variant_sizes):
+    """Sizes exposed by the same card selector, bound through the current SKU."""
+    grouped = {}
+    for row in raw.get("variants") or []:
+        if not isinstance(row, dict):
+            continue
+        variant_id = str(row.get("osku_id"))
+        size = str(row.get("size") or "").strip()
+        if not variant_id.isdigit() or int(variant_id) <= 0 or not size:
+            continue
+        grouped.setdefault(variant_id, set()).add(size)
+    # Require the source SKU and its proven size labels in the selector.
+    if not variant_sizes or grouped.get(str(sku)) != set(variant_sizes):
+        return []
+    # Ambiguous size labels for any alternate article are not a usable choice.
+    return [{"osku_id": variant_id, "size": next(iter(labels))}
+            for variant_id, labels in grouped.items() if len(labels) == 1]
+
+
+def candidate_available_sizes(candidate, *, allow_card_sizes=False):
+    if allow_card_sizes:
+        variants = candidate.value("card_size_variants")
+        if variants:
+            return list(dict.fromkeys([*(candidate.value("variant_sizes") or []), *(row["size"] for row in variants)]))
+    return candidate.value("variant_sizes")
+
+
 def capture_card_facts(document, product):
     """No title/slug guesses, grouped variant prices or unknown delivery fees are promoted to verified facts."""
     sku=str(product.get("external_id"))
@@ -138,11 +165,12 @@ def capture_card_facts(document, product):
         if material:
             add("material_include",material,"structured_card");add("material_exclude",material,"structured_card")
     matched_sizes=list(dict.fromkeys(str(v["size"]) for v in variants if v.get("size") is not None))
-    if matched_sizes and offers:add("variant_sizes",matched_sizes,"structured_variant")
+    if matched_sizes and offers:
+        add("variant_sizes",matched_sizes,"structured_variant")
     return [f.__dict__ for f in facts]
 
 
-def candidate_from_product(data, task, generation, source_role, source_query_id=None, product_uuid=None):
+def candidate_from_product(data, task, generation, source_role, source_query_id=None, product_uuid=None, *, allow_card_sizes=False):
     raw=data.get("raw_data") or {};sku=str(data.get("external_id"))
     try:
         facts=tuple(Fact(**f) for f in raw.get("office_facts",[]))
@@ -154,10 +182,28 @@ def candidate_from_product(data, task, generation, source_role, source_query_id=
     candidate=Candidate(sku,variant,str(product_uuid) if product_uuid else None,source_role,source_role,None,None,facts,str(source_query_id) if source_query_id else None)
     category=candidate.value("category");typ=candidate.value("item_type")
     if category and variant and category!="accessory":
-        sizes=candidate.value("variant_sizes")
+        source_sizes=candidate.value("variant_sizes")
+        if allow_card_sizes and source_sizes and not candidate.values("card_size_variants"):
+            # Existing snapshots already store the selector and a SKU-bound size fact.
+            # Recover evidence for the selector without promoting unknown size mappings.
+            card_variants=bound_card_size_variants(raw,sku,source_sizes)
+            ref=next(f for f in facts if f.field=="variant_sizes")
+            if card_variants:
+                facts=(*facts,Fact("card_size_variants",card_variants,sku,variant,"structured_card",ref.source_ref,ref.checked_at,CONTRACT_VERSION))
+                candidate=Candidate(sku,variant,candidate.product_uuid,source_role,source_role,None,None,facts,candidate.source_query_id)
+        sizes=candidate_available_sizes(candidate,allow_card_sizes=allow_card_sizes)
         target=SizeRecommendationService.target_size_for_category(category=category,gender=generation.gender,chest=generation.chest,waist=generation.waist,hips=generation.hips,shoe_size=generation.shoe_size)
         if target is not None and sizes:
             selected=SizeRecommendationService.select_search_candidate_size(target,sizes,category)
-            ref=next(f for f in facts if f.field=="variant_sizes")
+            card_variants=candidate.value("card_size_variants") if allow_card_sizes else None
+            ref=next(f for f in facts if f.field==("card_size_variants" if card_variants else "variant_sizes"))
             facts=(*facts,Fact("size_eligibility",selected is not None,sku,variant,"system_verified",ref.source_ref,ref.checked_at,"frozen-size-service"))
+            if allow_card_sizes:
+                selected_ids=[row["osku_id"] for row in card_variants or [] if row["size"]==selected]
+                on_source=selected is not None and selected in (source_sizes or [])
+                match={"target":target,"selected_size":selected,"source_sizes":source_sizes or [],
+                       "card_sizes":sizes,"matching_skus":selected_ids,
+                       "scope":"source_sku" if on_source else "card_variant" if selected is not None else "no_match",
+                       "alternate_price_stock_confirmed":False}
+                facts=(*facts,Fact("size_match",match,sku,variant,"system_verified",ref.source_ref,ref.checked_at,"card-size-selection-v1"))
     return Candidate(sku,variant,str(product_uuid) if product_uuid else None,source_role,category or source_role,category,typ,facts,str(source_query_id) if source_query_id else None)

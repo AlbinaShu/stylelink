@@ -1,4 +1,4 @@
-"""Render the second P1-01 attempt from actual trace, with local archived photos."""
+"""Render a P1 diagnostic from the actual trace and archived photos."""
 import argparse
 import base64
 from collections import Counter
@@ -113,6 +113,9 @@ def collect_cards(events):
             row = ensure(e); row['provider_decision'] = e.get('decision'); row['provider_reason'] = e.get('reason')
             if e.get('product'):
                 row['product'] = e['product']
+        if e['event']=='season_card_decision':
+            row = ensure(e)
+            row['season_evidence'] = {key:e[key] for key in ('status','reason','target_seasons','declared_seasons','evidence')}
         if e['event']=='gender_unknown_retained':
             row = ensure(e); row['gender_unknown_retained'] = True; row['gender_evidence'] = e.get('evidence')
         if e['event']=='guard_decisions':
@@ -182,45 +185,14 @@ def candidate_flow(events, cards, ranking, outfits, run):
                      'name': product.get('name'), 'category': product.get('category'), 'price': product.get('price'),
                      'url': card.get('url'), 'image_url': url, 'image_sha256': sha,
                      'provider_status': card.get('provider_decision'), 'backend_status': card.get('guard_state') or 'NOT_RUN',
+                     'season_evidence': card.get('season_evidence'),
+                     'model_identity': (product.get('raw_data') or {}).get('model_identity'),
                      'product_id': product_id, 'ml_input_position': positions.get(product_id),
                      'ml_category': ml.get('category'), 'ml_score': ml.get('score'), 'ml_category_rank': ml.get('category_rank'),
                      'ml_full_category_rank_reconstructed': full_ranks.get(product_id),
                      'ml_reason': ml.get('reason'), 'best_ranked_combination': best, 'final_outfits': final.get(sku, [])})
     return {'backend_order_matches_http': [x['product_id'] for x in backend] == [x['product_id'] for x in ml_input],
             'ml_input_count': len(ml_input), 'cards': flow}, pictures
-
-
-def render_size_diagnostics(events, outfits, manifest):
-    decisions = {str(e['sku']): e for e in events if e['event'] == 'size_decision'}
-    shift_req = next((e['payload'] for e in events if e['event'] == 'size_shift_request'), {})
-    shift_res = next((e['payload'] for e in events if e['event'] == 'size_shift_response'), {})
-    reviews = {p['product_id']: len(p.get('reviews') or []) for p in shift_req.get('products', [])}
-    predictions = {p['product_id']: p for p in shift_res.get('predictions', [])}
-    rows = []
-    for outfit in outfits:
-        for item in outfit['items']:
-            decision = decisions.get(str(item['sku']), {})
-            prediction = predictions.get(item['product_id'], {})
-            rows.append([esc(outfit['rank']), esc(item['sku']), esc(item['name']), esc(decision.get('target')),
-                         esc(', '.join(item.get('available_sizes') or []) or None), esc(decision.get('selected_size')),
-                         esc(item.get('recommended_size')), esc(reviews.get(item['product_id'])),
-                         esc(prediction.get('status')), esc(prediction.get('num_fit_reviews'))])
-    accepted = sum(e['decision'] == 'retained' for e in decisions.values())
-    excluded = sum(e['decision'] == 'excluded' for e in decisions.values())
-    search_targets = {e['role']: e['options'].get('target_size') for e in events if e['event'] == 'search_request'}
-    guard_size_fail = sum(g['key']['constraint_id']=='size' and g['status']=='FAIL'
-                          for e in events if e['event']=='guard_decisions' for check in e['checks']
-                          for g in (check.get('assessment') or {}).get('gates',[]))
-    content = '<h2>Как проверялся размер</h2><ol>'
-    content += '<li><b>До запроса.</b> SizeRecommendationService вычисляет базовую метку по общей RU-сетке из мерок для категории одежды; для обуви берётся размер анкеты. Фактические базовые значения в поисковых запросах — '+esc(', '.join(f'{role}: {target}' for role,target in search_targets.items()))+'. В структурированном размерном фильтре одежды допускается по одному соседнему размеру с каждой стороны, для обуви ±1 EU, включая половинные размеры. Фактические ID фильтров сохранены в HTTP-трассировке.</li>'
-    content += '<li><b>После карточки и до FashionCLIP.</b> Проверяется метка размера конкретного SKU. Достаточно пересечения с одной из поисковых меток (например, диапазон 50–52 проходит при допустимом 52). В офисном guard получили size=FAIL '+esc(guard_size_fail)+' проверок карточек. После этого общий размерный фильтр допустил '+esc(accepted)+' товаров и исключил '+esc(excluded)+'.</li>'
-    content += '<li><b>После сборки FashionCLIP.</b> recommend_for_offer заново сопоставляет доступные размеры с базовым размером. Рекомендация сохраняется при его совпадении с меткой продавца, например 54 входит в 54–56. При наличии только соседней метки рекомендация остаётся пустой. Расчёт использует общую размерную сетку и метки варианта; точные мерки изделия и независимое соответствие таблице производителя здесь не проверялись.</li>'
-    if manifest['settings'].get('reviews') == 'none':
-        content += '<li><b>После выбора товаров.</b> В данном прогоне сбор отзывов сознательно отключён настройкой reviews=none. Backend передал B2 пустой список отзывов для каждого итогового товара. B2 вернул insufficient_evidence (недостаточно свидетельств), 0 отзывов, 0 отзывов о посадке, fit_signal и confidence неизвестны. Фактическое наличие отзывов на Маркете в этом прогоне не проверялось.</li>'
-    else:
-        content += '<li><b>После выбора товаров.</b> B2 анализирует доступные отзывы о посадке. Фактическое количество и статус для каждого товара отражены в таблице.</li>'
-    content += '</ol><p>Доступный размер, допущенный размер и рекомендуемый размер — разные поля. Допуск в FashionCLIP по соседнему размеру позволяет получить образ, при этом остаётся необходимость проверить таблицу продавца и примерить вещь.</p>'
-    return content + table(['Образ','SKU','Товар','Базовый','Размер SKU','Допуск к ML','Рекомендованный','Отзывы передано','B2 статус','Отзывы о посадке'], rows)
 
 
 def render_candidate_flow(cards, flow, pictures, ranking):
@@ -235,28 +207,52 @@ def render_candidate_flow(cards, flow, pictures, ranking):
         ['NOT_RUN','Backend не проверял карточку, например адаптер исключил её раньше.',esc(counts['NOT_RUN'])],
     ])
     content += '<p>retained — адаптер сохранил карточку, excluded — исключил. PASS — проверка пройдена, FAIL — проверка не пройдена, UNKNOWN — атрибут или доказательство неизвестны, NA — проверка неприменима. RETRIEVAL_MISMATCH — категория вне плана либо тип/категория не подтверждены. В этом эксперименте неизвестный состав единицы продажи и неизвестный пол при подтверждённом структурированном фильтре разрешены.</p>'
-    content += f'<p>Фотографии доступны для {photo_count} из {len(records)} разобранных карточек из локальных изображений, использованных ML. Для остальных указаны ссылки; новых загрузок фотографий не выполнялось.</p>'
-    def photo(row):
+    content += f'<p>Фотографии доступны для {photo_count} из {len(records)} разобранных карточек из локального архива ML и отдельной загрузки изображений полученных товаров. Для остальных указаны ссылки и отметка об отсутствии фото.</p>'
+    def photo(row, identify=False):
         src = pictures.get(row['initial_position'])
-        return f'<img class="candidate-photo" src="{src}" alt="{esc(row.get("name"))}">' if src else '<span class="small">Фото не сохранено</span>'
+        identifier = f' id="candidate-photo-{row["initial_position"]}"' if identify else ''
+        return f'<img class="candidate-photo"{identifier} src="{src}" alt="{esc(row.get("name"))}">' if src else '<span class="small">Фото не сохранено</span>'
     def link(row):
         return f'<a href="{esc(row["url"])}" target="_blank" rel="noopener">{esc(row["sku"])}</a><br>{esc(row["name"])}' if row.get('url') else esc(row['sku'])
-    content += table(['№ / запрос','Фото','SKU / товар','Размеры, цена','Маркет','Backend','Проверки и причины'], [[f'{row["initial_position"]} / {esc(row["search_attempt"])}',photo(row),link(row),esc(card.get('product',{}).get('sizes'))+'<br>'+esc(money(row['price'])),esc(row['provider_status']),esc(row['backend_status']),esc(card.get('provider_reason') or card.get('guard_reason') or ', '.join(g['id']+'='+g['status'] for g in card.get('gates',[]) if g['status'] in {'FAIL','UNKNOWN'}) or '—')] for card,row in zip(cards,records)])
+    content += table(['№ / запрос','Фото','SKU / товар','Размеры, цена','Маркет','Backend','Проверки и причины'], [[f'{row["initial_position"]} / {esc(row["search_attempt"])}',photo(row,identify=True),link(row),esc(card.get('product',{}).get('sizes'))+'<br>'+esc(money(row['price'])),esc(row['provider_status']),esc(row['backend_status']),esc(card.get('provider_reason') or card.get('guard_reason') or ', '.join(g['id']+'='+g['status'] for g in card.get('gates',[]) if g['status'] in {'FAIL','UNKNOWN'}) or '—')+(det('Сезон: '+row['season_evidence']['status'],row['season_evidence']) if row['season_evidence'] else '')+(det('Модель / вариант',row['model_identity']) if row.get('model_identity') else '')+det('Характеристики и проверки',{'brand':(card.get('product') or {}).get('brand'),'attributes':card.get('attributes'),'guard_facts':card.get('guard_facts'),'gates':card.get('gates')})] for card,row in zip(cards,records)])
     if not ranking:
         return content
-    reasons = {'category_limit':'Вне первых 8 товаров своей категории по оценке релевантности',
+    reasons = {'category_limit':'За пределами лимита своей категории по оценке релевантности',
                'selected_for_combinations':'Допущен к перебору сочетаний', 'vector_unavailable':'Вектор изображения/текста недоступен', 'not_encoded':'ML не закодировал товар'}
     def selection(value):
-        return f'Итоговый образ {value}' if isinstance(value,int) else {'shared_product':'Комбинация повторяет товар уже выбранного образа','outfit_count_limit':'Лимит числа образов достигнут до этой комбинации'}.get(value,str(value))
+        return f'Итоговый образ {value}' if isinstance(value,int) else {'shared_product':'Комбинация повторяет товар уже выбранного образа','outfit_count_limit':'Лимит числа образов достигнут до этой комбинации','quality_or_diversity_selection':'Не вошло в итоговый отбор с ограничениями качества и разнообразия','equal_score_diversity':'При равной оценке выбрана другая комбинация'}.get(value,str(value))
     ml_rows = sorted((row for row in records if row['ml_input_position'] is not None), key=lambda row:row['ml_input_position'])
     ml_reasons = Counter(row['ml_reason'] for row in ml_rows)
-    content += f'<h2>Что поступило в FashionCLIP и почему выбраны эти вещи</h2><p>Фактическая последовательность HTTP-запроса к ML: {flow["ml_input_count"]} товаров. Совпадение порядка с Backend — {"да" if flow["backend_order_matches_http"] else "нет"}. Из них {ml_reasons["selected_for_combinations"]} вошли в перебор (до 8 на категорию), {ml_reasons["category_limit"]} остались за пределами лимита категории. Балл товара — нормализованная близость его вектора к контексту запроса. Балл сочетания учитывает среднюю релевантность товаров и попарную сочетаемость (80% и 20%).</p>'
+    content += f'<h2>Что поступило в FashionCLIP и почему выбраны эти вещи</h2><p>Фактическая последовательность HTTP-запроса к ML: {flow["ml_input_count"]} товаров. Совпадение порядка с Backend — {"да" if flow["backend_order_matches_http"] else "нет"}. Из них {ml_reasons["selected_for_combinations"]} вошли в перебор, {ml_reasons["category_limit"]} остались за пределами лимита категории. Балл товара — нормализованная близость его вектора к контексту запроса. Балл сочетания учитывает среднюю релевантность товаров и попарную сочетаемость (80% и 20%).</p>'
+    if ranking.get('category_limits'):
+        content += det('Лимиты по категориям и контрольные оценки',{'category_limits':ranking['category_limits'],'reference_scores':ranking.get('reference_scores',[])})
     content += '<p>Полный ранг восстановлен сортировкой сохранённых оценок с исходным порядком при равных значениях. Ранг допуска к сочетаниям взят непосредственно из ML-трассировки.</p>'
     content += table(['Позиция HTTP','Фото','SKU / товар','Категория','Оценка','Полный ранг / ранг допуска','Решение ML','Лучшее сочетание с товаром','Итоговый образ'], [[esc(row['ml_input_position']),photo(row),link(row),esc(row['ml_category']),esc(round(row['ml_score'],4) if row['ml_score'] is not None else None),esc(row['ml_full_category_rank_reconstructed'])+' / '+esc(row['ml_category_rank']),esc(reasons.get(row['ml_reason'],row['ml_reason'])),esc(f'№{row["best_ranked_combination"]["rank"]} · {selection(row["best_ranked_combination"]["selection"])}' if row['best_ranked_combination'] else 'Нет в сохранённом ранжировании'),esc(', '.join(map(str,row['final_outfits'])) or '—')] for row in ml_rows])
-    sku_by_id={row['product_id']:row['sku'] for row in ml_rows}
+    products_by_id={row['product_id']:row for row in ml_rows}
     combos=ranking.get('ranked_combinations',[])
     content += f'<p>Ранжировано {len(combos)} сочетаний, исключено по бюджету {ranking.get("rejected_budget",0)}, по отсутствию векторов {ranking.get("rejected_vectors",0)}. Для бюджетных исключений сохранён общий счётчик. Для каждого прошедшего сочетания доступны ранг, оценка, SKU и фактическое решение отбора. Индивидуальное объяснение семантической оценки модели отсутствует; его можно исследовать по изображениям, запросу и сравнительным баллам.</p>'
-    content += '<details><summary>Все ранжированные сочетания FashionCLIP</summary>'+table(['Ранг','SKU','Оценка','Решение'],[[esc(c['rank']),esc(', '.join(sku_by_id.get(pid,pid) for pid in c['product_ids'])),esc(round(c['score'],4)),esc(selection(c['selection']))] for c in combos])+'</details>'
+    def combination_products(combo):
+        parts=[]
+        for pid in combo['product_ids']:
+            row=products_by_id[pid]
+            picture=(f'<img class="candidate-photo" loading="lazy" data-photo-ref="candidate-photo-{row["initial_position"]}" alt="{esc(row["name"])}">'
+                     if pictures.get(row['initial_position']) else '<span class="small">Фото не сохранено</span>')
+            parts.append(f'<div class="combination-item">{picture}<br>{link(row)}<br>{esc(money(row["price"]))}</div>')
+        return '<div class="combination-items">'+''.join(parts)+'</div>'
+    content += '<style>.combination-items{display:flex;flex-wrap:wrap;gap:10px}.combination-item{width:130px;font-size:12px}</style>'
+    headers=['Ранг','Фотографии товаров','Оценка','Стоимость','Решение']
+    page_size=50
+    pages=[combos[index:index+page_size] for index in range(0,len(combos),page_size)] or [[]]
+    content += '<details id="ranked-combinations"><summary>Все ранжированные сочетания FashionCLIP</summary>'
+    content += '<p>Используйте страницы для просмотра всего ранжированного пула в порядке оценок.</p>'
+    content += '<div class="combination-navigation"><button id="combination-prev" type="button">Предыдущая</button> <span id="combination-page"></span> <button id="combination-next" type="button">Следующая</button></div><div id="combination-view"></div>'
+    for page_index, page in enumerate(pages):
+        content += f'<template id="combination-template-{page_index}">'+table(headers,[
+            [esc(c['rank']),combination_products(c),esc(round(c['score'],4)),esc(money(sum(products_by_id[pid]['price'] for pid in c['product_ids']))),esc(selection(c['selection']))]
+            for c in page])+'</template>'
+    content += '</details>'
+    content += f'<script>const combinations=document.getElementById("ranked-combinations");const pageCount={len(pages)};let pageIndex=0;'
+    content += """function renderCombinations(){if(!combinations.open)return;const view=document.getElementById("combination-view");view.replaceChildren(document.getElementById("combination-template-"+pageIndex).content.cloneNode(true));for(const img of view.querySelectorAll("[data-photo-ref]")){const source=document.getElementById(img.dataset.photoRef);if(source)img.src=source.src;}document.getElementById("combination-page").textContent=(pageIndex+1)+"/"+pageCount;document.getElementById("combination-prev").disabled=pageIndex===0;document.getElementById("combination-next").disabled=pageIndex===pageCount-1;}document.getElementById("combination-prev").onclick=()=>{if(pageIndex>0){pageIndex--;renderCombinations();}};document.getElementById("combination-next").onclick=()=>{if(pageIndex<pageCount-1){pageIndex++;renderCombinations();}};combinations.addEventListener("toggle",renderCombinations);renderCombinations();</script>"""
     return content
 
 
@@ -266,6 +262,19 @@ def make_report(run, *, download_final=False, download_candidate_images=False, v
     result=stand.read(private/'result.json') if (private/'result.json').is_file() else {'backend_status':'running','outfits':[]}
     manifest=stand.read(private/'manifest.json'); case=stand.read(private/'input.json'); budget=stand.read(private/'market_budget.json')
     outfits=result.get('outfits',[])
+    specification=manifest.get('methodology_spec',{}).get('version','v0.1.3')
+    scenario_id=case['id']
+    rating_filename=f'{scenario_id}-ratings-v3.json' if specification=='v0.1.4' else f'{scenario_id}-ratings-v2.json'
+    if manifest['settings'].get('alternative_search_enabled'):
+        rating_filename=f'{scenario_id}-ratings-alternatives-v1.json'
+    title='Повседневный образ для прогулки' if scenario_id=='P1-02' else 'Офисный smart casual'
+    if manifest['settings'].get('alternative_search_enabled'):
+        title += ' · альтернативные запросы'
+    profile=case['profile']
+    profile_text=(f"Женщина · {profile['height']} см · {profile['weight']} кг · {profile['chest']}/{profile['waist']}/{profile['hips']} см · "
+                  f"{case['size_reference']} · обувь {profile['shoe_size']} · {profile['city']} · весна–осень · до {case['generation']['budget']:,} ₽. "
+                  + ('Верх + брюки/джинсы + закрытая обувь. Верхняя одежда не требуется.' if scenario_id=='P1-02' else 'Верх + брюки + обувь.'))
+    profile_text=profile_text.replace(',', ' ')
     ratings = ratings or {}
     expected_rating_fields = {f'{outfit["rank"]}-{key}' for outfit in outfits for key in [*(criterion[0] for criterion in RATING_CRITERIA), 'comment']}
     if ratings and (set(ratings) != expected_rating_fields or any(not isinstance(value, str) or (not key.endswith('-comment') and value not in {'', '0', '1', '2'}) for key, value in ratings.items())):
@@ -287,8 +296,8 @@ def make_report(run, *, download_final=False, download_candidate_images=False, v
     http=[e for e in events if e['stage']=='market' and e['event']=='http_request']
     http_replays=[e for e in events if e['stage']=='market' and e['event']=='http_replay']
     responses={e['http_attempt']:e for e in events if e['stage']=='market' and e['event']=='http_response'}
-    gqs=[e for e in events if e['stage']=='gigachat' and e['event'] in {'request','repair_request'}]
-    grs=[e for e in events if e['stage']=='gigachat' and e['event'] in {'response','repair_response','error','repair_error'}]
+    gqs=[e for e in events if e['stage']=='gigachat' and e['event'] in {'request','repair_request','review_request','alternatives_request'}]
+    grs=[e for e in events if e['stage']=='gigachat' and e['event'] in {'response','repair_response','review_response','error','repair_error','review_error','alternatives_response','alternatives_error'}]
     replay=[e for e in events if e['stage']=='gigachat' and e['event']=='response_replay']
     guard=[e for e in events if e['event'] in {'guard_decisions','search_error'}]
     fq=[e for e in events if e['stage']=='fashionclip' and e['event']=='http_request']
@@ -330,17 +339,43 @@ def make_report(run, *, download_final=False, download_candidate_images=False, v
     metrics['requested_interval_seconds']=manifest['settings'].get('interval_min')
     metrics['http_start_gaps_seconds']={'count':len(gaps),'min':min(gaps) if gaps else None,'median':median(gaps) if gaps else None,'max':max(gaps) if gaps else None}
     metrics['plan_replayed']=bool(replay)
+    metrics['gigachat_new_calls']=len(gqs)
+    recorded_plan=private/'recorded_plan.json'
+    if replay and recorded_plan.is_file():
+        recorded=stand.read(recorded_plan)
+        if recorded.get('source_request_at') and recorded.get('source_response_at'):
+            metrics['gigachat_seconds']=(t(recorded['source_response_at'])-t(recorded['source_request_at'])).total_seconds()
+    metrics['deferred_retries']=[]
+    by_attempt={e['http_attempt']:e for e in http}
+    for event in events:
+        if event['event']!='deferred_retry_delegated':
+            continue
+        attempt=event['http_attempt']
+        request=by_attempt.get(attempt)
+        next_request=by_attempt.get(attempt+1)
+        next_response=responses.get(attempt+1)
+        metrics['deferred_retries'].append({
+            'attempt':attempt,'status':event['status'],'reason':event['reason'],
+            'next_attempt':next_request.get('http_attempt') if next_request else None,
+            'actual_wait_after_response_seconds':span(event,next_request),
+            'same_request':request['url']==next_request['url'] if request and next_request else None,
+            'next_status':next_response.get('status') if next_response else None})
+
     metrics['brand_filter_enabled']=manifest['settings'].get('brand_filter',True)
+    metrics['methodology_spec']=manifest.get('methodology_spec')
+    metrics['photo_archive']=stand.read(private/'image_http.json') if (private/'image_http.json').is_file() else None
     stand.write(run/'technical_summary.json',metrics)
     stand.write(run/'actual_searches.json',rows)
     stand.write(run/'card_evidence.json',cards)
     stand.write(run/'candidate_flow.json',flow)
     stand.write(run/'http_evidence.json',[{'request':e,'response':responses.get(e['http_attempt'])} for e in http])
     if http_replays:stand.write(run/'replayed_http_evidence.json',http_replays)
-    content=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StyleLink P1-01 · повторная диагностика</title><style>
+    content=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StyleLink {esc(scenario_id)} · техническая диагностика</title><style>
     *{{box-sizing:border-box}}body{{margin:0;background:#f8f7f3;color:#27322c;font:15px/1.55 system-ui,sans-serif}}main{{max-width:1230px;margin:auto;padding:38px 25px 70px}}h1{{font:clamp(34px,5vw,56px)/1.1 Georgia,serif;margin:10px 0 18px}}h2{{font:28px Georgia,serif;border-bottom:1px solid #d5d9d2;margin-top:40px;padding-bottom:9px}}h3{{margin:0;font-size:22px}}a{{color:#235840}}.small{{font-size:13px;color:#53615a}}.eyebrow{{text-transform:uppercase;letter-spacing:1.2px;font-size:12px;color:#235840;font-weight:bold}}.banner{{background:#e9efe8;border-left:5px solid #315d44;padding:15px;border-radius:4px}}.blocked{{border-color:#a94738;background:#f5e6e0}}.metrics{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}}.metric,.look{{background:white;border:1px solid #d5d9d2;border-radius:8px;padding:18px}}.metric b{{display:block;font-size:26px}}.metric span{{font-size:13px;color:#53615a}}.brief{{font-size:18px;padding:20px;background:#fff;border:1px solid #d5d9d2;border-radius:8px}}.look{{margin:20px 0}}.lookhead{{display:flex;justify-content:space-between;align-items:center;gap:12px}}.total{{font-size:20px;font-weight:bold}}.products{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}}.product{{border:1px solid #e1e4dd;border-radius:7px;padding:10px;overflow:hidden}}.product img,.placeholder{{width:100%;height:255px;object-fit:contain;background:#f4f4f0;display:grid;place-items:center;text-align:center}}.name{{font-size:16px;font-weight:600;margin:9px 0}}.notes{{background:#f2f3ec;padding:13px;border-radius:6px;margin-top:15px}}.scroll{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;background:white;font-size:13px}}th,td{{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #d5d9d2;overflow-wrap:anywhere}}th{{background:#e8eee6}}details{{border:1px solid #dadfd7;background:white;border-radius:6px;padding:12px;margin:9px 0}}summary{{cursor:pointer;font-weight:600}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;font:12px Consolas,monospace}}.rating{{display:grid;grid-template-columns:2fr 1fr;gap:7px;max-width:700px}}button,input,textarea,select{{font:inherit}}select,textarea{{border:1px solid #cbd0c7;border-radius:4px;padding:6px}}button{{background:#28533d;color:white;border:0;border-radius:4px;padding:10px 15px;cursor:pointer}}@media(max-width:740px){{main{{padding:20px 12px}}.metrics{{grid-template-columns:1fr 1fr}}.products{{grid-template-columns:1fr 1fr}}.product img{{height:180px}}}}
     .rating{{grid-template-columns:minmax(0,1fr) minmax(155px,210px);gap:0 18px;max-width:none}}.rating-intro{{grid-column:1/-1;background:#f2f3ec;padding:12px;border-radius:6px;margin:6px 0 12px}}.rating-criterion{{padding:14px 0;border-bottom:1px solid #e1e4dd}}.rating-criterion label{{font-weight:600;font-size:16px}}.rating-criterion p{{margin:5px 0 8px}}.rating-scale{{margin:0;padding-left:20px;font-size:14px}}.rating-scale li{{margin:3px 0}}.rating select{{align-self:start;margin-top:14px;width:100%}}.rating textarea{{margin-top:12px;min-height:80px}}.rating-comment{{padding-top:12px;font-weight:600}}.candidate-photo{{width:100px;height:116px;object-fit:contain;background:#f4f4f0}}@media(max-width:600px){{.rating{{grid-template-columns:1fr}}.rating select{{margin:3px 0 14px}}.rating-criterion{{padding-bottom:8px}}}}
-    </style></head><body><main><div class="eyebrow">StyleLink · P1-01 · повторная техническая диагностика</div><h1>Офисный smart casual</h1><div class="banner {'blocked' if status=='BLOCKED' else ''}"><b>{status}</b> · {esc(reason or 'Штатная обработка')} · версия {esc(manifest['commit'][:7])}. Интерпретация пожеланий передана GigaChat.</div><div class="metrics"><div class="metric"><b>{len(outfits)} / 3</b><span>итоговых образов</span></div><div class="metric"><b>{metrics['cumulative_http_attempts']}</b><span>HTTP Маркета</span></div><div class="metric"><b>{duration(metrics['cumulative_active_seconds'])}</b><span>полное время Backend</span></div><div class="metric"><b>{duration(metrics['cumulative_ready_to_display_seconds'])}</b><span>готовность к отображению</span></div></div><div class="brief">«{esc(case['prompt'])}»</div><p>Женщина · 168 см · 86 кг · 108/92/116 см · RU 54–56 · обувь 39 · Краснодар · весна–осень · до 15 000 ₽. Верх + брюки + обувь.</p><h2>Образы из реальной выдачи</h2>'''
+    </style></head><body><main><div class="eyebrow">StyleLink · {esc(scenario_id)} · техническая диагностика</div><h1>{esc(title)}</h1><div class="banner {'blocked' if status=='BLOCKED' else ''}"><b>{status}</b> · {esc(reason or 'Штатная обработка')} · спецификация {esc(specification)}, код {esc(manifest['commit'][:7])}. Интерпретация пожеланий передана GigaChat.</div><div class="metrics"><div class="metric"><b>{len(outfits)} / 3</b><span>итоговых образов</span></div><div class="metric"><b>{metrics['cumulative_http_attempts']}</b><span>HTTP Маркета</span></div><div class="metric"><b>{duration(metrics['cumulative_active_seconds'])}</b><span>полное время Backend</span></div><div class="metric"><b>{duration(metrics['cumulative_ready_to_display_seconds'])}</b><span>готовность к отображению</span></div></div><div class="brief">«{esc(case['prompt'])}»</div><p>{esc(profile_text)}</p><h2>Образы из реальной выдачи</h2>'''
+    if (visual_notes or {}).get('summary'):
+        content+=f'<div class="banner blocked"><b>Диагностический результат</b> · {esc(visual_notes["summary"])}</div>'
     manifest_images=[]
     if not outfits:
         content += '<div class="look">Образы не сформированы. Фотографии и итоговые стоимости отсутствуют.</div>'
@@ -353,6 +388,9 @@ def make_report(run, *, download_final=False, download_candidate_images=False, v
             picture=f'<img src="{source}" alt="{esc(item["name"])}">' if source else '<div class="placeholder">Фотография недоступна</div>'
             link=item.get('product_url'); title=f'<a href="{esc(link)}" target="_blank" rel="noopener">{esc(item["name"])}</a>' if link and urlsplit(link).scheme=='https' and urlsplit(link).hostname=='market.yandex.ru' else esc(item['name'])
             content+=f'<section class="product">{picture}<div class="name">{title}</div><div>{esc(item.get("brand"))} · {esc(item.get("category"))} · SKU {esc(item["sku"])}</div><b>{money(item["price"])}</b><div>Рекомендованный размер: {esc(item.get("recommended_size"))}</div><div>Доступные размеры: {esc(", ".join(map(str,item.get("available_sizes") or [])) or None)}</div><div>Наличие: {"подтверждено" if fvals.get("stock") is True else "неизвестно"}</div><div>Пол карточки: {esc(fvals.get("product_line"))}</div><div>Посадка: {esc(item.get("fit_status"))}</div><div class="small">Категорийный балл ML: {esc(ml.get("score",item.get("score")))} · место {esc(ml.get("category_rank"))}</div>'
+            size_match=fvals.get('size_match')
+            if isinstance(size_match,dict) and size_match.get('scope')=='card_variant':
+                content+=f'<div class="notes">Подходящий размер есть в этой карточке: {esc(size_match.get("selected_size"))}. Размер исходного SKU: {esc(size_match.get("source_sizes"))}. Выберите необходимый вариант в карточке. Цена и наличие выбранного размерного варианта отдельно не подтверждены.</div>'
             content+=det('Факты и основания отбора',{'gates':rec.get('gates'),'facts':facts,'attributes':rec.get('attributes'),'ML':ml})+'</section>'
         content+='</div>'
         note=(visual_notes or {}).get(str(outfit['rank']))
@@ -371,35 +409,68 @@ def make_report(run, *, download_final=False, download_candidate_images=False, v
             options=''.join(f'<option value="{value}"{" selected" if value==score else ""}>{esc(title)}</option>' for value,title in [('', 'Не оценено'),('0','0 — не соответствует'),('1','1 — частично'),('2','2 — соответствует')])
             content+=f'<div class="rating-criterion" id="{field}-guide"><label for="{field}">{esc(label)}</label><p>{esc(description)}</p><ul class="rating-scale">{anchors}</ul></div><select id="{field}" aria-describedby="{field}-guide" data-rating="{outfit["rank"]}-{key}">{options}</select>'
         content+=f'<label class="rating-comment" for="r{outfit["rank"]}-comment">Комментарий</label><textarea id="r{outfit["rank"]}-comment" data-rating="{outfit["rank"]}-comment">{esc(ratings.get(f"{outfit['rank']}-comment", ""))}</textarea></div></details></article>'
-    if outfits:content+='<button onclick="exportRatings()">Скачать оценки JSON</button><script>const key="stylelink-p101-'+manifest['commit']+'-rubric-v2";const fields=[...document.querySelectorAll("[data-rating]")];let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){};for(const f of fields){if(saved[f.dataset.rating]!==undefined)f.value=saved[f.dataset.rating];f.addEventListener("change",()=>{saved[f.dataset.rating]=f.value;try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}})}function exportRatings(){const data=Object.fromEntries(fields.map(f=>[f.dataset.rating,f.value]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="P1-01-ratings-v2.json";a.click();URL.revokeObjectURL(a.href)}</script>'
-    content+='<h2>Время обработки</h2>'+table(['Этап','Измеренное время'],[[esc(a),esc(duration(b))] for a,b in [('Генерация плана GigaChat',metrics['gigachat_seconds']),('Поиск Маркета и отбор Backend',metrics['search_and_filter_seconds']),('FashionCLIP',metrics['fashionclip_seconds']),('После FashionCLIP до готовности Backend',metrics['post_fashionclip_until_ready_seconds']),('Полная обработка Backend',elapsed/1000 if elapsed is not None else None),('Готовность к отображению',ready)]])
+    if outfits:content+='<button onclick="exportRatings()">Скачать оценки JSON</button><script>const key="stylelink-p101-'+run.name+'-rubric-v2";const fields=[...document.querySelectorAll("[data-rating]")];let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){};for(const f of fields){if(saved[f.dataset.rating]!==undefined)f.value=saved[f.dataset.rating];f.addEventListener("change",()=>{saved[f.dataset.rating]=f.value;try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}})}function exportRatings(){const data=Object.fromEntries(fields.map(f=>[f.dataset.rating,f.value]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="'+rating_filename+'";a.click();URL.revokeObjectURL(a.href)}</script>'
+    content+='<h2>Время обработки</h2>'+table(['Этап','Измеренное время'],[[esc(a),esc(duration(b))] for a,b in [('Генерация, проверка и дополнение плана GigaChat',metrics['gigachat_seconds']),('Поиск Маркета и отбор Backend',metrics['search_and_filter_seconds']),('FashionCLIP',metrics['fashionclip_seconds']),('После FashionCLIP до готовности Backend',metrics['post_fashionclip_until_ready_seconds']),('Полная обработка Backend',elapsed/1000 if elapsed is not None else None),('Готовность к отображению',ready)]])
     content+='<p class="small">Отсчёт от начала локальной обработки Generation. Время готовности измерено по событию generation_completed; фактическая отрисовка frontend пользователя не измерялась. HTTP загрузки изображений в FashionCLIP входят во время ML. Паузы поиска входят в время поиска.</p>'
     if replay:content+='<p>Использован ранее записанный реальный ответ GigaChat. Новый вызов модели отсутствовал; запросы сохранены дословно.</p>'
     if continuation:
         content+=f'<p>Продолжение предыдущей попытки: {metrics["replayed_http_responses"]} успешных ответов восстановлено из сохранённых HTML; новых HTTP {budget["http_count"]}, всего за обе попытки {metrics["cumulative_http_attempts"]}. Суммарное активное время Backend {duration(metrics["cumulative_active_seconds"])}. Время от начала первой попытки с учётом перерыва {duration(metrics.get("wall_clock_seconds_including_interruption"))}.</p>'
     content+=det('Фактические интервалы между стартами HTTP',{'configured_seconds':metrics['requested_interval_seconds'],'measured':metrics['http_start_gaps_seconds']})
+    if grs:
+        stages={'request':'Первичная генерация','review_request':'Самопроверка','repair_request':'Дополнение плана','alternatives_request':'Дополнение альтернатив'}
+        responses_by_type={'request':'response','review_request':'review_response','repair_request':'repair_response','alternatives_request':'alternatives_response'}
+        call_details=[]
+        for req in gqs:
+            response=next((e for e in grs if e['event']==responses_by_type[req['event']] and t(e['at'])>=t(req['at'])),None)
+            if not response:
+                continue
+            data={}
+            try:
+                data=json.loads(response.get('raw_content') or '{}')
+            except (TypeError,ValueError):
+                pass
+            call_details.append({'stage':stages[req['event']],'seconds':span(req,response),
+                'model':(response.get('sdk_response') or {}).get('model',req.get('model')),
+                'verdict':data.get('verdict'),'items':data.get('items',[]),'requirements':data.get('requirements'),
+                'findings':data.get('findings'),'usage':(response.get('sdk_response') or {}).get('usage')})
+        metrics['gigachat_call_details']=call_details
+        content+='<h2>Генерация и самопроверка GigaChat</h2>'+table(
+            ['Этап','Модель','Время','Результат','Поисковые фразы'],
+            [[esc(c['stage']),esc(c['model']),esc(duration(c['seconds'])),esc(c['verdict'] or 'План сформирован'),
+              '<br>'.join(esc(i.get('category'))+' · '+esc(i.get('search_query')) for i in c['items'])+
+              (det('Выделенные требования и найденные противоречия',{'requirements':c['requirements'],'findings':c['findings']}) if c['requirements'] is not None else '')] for c in call_details])
     content+='<h2>Поисковый план GigaChat</h2>'+table(['Категория','Тип','Сформированная фраза','Поиск'],[[esc(i['category']),esc(i['item_type']),esc(i['search_query']),esc('Выполнена попытка' if any(r['role']==i['category'] for r in rows) else 'NOT_RUN')] for i in result.get('search_items',[])])
+    season_corrections = [c for event in events if event['event']=='plan_validation'
+                          for c in event.get('validation',{}).get('season_corrections',[])]
+    season_corrections += [event for event in events if event['event']=='yandex_season_query' and event['original']!=event['query']]
+    if season_corrections:
+        content+='<h2>Корректировки сезонности</h2>'+table(['Категория','До','После','Сезон пользователя','Причина'],
+            [[esc(c['category']),esc(c['original']),esc(c['query']),esc(c['target']),esc(c['reason'])] for c in season_corrections])
     if brand_pools:
         content+='<h2>Применённые брендовые фильтры</h2>'+table(['Попытка','Повод / стиль','Категория','Число брендов','Версия'],[[esc(e.get('search_attempt')),esc(e.get('context')),esc(e.get('category')),esc(e.get('brand_count')),esc(e.get('version'))] for e in brand_pools])
         content+='<p class="small">Выбор основан на разметке кандидатов реестра, с проверенными ID Маркета. Соответствие конкретного товара стилю и посадке оценивается отдельно.</p>'
     elif not metrics['brand_filter_enabled']:
         content+='<h2>Брендовый фильтр</h2><p>Отключён. Брендовый ID не передавался в glfilter. Полученные карточки не исключались по списку разрешённых брендов.</p>'
+    if metrics['deferred_retries']:
+        content+='<h2>Ожидание доступности каталога</h2>'+table(
+            ['HTTP ответа','Статус','Причина','Фактическая пауза','Повтор того же запроса','Статус повтора'],
+            [[esc(r['attempt']),esc(r['status']),esc(r['reason']),esc(duration(r['actual_wait_after_response_seconds'])),
+              esc(r['same_request']),esc(r['next_status'])] for r in metrics['deferred_retries']])
     content+='<h2>Фразы и результаты поиска</h2>'+table(['№','Роль','Фактическая фраза Backend','Страницы / новых / повтор ответа','Карточки / принятые Backend','Время'],[[esc(r['attempt']),esc(r['role']),esc(r['query']),esc(f"{r['pages']} / {r['http']} / {r['replayed_http']}"),esc(f"{r['parsed_cards']} / {r['guard_eligible'] if r['guard_evaluated'] else 'NOT_RUN'}"),esc(duration(r['seconds']))] for r in rows])
     for e in http:
         if e['path']=='/search':content+=det(f"Реальный HTTP-запрос №{e['http_attempt']} · {e.get('role')}",{'url':e['url'],'parameters':e['query'],'response':responses.get(e['http_attempt'])})
     content+=render_candidate_flow(cards,flow,pictures,ranking)
-    if outfits:content+=render_size_diagnostics(events,outfits,manifest)
     if not outfits and by_sku:
-        content+='<h2>Принятые товары до блокировки</h2><p>Это частичный пул кандидатов, который Backend успел принять. Комплекты из него не формировались. Ссылки открывают исходные карточки; фотографии не скачивались.</p>'
+        content+='<h2>Принятые товары до блокировки</h2><p>Это частичный пул кандидатов, который Backend успел принять. Комплекты из него не формировались. Ссылки открывают исходные карточки; доступные фотографии приведены в таблице кандидатов.</p>'
         content+=table(['SKU / товар','Бренд','Цена','Размер конкретного SKU','Состав по карточке','Фото на Маркете'], [[f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(r["sku"])} · {esc(r["product"]["name"])}</a>',esc(r['product'].get('brand')),esc(money(r['product'].get('price'))),esc(next((f['value'] for f in r.get('guard_facts',[]) if f['field']=='variant_sizes'),None)),esc(next((f['value'] for f in r.get('guard_facts',[]) if f['field']=='material_include'),None)),f'<a href="{esc(r["product"]["image_url"])}" target="_blank" rel="noopener">Открыть фото</a>' if r['product'].get('image_url') and reports.image_allowed(r['product']['image_url']) else 'Недоступно'] for r in by_sku.values()])
     if visual_notes and 'diagnostic' in visual_notes:
         content+='<h2>Диагностические наблюдения</h2>'+''.join(f'<article class="look"><h3>{esc(n["title"])}</h3><p>{esc(n["proof"])}</p><p><b>Компонент</b> — {esc(n["component"])}</p><p><b>Правила</b> — {esc(n["rules"])}</p><p><b>Предложение</b> — {esc(n["fix"])}</p><p><b>Регрессия</b> — {esc(n["test"])}</p></article>' for n in visual_notes['diagnostic'])
     content+='<h2>Технические доказательства</h2>'
-    for e in gqs:content+=det('Фактический промпт, отправленный GigaChat',e.get('prompt'))
-    for e in grs:content+=det('Исходный ответ GigaChat',e.get('raw_content') or e)
+    for e in gqs:content+=det('Проверочный промпт GigaChat' if e['event']=='review_request' else 'Промпт дополнения альтернатив' if e['event']=='alternatives_request' else 'Фактический промпт, отправленный GigaChat',e.get('prompt'))
+    for e in grs:content+=det('Ответ GigaChat на самопроверку' if e['event'] in {'review_response','review_error'} else 'Исходный ответ GigaChat',e.get('raw_content') or e)
     for e in replay:content+=det('Повторно использованный исходный ответ GigaChat',e)
-    content+=det('Версии и конфигурация',{k:manifest[k] for k in ('commit','model','settings')})+det('Итоговый статус Backend',{'status':result['backend_status'],'error':result.get('error_code'),'outcome':(result.get('contract')or{}).get('outcome'),'last_error':error})+det('FashionCLIP · ранжирование',ranking)+det('Контрольные суммы фотографий',manifest_images)
-    content+='<p class="small">Источник товаров и фотографий — реальные карточки Яндекс Маркета, дата фиксации в журнале. Фотографии встроены из сохранённых ML-ответов или дополнительной загрузки только итоговых товаров. При отсутствии фото отображается явная отметка. Техническая диагностика, не итоговый замер П1. Код PR №39.</p></main></body></html>'
+    content+=det('Версии и конфигурация',{k:manifest.get(k) for k in ('commit','model','settings','methodology_spec','system_prompt_sha256')})+det('Итоговый статус Backend',{'status':result['backend_status'],'error':result.get('error_code'),'outcome':(result.get('contract')or{}).get('outcome'),'last_error':error})+det('FashionCLIP · ранжирование',ranking)+det('Контрольные суммы фотографий',manifest_images)
+    content+=f'<p class="small">Источник товаров и фотографий — реальные карточки Яндекс Маркета, дата фиксации в журнале. Фотографии встроены из сохранённых ML-ответов или отдельной загрузки уже полученных карточек. При отсутствии фото отображается явная отметка. Техническая диагностика {esc(scenario_id)}. Снимки экранов каталога отсутствуют, HTTP и исходный HTML сохранены в журнале.</p></main></body></html>'
     (run/'report.html').write_text(content,encoding='utf8')
     stand.write(run/'image_evidence.json',manifest_images)
     metrics['report_rendered_at']=datetime.now(timezone.utc).isoformat()

@@ -150,8 +150,9 @@ def _stylelink_is_inappropriate(product, context):
     return False
 
 
-def _stylelink_rank_products(products, generation, limit):
+def _stylelink_rank_products(products, generation, limit, *, prefer_model_diversity=False, roles_by_id=None):
     from app.services.office import trace
+    from app.services.marketplaces.yandex_model_identity import family_key
 
     """Балансируем качество, категории и порядок кандидатов."""
     context = _stylelink_context_text(generation)
@@ -164,7 +165,7 @@ def _stylelink_rank_products(products, generation, limit):
     groups = {}
     for product in accepted:
         category = str(
-            getattr(product, "category", "") or "other"
+            (roles_by_id or {}).get(str(product.id), getattr(product, "category", "")) or "other"
         )
         groups.setdefault(category, []).append(product)
 
@@ -176,6 +177,7 @@ def _stylelink_rank_products(products, generation, limit):
 
     # Round-robin: не отдаём все 100 мест одной категории.
     selected = []
+    seen_models = {category:set() for category in groups}
     while len(selected) < limit and any(groups.values()):
         ordered_categories = sorted(
             groups,
@@ -188,7 +190,16 @@ def _stylelink_rank_products(products, generation, limit):
 
         for category in ordered_categories:
             if groups[category] and len(selected) < limit:
-                selected.append(groups[category].pop(0))
+                group=groups[category]
+                index=0
+                if prefer_model_diversity:
+                    best=_stylelink_quality_score(group[0])
+                    index=next((i for i,p in enumerate(group) if _stylelink_quality_score(p)==best
+                                and family_key(p) and family_key(p) not in seen_models[category]),0)
+                chosen=group.pop(index)
+                selected.append(chosen)
+                if prefer_model_diversity and family_key(chosen):
+                    seen_models[category].add(family_key(chosen))
 
     if trace.enabled():
         allowed = {p.id for p in accepted}
@@ -331,9 +342,14 @@ class GenerationPipeline:
                     if search_items:
                         saved_record = generation.office_contract or {}
                         saved_manifest = saved_record.get("plan", {}).get("manifest") or {}
-                        order = {slot["category"]: index for index, slot in enumerate(saved_manifest.get("slots", []))}
-                        search_items.sort(key=lambda row: order.get(row.category, len(order)))
-                        validation = check_persisted_plan(office.task, search_items, saved_record, diagnostic_constraint_transfer=office.diagnostic_constraint_transfer, clean_service_tokens=office.clean_service_tokens, open_query_types=office.open_query_types, optional_cotton_fraction=office.optional_cotton_fraction, localize_season=office.localize_season, localize_style=office.localize_style)
+                        recorded_items = (saved_record.get("plan", {}).get("effective") or {}).get("items", [])
+                        if office.alternative_search_enabled and recorded_items:
+                            order = {(i["category"], i["item_type"], i["search_query"]): index for index, i in enumerate(recorded_items)}
+                            search_items.sort(key=lambda row: order.get((row.category, row.item_type, row.search_query), len(order)))
+                        else:
+                            order = {slot["category"]: index for index, slot in enumerate(saved_manifest.get("slots", []))}
+                            search_items.sort(key=lambda row: order.get(row.category, len(order)))
+                        validation = check_persisted_plan(office.task, search_items, saved_record, diagnostic_constraint_transfer=office.diagnostic_constraint_transfer, clean_service_tokens=office.clean_service_tokens, open_query_types=office.open_query_types, optional_cotton_fraction=office.optional_cotton_fraction, localize_season=office.localize_season, localize_style=office.localize_style,iteration3_enabled=office.iteration3_enabled,standalone_shirt_blouse_enabled=office.standalone_shirt_blouse_enabled,alternative_search_enabled=office.alternative_search_enabled)
                         if validation is None or saved_record.get("prompt_variant") != office.variant:
                             office.ledger["previous_plan_ref"] = saved_manifest.get("plan_id")
                             office.stop(blocked("PLAN_INVALID", "plan", refs=("stale_persisted_plan",)))
@@ -390,7 +406,7 @@ class GenerationPipeline:
                 # Это не жёсткий лимит итоговой стоимости:
                 # диапазоны нужны только для формирования более
                 # релевантного по цене пула товаров для FashionCLIP.
-                item_count = len(search_items)
+                item_count = len(office.plan.slots) if office is not None and office.alternative_search_enabled else len(search_items)
 
                 target_price: float | None = None
                 price_to: float | None = None
@@ -449,6 +465,24 @@ class GenerationPipeline:
                     for search_item in search_items:
                         products = []
                         search_options = {"fallback_category": search_item.category}
+                        if office is not None and office.alternative_search_enabled and settings.catalog_provider == "yandex_market":
+                            if sum(item.category == search_item.category for item in search_items) > 1:
+                                search_options.update(candidate_limit=8, diversity_enabled=True)
+                        if office is not None and settings.office_experiment_iteration3_enabled and settings.catalog_provider=="yandex_market":
+                            search_options["diversity_enabled"] = True
+                            slot=next(s for s in office.plan.slots if s.category==search_item.category)
+                            if slot.category=="outerwear" and slot.compatible_types==("shirt",):
+                                search_options["fallback_category"]="top"
+                        search_query = search_item.search_query
+                        if settings.catalog_provider == "yandex_market" and settings.yandex_season_relevance_enabled:
+                            from dataclasses import asdict
+                            from app.services.marketplaces.season_relevance import normalize_search_season
+                            season_query = normalize_search_season(search_query, generation.season, search_item.category)
+                            search_query = season_query.query
+                            search_options["target_season"] = generation.season
+                            diagnostic("yandex_season_query", generation_id=generation_id,
+                                       source_query_id=str(search_item.id), category=search_item.category,
+                                       **asdict(season_query))
                         if gender_target is not None:
                             search_options.update(target_gender=gender_target.line, gender_source=gender_target.source)
                             diagnostic(
@@ -460,7 +494,7 @@ class GenerationPipeline:
                             )
                         if settings.catalog_provider == "yandex_market" and settings.yandex_size_filter_enabled:
                             target_size = SizeRecommendationService.target_size_for_category(
-                                category=search_item.category,
+                                category=search_options["fallback_category"],
                                 gender=generation.gender,
                                 chest=generation.chest,
                                 waist=generation.waist,
@@ -484,8 +518,10 @@ class GenerationPipeline:
                         async def search_with_context(**price_options):
                             options = {**search_options, **price_options}
                             if office is not None:
+                                if search_query != search_item.search_query:
+                                    return await office.search(marketplace, search_item, options, query=search_query)
                                 return await office.search(marketplace, search_item, options)
-                            return await marketplace.search_products(search_item.search_query, **options)
+                            return await marketplace.search_products(search_query, **options)
 
                         if target_price is not None:
                             # Ступенчато расширяем только нижнюю границу.
@@ -759,10 +795,14 @@ class GenerationPipeline:
                 # STYLELINK_OUTFIT_INTELLIGENCE_V1
                 before_quality = len(unique_products)
 
+                roles_by_id = ({key: candidate.role for key,candidate in office.candidates.items()}
+                               if office is not None and settings.office_experiment_iteration3_enabled else {})
                 unique_products = _stylelink_rank_products(
                     unique_products,
                     generation,
                     self.MAX_FASHION_CLIP_PRODUCTS,
+                    prefer_model_diversity=office is not None and settings.office_experiment_iteration3_enabled,
+                    roles_by_id=roles_by_id,
                 )
 
                 diagnostic(
@@ -807,13 +847,17 @@ class GenerationPipeline:
                     FashionClipProduct(
                         product_id=product.id,
                         name=product.name,
-                        category=product.category,
+                        category=roles_by_id.get(str(product.id), product.category),
                         price=float(product.price),
                         image_url=product.image_url,
                         description=product.description,
                         colors=product.colors,
+                        **({"model_key":identity.get("family_key"),"verified_color":identity.get("color"),
+                            "silhouette":identity.get("silhouette"),"cut":identity.get("cut")}
+                           if office is not None and settings.office_experiment_iteration3_enabled else {}),
                     )
                     for product in unique_products
+                    for identity in [((getattr(product,"raw_data",None) or {}).get("model_identity") or {})]
                 ]
 
                 fashion_clip_request = FashionClipRequest(
@@ -826,6 +870,7 @@ class GenerationPipeline:
                     ),
                     products=fashion_clip_products,
                     outfit_count=settings.outfit_count,
+                    experimental_diversity=True if office is not None and settings.office_experiment_iteration3_enabled else None,
                     required_categories=(list(dict.fromkeys(item.category for item in search_items))
                                          if office is not None or settings.catalog_provider != 'yandex_market' else None),
                 )
@@ -918,6 +963,7 @@ class GenerationPipeline:
                     raise ProviderError("no_complete_outfit_within_budget")
                 required_categories = (set(fashion_clip_request.required_categories)
                                        if fashion_clip_request.required_categories else set())
+                submitted_categories = {p.product_id:p.category for p in fashion_clip_request.products}
                 used_outfit_product_ids = set()
                 for candidate in fashion_clip_response.outfits:
                     if any(item.product_id not in products_by_id for item in candidate.items):
@@ -928,10 +974,10 @@ class GenerationPipeline:
                     if office is None and used_outfit_product_ids & candidate_ids:
                         raise RuntimeError("ML reused products across outfits")
                     used_outfit_product_ids.update(candidate_ids)
-                    if any(item.category != products_by_id[item.product_id].category
+                    if any(item.category != submitted_categories[item.product_id]
                            for item in candidate.items):
                         raise RuntimeError("ML returned a wrong product category")
-                    if required_categories and {products_by_id[item.product_id].category for item in candidate.items} != required_categories:
+                    if required_categories and {submitted_categories[item.product_id] for item in candidate.items} != required_categories:
                         raise RuntimeError("ML returned an incomplete outfit")
                     if (office is None or office.legacy_budget) and generation.budget is not None and sum(
                         float(products_by_id[item.product_id].price or 0)
@@ -989,7 +1035,7 @@ class GenerationPipeline:
                         available_sizes = (
                             SizeRecommendationService.normalize_available_sizes(
                                 product.sizes,
-                                ml_item.category,
+                                product.category,
                             )
                         )
 
@@ -997,7 +1043,7 @@ class GenerationPipeline:
                         recommended_size = (
                             SizeRecommendationService.recommend_for_offer(
                                 available_sizes=available_sizes,
-                                category=ml_item.category,
+                                category=product.category,
                                 gender=generation.gender,
                                 chest=generation.chest,
                                 waist=generation.waist,

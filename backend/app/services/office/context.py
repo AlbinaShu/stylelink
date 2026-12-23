@@ -19,12 +19,14 @@ TYPE_PATTERNS = (
     ("joggers", "bottom", r"\bджоггер\w*"), ("culottes", "bottom", r"\bкюлот\w*"),
     ("shorts", "bottom", r"\bшорт\w*"), ("leggings", "bottom", r"\b(?:леггинс|лосин)\w*"),
     ("blouse", "top", r"\bблуз\w*"), ("shirt", "top", r"\bрубаш\w*"),
-    ("tshirt", "top", r"\bфутбол\w*"), ("top", "top", r"\bтоп(?:ы|а|ов|ом)?\b"),
-    ("sweater", "top", r"\b(?:свитер|джемпер|пуловер|водолазк|лонгслив)\w*"),
+    ("polo", "top", r"\bполо\b"), ("tshirt", "top", r"\bфутбол\w*"), ("top", "top", r"\bтоп(?:ы|а|ов|ом)?\b"),
+    ("sweater", "top", r"\b(?:свитер|джемпер|пуловер|водолазк)\w*"),
+    ("longsleeve", "top", r"\bлонгслив\w*"), ("sweatshirt", "top", r"\bсвитшот\w*|\bтолстовк\w*\b(?!\s+с\s+капюшон\w*)"),
+    ("hoodie", "top", r"\bхуди\b|\bтолстовк\w*\s+с\s+капюшон\w*"),
     ("tunic", "top", r"\bтуник\w*"), ("vest", "top", r"\bжилет\w*"),
     ("dress", "dress", r"\bплать\w*"), ("jumpsuit", "dress", r"\bкомбинезон\w*"),
     ("loafers", "shoes", r"\bлофер\w*"), ("pumps", "shoes", r"\bтуфл\w*"),
-    ("flats", "shoes", r"\bбалетк\w*"), ("sneakers", "shoes", r"\bкроссов\w*"),
+    ("flats", "shoes", r"\bбалетк\w*"), ("sneakers", "shoes", r"\bкроссов\w*"), ("canvas_shoes", "shoes", r"\bкед(?:ы|а|ов|ами|ах)?\b"),
     ("boots", "shoes", r"\b(?:ботин|ботильон|сапог)\w*"), ("moccasins", "shoes", r"\bмокасин\w*"),
     ("sandals", "shoes", r"\b(?:сандал|босонож)\w*"),
     ("jacket", "outerwear", r"\b(?:пиджак|жакет)\w*"), ("coat", "outerwear", r"\bпальто\b"),
@@ -339,13 +341,14 @@ def constraints_from_prompt(prompt: str, ref: str, *, optional_cotton_fraction=F
     return tuple(constraints), tuple(dict.fromkeys(unresolved)), unsupported
 
 
-def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False, optional_cotton_fraction=False, model_interprets_request=False) -> EffectiveTask:
+def build_task(generation, profile=None, *, opposite_size_applicable=False, legacy_budget=False, optional_cotton_fraction=False, model_interprets_request=False, walk_enabled=False) -> EffectiveTask:
     gender = getattr(generation, "gender", None) or getattr(profile, "gender", None)
     prompt = getattr(generation, "prompt", None) or ""
     generation_id = str(generation.id)
     measurements = {k:getattr(generation,k,None) for k in ("height","weight","chest","waist","hips","shoe_size")}
     input_ref = digest({**measurements, "gender":gender, "prompt":prompt, **{k:getattr(generation,k,None) for k in ("budget","occasion","style","season","city")}})
     prompt_ref = digest(prompt)
+    walk_scope = model_interprets_request and walk_enabled and getattr(generation, "occasion", None) == "walk"
     if model_interprets_request:
         # Interpret free-form style and purchase intent in GigaChat. Only the
         # established PR36 wearer/line resolver and structured inputs remain.
@@ -354,7 +357,7 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False, lega
     else:
         constraints, unresolved, unsupported = constraints_from_prompt(prompt, prompt_ref,optional_cotton_fraction=optional_cotton_fraction)
         in_office_scope = office_scope_supported(getattr(generation,"occasion",None),prompt)
-    unsupported = unsupported or not in_office_scope
+    unsupported = unsupported or not (in_office_scope or walk_scope)
     target_line, source = None, "unknown"
     wearer = "SELF"
     outcome = None
@@ -389,4 +392,4 @@ def build_task(generation, profile=None, *, opposite_size_applicable=False, lega
     return EffectiveTask(generation_id,input_ref,context_version,wearer,gender,digest([generation_id,gender]),
         digest({**measurements,"gender":gender}),target_line,source,getattr(generation,"occasion",None),getattr(generation,"style",None),
         getattr(generation,"season",None),budget_state,amount if budget_state=="KNOWN_LIMIT" else None,"RUB",prompt_ref,
-        constraints,unresolved,"UNSUPPORTED" if unsupported else "OFFICE",outcome)
+        constraints,unresolved,"UNSUPPORTED" if unsupported else "WALK" if walk_scope else "OFFICE",outcome)

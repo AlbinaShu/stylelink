@@ -28,9 +28,19 @@ class Settings(BaseSettings):
     yandex_size_filter_enabled: bool = False
     yandex_size_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_size_registry.json"
     yandex_gender_filter_enabled: bool = False
+    yandex_season_relevance_enabled: bool = False
     yandex_gender_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_gender_registry.json"
     office_v013_enabled: bool = False
     office_v013_prompt_variant: Literal["A", "B"] = "B"
+    office_experiment_iteration3_enabled: bool = False
+    office_experiment_plan_review_enabled: bool = False
+    office_experiment_card_sizes_enabled: bool = False
+    office_experiment_standalone_shirt_blouse_enabled: bool = False
+    office_experiment_walk_enabled: bool = False
+    office_experiment_alternative_search_enabled: bool = False
+    style_techniques_enabled: bool = False
+    multi_outfit_planning_enabled: bool = False
+    style_techniques_path: Path = Path(__file__).resolve().parents[1] / "data/office/style_techniques_v1.json"
     office_experiment_model_interprets_request: bool = True
     office_experiment_allow_unknown_unit_contents: bool = False
     office_experiment_allow_unknown_gender_after_filter: bool = False
@@ -45,8 +55,8 @@ class Settings(BaseSettings):
     yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
     yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
     yandex_deferred_retry_enabled: bool = False
-    yandex_deferred_retry_initial_seconds: float = Field(default=60.0, gt=0)
-    yandex_deferred_retry_step_seconds: float = Field(default=30.0, gt=0)
+    yandex_deferred_retry_initial_seconds: float = Field(default=30.0, gt=0)
+    yandex_deferred_retry_step_seconds: float = Field(default=15.0, gt=0)
     yandex_search_max_pages: int = Field(default=3, ge=1, le=5)
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")

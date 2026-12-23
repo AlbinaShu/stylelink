@@ -95,7 +95,7 @@ async def test_deferred_retry_preserves_query_and_resets_after_recovery(monkeypa
 
     assert await market._get_html(url, params=params) == "product data"
     assert await market._get_html(url, params=params) == "product data"
-    assert [call.args[0] for call in sleep.await_args_list] == [60, 90, 120, 150, 60]
+    assert [call.args[0] for call in sleep.await_args_list] == [30, 45, 60, 75, 30]
     assert request.call_count == 7
     assert all(call.args == (url,) and call.kwargs["params"] == params
                and call.kwargs["allow_redirects"] is False for call in request.call_args_list)
@@ -122,7 +122,7 @@ async def test_deferred_retry_respects_retry_after_and_stops_on_forbidden(monkey
         await market._get_html(url)
     with pytest.raises(YandexMarketAccessBlocked):
         await market._get_html(url)
-    assert [call.args[0] for call in sleep.await_args_list] == [60, 180, 120]
+    assert [call.args[0] for call in sleep.await_args_list] == [30, 180, 60]
     assert request.call_count == 4
 
 
@@ -137,11 +137,11 @@ async def test_cancelled_retry_leaves_shared_cooldown(monkeypatch):
     monkeypatch.setattr(module.asyncio, "sleep", sleep)
     with pytest.raises(asyncio.CancelledError):
         await market._wait_before_retry(slot, 0, "captcha")
-    assert slot.retry_not_before == 160.0
+    assert slot.retry_not_before == 130.0
 
     sleep.side_effect = None
     await YandexMarketMarketplace()._wait_for_rate_limit(slot)
-    assert [call.args[0] for call in sleep.await_args_list] == [60, 60]
+    assert [call.args[0] for call in sleep.await_args_list] == [30, 30]
     assert slot.retry_not_before is None
 
 
@@ -154,10 +154,10 @@ async def test_provider_registry_enables_configured_deferred_retry():
         "catalog_provider": "yandex_market",
         "reviews_provider": "none",
         "yandex_deferred_retry_enabled": True,
-        "yandex_deferred_retry_initial_seconds": 60,
-        "yandex_deferred_retry_step_seconds": 30,
+        "yandex_deferred_retry_initial_seconds": 30,
+        "yandex_deferred_retry_step_seconds": 15,
     })
     async with ProviderRegistry(configured) as providers:
         assert providers.catalog._deferred_retry_enabled
-        assert providers.catalog._retry_delay(0, "captcha") == 60
-        assert providers.catalog._retry_delay(1, "captcha") == 90
+        assert providers.catalog._retry_delay(0, "captcha") == 30
+        assert providers.catalog._retry_delay(1, "captcha") == 45

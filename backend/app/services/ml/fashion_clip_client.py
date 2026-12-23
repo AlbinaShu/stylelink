@@ -41,7 +41,7 @@ class FashionClipClient:
             exclude_none=True,
             # Existing production ML rejects unknown request fields.
             exclude=({'outfit_count', 'required_categories'}
-                     if settings.catalog_provider == 'yandex_market' else set()),
+                     if settings.catalog_provider == 'yandex_market' and not request.experimental_diversity else set()),
         )
         trace.record("fashionclip", "http_request", url=url, payload=payload)
 

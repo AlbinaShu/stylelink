@@ -59,7 +59,7 @@ def source_hashes():
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in files}
 
 
-def initialize(run, *, localize_style=True):
+def initialize(run, *, localize_style=True, season_relevance_enabled=False, iteration3_enabled=False, plan_review_enabled=False, card_sizes_enabled=False, standalone_shirt_blouse_enabled=False, alternative_search_enabled=False):
     if sha(HERE / "brand_pools.json") != POOL_SHA:
         raise ValueError("H0 brand pool changed")
     run.mkdir(parents=True, exist_ok=False)
@@ -75,6 +75,14 @@ def initialize(run, *, localize_style=True):
 
         prompts = {variant: with_russian_search_language(prompt, ROOT / "backend/app/data/office")
                    for variant, prompt in prompts.items()}
+    if iteration3_enabled:
+        prompts["B"] += "\n\n" + (ROOT / "backend/app/data/office/iteration3_prompt.txt").read_text(encoding="utf-8").strip()
+    if standalone_shirt_blouse_enabled:
+        clarification=(ROOT / "backend/app/data/office/shirt_layer_clarification.txt").read_text(encoding="utf-8").strip()
+        prompts={variant:prompt+"\n\n"+clarification for variant,prompt in prompts.items()}
+    if alternative_search_enabled:
+        clarification=(ROOT / "backend/app/data/office/alternative_search_clarification.txt").read_text(encoding="utf-8").strip()
+        prompts={variant:prompt.replace("Не повторяй тип или категорию.", "Не повторяй один и тот же тип внутри роли; повтор категории используется для альтернатив.")+"\n\n"+clarification for variant,prompt in prompts.items()}
     first = rng.choice(["A", "B"])
     for index, row in enumerate(read(HERE / "inputs.json")["scenarios"]):
         case = row["input"]
@@ -96,7 +104,7 @@ def initialize(run, *, localize_style=True):
         "hashes": source_hashes(), "execution_order": order, "model": os.getenv("OFFICE_AB_GIGACHAT_MODEL"),
         "system_prompt_sha256": {variant: hashlib.sha256(prompt.encode()).hexdigest() for variant, prompt in prompts.items()},
         "settings": {"catalog": "yandex_market", "region": 35, "brand_pool_sha": POOL_SHA, "brand_size_gender_filters": True,
-                     "interval_min": 5, "interval_max": 10, "search_limit": 20, "page_limit": 3, "outfit_count": 3,
+                     "interval_min": 5, "interval_max": 5, "search_limit": 20, "page_limit": 3, "outfit_count": 3,
                      "brand_filter": True, "context_brand_filter": False,
                      "model_interprets_request": False,
                      "allow_unknown_unit_contents": False,
@@ -106,6 +114,12 @@ def initialize(run, *, localize_style=True):
                      "optional_cotton_fraction": False,
                      "repair_missing_categories": False,
                      "localize_season": False,
+                     "season_relevance_enabled": season_relevance_enabled,
+                     "iteration3_enabled": iteration3_enabled,
+                     "plan_review_enabled": plan_review_enabled,
+                     "card_sizes_enabled": card_sizes_enabled,
+                     "standalone_shirt_blouse_enabled": standalone_shirt_blouse_enabled,
+                     "alternative_search_enabled": alternative_search_enabled,
                      "localize_style": localize_style,
                      "stop_on_guard_exclusion": False,
                      "reviews": "none", "collage": "cards", "ml_url": ML_URL, "fit_backend": "b2"},
@@ -119,7 +133,7 @@ def initialize(run, *, localize_style=True):
 def configure(manifest):
     settings = manifest.get("settings", {})
     interval_min = settings.get("interval_min", 5)
-    interval_max = settings.get("interval_max", 10)
+    interval_max = settings.get("interval_max", interval_min)
     os.environ.update({"DATABASE_URL": "sqlite+aiosqlite:///:memory:", "APP_ENV": "development", "DEBUG": "false",
                        "JWT_SECRET": "local-office-trace", "SMTP_USER": "", "SMTP_PASSWORD": "", "SMTP_FROM": "local@example.invalid",
                        "GIGACHAT_CREDENTIALS": os.getenv("OFFICE_AB_GIGACHAT_CREDENTIALS", "unused-local"),
@@ -136,6 +150,16 @@ def configure(manifest):
                        "OFFICE_EXPERIMENT_OPTIONAL_COTTON_FRACTION": str(settings.get("optional_cotton_fraction", False)).lower(),
                        "OFFICE_EXPERIMENT_REPAIR_MISSING_CATEGORIES": str(settings.get("repair_missing_categories", False)).lower(),
                        "OFFICE_EXPERIMENT_LOCALIZE_SEASON": str(settings.get("localize_season", False)).lower(),
+                       "YANDEX_SEASON_RELEVANCE_ENABLED": str(settings.get("season_relevance_enabled", False)).lower(),
+                       "YANDEX_DEFERRED_RETRY_ENABLED": str(settings.get("deferred_retry_enabled", False)).lower(),
+                       "YANDEX_DEFERRED_RETRY_INITIAL_SECONDS": str(settings.get("deferred_retry_initial_seconds", 30)),
+                       "YANDEX_DEFERRED_RETRY_STEP_SECONDS": str(settings.get("deferred_retry_step_seconds", 15)),
+                       "OFFICE_EXPERIMENT_ITERATION3_ENABLED": str(settings.get("iteration3_enabled", False)).lower(),
+                       "OFFICE_EXPERIMENT_PLAN_REVIEW_ENABLED": str(settings.get("plan_review_enabled", False)).lower(),
+                       "OFFICE_EXPERIMENT_CARD_SIZES_ENABLED": str(settings.get("card_sizes_enabled", False)).lower(),
+                       "OFFICE_EXPERIMENT_STANDALONE_SHIRT_BLOUSE_ENABLED": str(settings.get("standalone_shirt_blouse_enabled", False)).lower(),
+                       "OFFICE_EXPERIMENT_WALK_ENABLED": str(settings.get("walk_enabled", False)).lower(),
+                       "OFFICE_EXPERIMENT_ALTERNATIVE_SEARCH_ENABLED": str(settings.get("alternative_search_enabled", False)).lower(),
                        "OFFICE_EXPERIMENT_LOCALIZE_STYLE": str(settings.get("localize_style", False)).lower(),
                        "YANDEX_GENDER_FILTER_ENABLED": "true", "REVIEWS_PROVIDER": "none", "POLZA_API_KEY": "",
                        "BHAPI_WB_TOKEN": "", "MPDOWN_API_KEY": "", "APIFY_API_TOKEN": "", "OUTFIT_RESULTS_LAYOUT": "cards",
@@ -173,7 +197,8 @@ class MarketStop(RuntimeError):
 
 
 class MarketBudget:
-    def __init__(self, run, limit, interval_seconds=5):
+    def __init__(self, run, limit, interval_seconds=5, *, deferred_retry_enabled=False):
+        self.deferred_retry_enabled = deferred_retry_enabled
         self.path = run / "private/market_budget.json"
         self.state = read(self.path)
         self.limit = limit
@@ -225,6 +250,19 @@ class MarketBudget:
                              raw_file=str(path.relative_to(self.trial)), sha256=sha(path), region=region_context(body),
                              redirect_target=redirect_target,
                              elapsed_ms=round((time.monotonic() - self.last_request)*1000, 2))
+                is_captcha_redirect = (
+                    redirect_target is not None and redirect_target.get("scheme") == "https"
+                    and redirect_target.get("host") == "market.yandex.ru"
+                    and redirect_target.get("path", "").rstrip("/") in {"/captcha", "/showcaptcha"}
+                )
+                adapter_captcha_body = any(marker in body[:5000] for marker in (
+                    "Вы не робот?", "Are you not a robot?", "Please confirm that you are not a robot"))
+                if self.deferred_retry_enabled and (is_captcha_redirect or (response.status_code == 200 and adapter_captcha_body) or response.status_code == 429):
+                    # Return the original challenge/limited response without following any redirect.
+                    # The application's existing backoff controls the next ordinary request.
+                    trace.record("market", "deferred_retry_delegated", http_attempt=attempt,
+                                 status=response.status_code, reason="rate_limit" if response.status_code == 429 else "captcha")
+                    return response
                 if response.status_code in (403, 429) or 300 <= response.status_code < 400 or any(m in body[:5000] for m in CAPTCHA_MARKERS):
                     self.stop("access_blocked_or_redirect")
                 if response.status_code == 200 and region_context(body)["region_id"] != 35:
@@ -237,7 +275,7 @@ class MarketBudget:
 
 
 class LiveCatalog:
-    def __init__(self, trial, interval_min=5, interval_max=10, allow_unknown_gender_after_filter=False, brand_filter=True):
+    def __init__(self, trial, interval_min=5, interval_max=5, allow_unknown_gender_after_filter=False, brand_filter=True):
         from app.services.marketplaces.yandex_market import YandexMarketMarketplace
         from app.services.marketplaces.brand_registry import load_yandex_brand_allowlist
         from app.services.marketplaces.yandex_size_registry import load_yandex_size_registry
@@ -261,7 +299,7 @@ class LiveCatalog:
 
     async def search_products(self, query, **options):
         market = self.markets[POOL[options["fallback_category"]]]
-        entry = {"query": query, "options": options}
+        entry = {"query": query, "options": {k:v for k,v in options.items() if k!="diversity_eligibility"}}
         try:
             result = await market.search_products(query, **options)
             entry["products"] = result
@@ -287,7 +325,7 @@ class ReplayCatalog:
             raise RuntimeError("Replay missing a Market call")
         entry = self.calls[self.index]
         self.index += 1
-        if entry["query"] != query or entry["options"] != options or "error_type" in entry:
+        if entry["query"] != query or entry["options"] != {k:v for k,v in options.items() if k!="diversity_eligibility"} or "error_type" in entry:
             raise RuntimeError("Replay differs from actual Market request")
         self.last_search_coverage = entry["coverage"]
         return entry["products"]
@@ -417,7 +455,7 @@ def run_stage(run, stage, max_http):
             raise RuntimeError("Local frozen FashionCLIP/B2 service is not ready")
     configure(manifest)
     interval_min = manifest.get("settings", {}).get("interval_min", 5)
-    interval_max = manifest.get("settings", {}).get("interval_max", 10)
+    interval_max = manifest.get("settings", {}).get("interval_max", interval_min)
     budget = MarketBudget(run, max_http, interval_min) if stage == "market" else None
     for entry in manifest["execution_order"]:
         trial = run / "private" / entry["scenario"] / entry["variant"]
@@ -456,10 +494,16 @@ def main():
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--approve", action="store_true", help="Explicit approval for a live stage")
     parser.add_argument("--max-http", type=int)
+    parser.add_argument("--iteration3", action="store_true")
+    parser.add_argument("--plan-review", action="store_true")
+    parser.add_argument("--card-sizes", action="store_true")
+    parser.add_argument("--shirt-blouse", action="store_true")
+    parser.add_argument("--alternative-search", action="store_true")
+    parser.add_argument("--season-relevance", action="store_true", help="Freeze season relevance in a newly initialized manifest")
     args = parser.parse_args()
     run = args.run.resolve()
     if args.stage == "init":
-        initialize(run)
+        initialize(run, season_relevance_enabled=args.season_relevance, iteration3_enabled=args.iteration3, plan_review_enabled=args.plan_review, card_sizes_enabled=args.card_sizes, standalone_shirt_blouse_enabled=args.shirt_blouse,alternative_search_enabled=args.alternative_search)
     elif args.stage == "report":
         from reports import render
         render(run)

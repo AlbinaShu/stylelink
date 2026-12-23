@@ -256,7 +256,7 @@ def core_constraints(task,slot):
     core=[Constraint("identity","variant_identity","eq",True,kind="EVIDENCE"),
           Constraint("policy_filter","policy_filter","eq",True,kind="POLICY"),
           Constraint("line","product_line","compatible",task.target_line),
-          Constraint("actual_category","category","eq",slot.category,kind="POLICY"),
+          Constraint("actual_category","category","eq","top" if slot.category=="outerwear" and slot.compatible_types==("shirt",) else slot.category,kind="POLICY"),
           Constraint("plan_type","item_type","in",slot.compatible_types,kind="POLICY"),
           Constraint("unit_contents","unit_contents","eq","single"),Constraint("stock","stock","eq",True),
           Constraint("size","size_eligibility","eq",True),Constraint("price","price","exists",None),
@@ -394,7 +394,7 @@ def check_final(task,plan,submitted: dict[str,Candidate], response_generation_id
     if current is not None and any(i not in current or submitted[i].fingerprint!=current[i].fingerprint for i in ids):return invalid("STALE_VARIANT_OR_PRICE",stale=True)
     for item,c in zip(items,selected):
         category=item.category if hasattr(item,"category") else item["category"]
-        if category!=c.category:return invalid("PLAN_CONFORMANCE_FAIL")
+        if category!=c.role:return invalid("PLAN_CONFORMANCE_FAIL")
     snapshot_ref=digest([plan.plan_id,[c.fingerprint for c in selected]])
     record("plan_conformance","PASS",None,True,snapshot_ref)
     record("complete_roles","PASS",None,True,snapshot_ref)

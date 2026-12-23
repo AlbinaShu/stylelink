@@ -162,9 +162,63 @@ def budget_test(run):
     print("PASS: 302 destination recorded and redirect not followed")
 
 
+
+async def deferred_budget_test(run):
+    """The diagnostic capture must allow the application's own retry policy."""
+    import requests
+    from unittest.mock import AsyncMock, patch
+    from app.services.marketplaces import yandex_market as module
+    from app.services.office import trace
+
+    stand.write(run / "private/market_budget.json", {"http_count": 0, "stop_reason": None})
+    budget = stand.MarketBudget(run, 4, deferred_retry_enabled=True)
+    budget.trial = run / "private"
+    market = module.YandexMarketMarketplace(deferred_retry_enabled=True)
+    url = market.SEARCH_URL
+    params = {"text": "блузка", "page": 2, "glfilter": ["14805991:14805993"]}
+    prepared = requests.Request("GET", url, params=params).prepare()
+    challenge = requests.Response()
+    challenge.status_code = 302
+    challenge.url = prepared.url
+    challenge.headers["Location"] = "/showcaptcha?challenge=fixture"
+    challenge._content = b""
+    success = requests.Response()
+    success.status_code = 200
+    success.url = prepared.url
+    success._content = b'{"GLOBAL_DELIVERY_POINT":{"regionId":35}}'
+    forbidden = requests.Response()
+    forbidden.status_code = 403
+    forbidden.url = prepared.url
+    forbidden._content = b""
+    replies = iter([challenge, challenge, success, forbidden])
+    calls = []
+    def original(_session, request, **kwargs):
+        calls.append(request.url)
+        assert kwargs["allow_redirects"] is False
+        return next(replies)
+    send = budget.intercept(original)
+    def get(url, params=None, **kwargs):
+        return send(None, requests.Request("GET", url, params=params).prepare(), **kwargs)
+    log = []
+    with trace.observe(log.append), patch.object(stand.time, "sleep"), patch.object(module.requests, "get", side_effect=get), patch.object(market, "_wait_for_rate_limit", AsyncMock()), patch.object(module.asyncio, "sleep", AsyncMock()) as sleep:
+        assert await market._get_html(url, params) == success._content.decode()
+        assert [call.args[0] for call in sleep.await_args_list] == [30, 45]
+        assert budget.state["stop_reason"] is None
+        try:
+            await market._get_html(url, params)
+            raise AssertionError("403 was not stopped")
+        except stand.MarketStop:
+            pass
+    assert calls == [prepared.url] * 4
+    assert sum(e["event"] == "deferred_retry_delegated" for e in log) == 2
+    assert budget.state["stop_reason"] == "access_blocked_or_redirect"
+    print("PASS: diagnostic delegates CAPTCHA response to existing 30/45 second retry; exact request preserved; 403 terminal")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="office-trace-smoke-") as temp:
         run = Path(temp) / "synthetic"
         stand.initialize(run, localize_style=False)
         asyncio.run(exercise(run))
         budget_test(run)
+        asyncio.run(deferred_budget_test(run / "deferred_test"))

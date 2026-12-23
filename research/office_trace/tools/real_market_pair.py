@@ -39,9 +39,9 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
     return None
 
 
-def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False, allow_unknown_gender_after_filter=False):
+def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False, allow_unknown_gender_after_filter=False, season_relevance_enabled=False, iteration3_enabled=False):
     old_manifest = stand.read(source / "private/manifest.json")
-    stand.initialize(run, localize_style=old_manifest["settings"].get("localize_style", False))
+    stand.initialize(run, localize_style=old_manifest["settings"].get("localize_style", False), season_relevance_enabled=season_relevance_enabled, iteration3_enabled=iteration3_enabled)
     private = run / "private"
     manifest = stand.read(private / "manifest.json")
     manifest["model"] = old_manifest["model"]
@@ -227,6 +227,7 @@ class PrefixReplay:
         self.index = 0
         self.expected_next = None
         self.paused_after_guard = False
+        self.resume_retry_offset = 0
         log_path = source_trial / "market.jsonl"
         if not log_path.exists():
             return
@@ -287,6 +288,14 @@ class PrefixReplay:
                     raise RuntimeError("Next request differs from previous interruption")
                 trace.record("market", "resume_interrupted_request", replayed_count=self.index, path=urlsplit(prepared.url).path)
                 self.expected_next = None
+                if self.resume_retry_offset:
+                    retry_delay = market._retry_delay
+                    market._retry_delay = lambda attempt, reason, retry_after=None: retry_delay(
+                        attempt + self.resume_retry_offset, reason, retry_after)
+                    try:
+                        return await original(url, params)
+                    finally:
+                        market._retry_delay = retry_delay
             return await original(url, params)
 
         market._get_html = get_html
@@ -372,7 +381,7 @@ def market_attempt(run, manifest, budget, entry):
     stand.write(trial / "state.json", state)
     try:
         settings = manifest["settings"]
-        catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", 10),
+        catalog = stand.LiveCatalog(trial, settings.get("interval_min", 5), settings.get("interval_max", settings.get("interval_min", 5)),
                                     settings.get("allow_unknown_gender_after_filter", False), settings.get("brand_filter", True))
         replay = None
         if manifest.get("continuation"):
@@ -490,13 +499,15 @@ if __name__ == "__main__":
     parser.add_argument("--optional-cotton-fraction", action="store_true")
     parser.add_argument("--repair-missing-categories", action="store_true")
     parser.add_argument("--localize-season", action="store_true")
+    parser.add_argument("--iteration3", action="store_true")
+    parser.add_argument("--season-relevance", action="store_true")
     parser.add_argument("--stop-on-guard-exclusion", action="store_true")
     parser.add_argument("--approve", action="store_true")
     args = parser.parse_args()
     if args.stage == "init":
         scenarios = [f"O{i:02}" for i in range(1, 7)] if args.all_scenarios else args.scenario
         initialize(args.run.resolve(), args.source.resolve(), args.resume.resolve() if args.resume else None,
-                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season,args.stop_on_guard_exclusion,args.allow_unknown_gender_after_filter)
+                   scenarios, args.interval_seconds, args.scenario_pause_seconds, args.allow_unknown_unit_contents, args.legacy_budget, args.diagnostic_constraint_transfer, args.clean_service_tokens, args.open_query_types, args.optional_cotton_fraction, args.repair_missing_categories,args.localize_season,args.stop_on_guard_exclusion,args.allow_unknown_gender_after_filter,args.season_relevance,args.iteration3)
     elif args.approve:
         run_market(args.run.resolve(), pairwise=args.stage == "pairs")
     else:

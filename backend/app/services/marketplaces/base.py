@@ -14,6 +14,10 @@ class MarketplaceService(ABC):
         target_size: str | None = None,
         target_gender: str | None = None,
         gender_source: str | None = None,
+        target_season: str | None = None,
+        diversity_enabled: bool = False,
+        diversity_eligibility=None,
+        candidate_limit: int | None = None,
     ) -> list[dict]:
         """
         Ищет товары на маркетплейсе.
