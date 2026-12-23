@@ -23,7 +23,7 @@ class LocalizedPlan:
 
         raw=self.previous["effective"]
         trace.record("backend","season_plan_replay",source_plan_sha256=self.source_sha,original_effective=raw)
-        options={k:self.settings.get(k,False) for k in ("diagnostic_constraint_transfer","clean_service_tokens","open_query_types","optional_cotton_fraction","localize_season")}
+        options={k:self.settings.get(k,False) for k in ("diagnostic_constraint_transfer","clean_service_tokens","open_query_types","optional_cotton_fraction","localize_season","localize_style")}
         result=validate_plan(raw,task,raw_source="localized_persisted_plan",**options)
         result.repair=self.previous.get("repair")
         result.diagnostics=tuple(dict.fromkeys((*self.previous.get("diagnostics",[]),*result.diagnostics)))

@@ -30,7 +30,7 @@ class RecordedPlan:
                              clean_service_tokens=self.settings.get("clean_service_tokens", False),
                              open_query_types=self.settings.get("open_query_types", False),
                              optional_cotton_fraction=self.settings.get("optional_cotton_fraction", False),
-                             localize_season=self.settings.get("localize_season", False))
+                             localize_season=self.settings.get("localize_season", False), localize_style=self.settings.get("localize_style", False))
 
 
 def archive_current_plan(trial):

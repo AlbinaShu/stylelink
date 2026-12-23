@@ -59,7 +59,7 @@ def complete(run):
         generation=SimpleNamespace(id=stand.read(trial/"generation.json")["generation_id"],**case["generation"])
         task=build_task(generation,SimpleNamespace(**case["profile"]),legacy_budget=settings.get("legacy_budget",False),
                         optional_cotton_fraction=settings.get("optional_cotton_fraction",False))
-        options={k:settings.get(k,False) for k in ("diagnostic_constraint_transfer","clean_service_tokens","open_query_types","optional_cotton_fraction","localize_season")}
+        options={k:settings.get(k,False) for k in ("diagnostic_constraint_transfer","clean_service_tokens","open_query_types","optional_cotton_fraction","localize_season","localize_style")}
         initial=validate_plan(response["raw_content"],task,**options)
         target=missing_plan_categories(response["raw_content"],task,initial,open_query_types=options["open_query_types"])
         checked.append(relative.as_posix())

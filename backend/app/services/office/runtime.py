@@ -33,6 +33,7 @@ class OfficeRuntime:
         self.optional_cotton_fraction=settings.office_experiment_optional_cotton_fraction
         self.repair_missing_categories=settings.office_experiment_repair_missing_categories
         self.localize_season=settings.office_experiment_localize_season
+        self.localize_style=settings.office_experiment_localize_style
         self.model_interprets_request=settings.office_experiment_model_interprets_request
         self.task=build_task(generation,profile,legacy_budget=self.legacy_budget,optional_cotton_fraction=self.optional_cotton_fraction,
                              model_interprets_request=self.model_interprets_request)
@@ -41,7 +42,7 @@ class OfficeRuntime:
         self.allow_unknown_gender_after_filter=settings.office_experiment_allow_unknown_gender_after_filter
         self.plan=None
         self.ledger={"version":CONTRACT_VERSION,"guard_version":GUARD_VERSION,"task":self.task.record(),"prompt_variant":self.variant,"retrieval":[],"candidate_checks":[],"edges":[],"submitted":[],"final_checks":[]}
-        self.ledger["experiment_policy"]={"model_interprets_request":self.model_interprets_request,"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"allow_unknown_gender_after_filter":self.allow_unknown_gender_after_filter,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season}
+        self.ledger["experiment_policy"]={"model_interprets_request":self.model_interprets_request,"allow_unknown_unit_contents":self.allow_unknown_unit_contents,"allow_unknown_gender_after_filter":self.allow_unknown_gender_after_filter,"legacy_budget":self.legacy_budget,"diagnostic_constraint_transfer":self.diagnostic_constraint_transfer,"clean_service_tokens":self.clean_service_tokens,"open_query_types":self.open_query_types,"optional_cotton_fraction":self.optional_cotton_fraction,"repair_missing_categories":self.repair_missing_categories,"localize_season":self.localize_season,"localize_style":self.localize_style}
         self.pending={}
         self.candidates={}
         self.conflicting_ids=set()

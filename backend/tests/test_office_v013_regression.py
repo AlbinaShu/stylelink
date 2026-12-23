@@ -11,9 +11,9 @@ from uuid import uuid5, NAMESPACE_URL
 
 import pytest
 
-from app.services.office.context import build_task, TYPE_ROLES
+from app.services.office.context import build_task, TYPE_ROLES, localize_style_text
 from app.services.office.contracts import Constraint, blocked, CONTEXT_VERSION, CLEAN_VERSION, GUARD_VERSION
-from app.services.office.plan import validate_plan
+from app.services.office.plan import validate_plan, check_persisted_plan
 from app.services.office.guard import (Candidate, Fact, ExpectedGate, GateResult, Evidence, Coverage, FinalCheck,
     assess_candidate, budget_gate, check_final, compare, exhaustion_proof, gate_key, request_outcome, verify_gate_set)
 from app.services.office.runtime import provider_outcome
@@ -119,6 +119,38 @@ def test_experiment_gender_conflict_still_blocks():
     result = assess_candidate(t, p, slot, c, allow_unknown_gender_after_filter=True)
     assert result.state == 'UNVERIFIED'
     assert result.integrity_issues
+
+
+@pytest.mark.parametrize("source,expected", [
+    ("Smart Casual", "элегантный кэжуал"), ("smart_casual", "элегантный кэжуал"),
+    ("business-casual", "деловой кэжуал"), ("casual", "кэжуал"),
+    ("business", "деловой"), ("sport", "спортивный"), ("romantic", "романтический"),
+    ("classic", "классический"), ("minimalism", "минимализм"), ("streetwear", "уличный"),
+    ("рубашка casual хлопок 100% белая O'STIN", "рубашка кэжуал хлопок 100% белая O'STIN"),
+    ("спортмастер sportswear smartcasual кэжуал", "спортмастер sportswear smartcasual кэжуал"),
+])
+def test_localize_known_style_labels(source, expected):
+    assert localize_style_text(source) == expected
+    assert localize_style_text(expected) == expected
+
+
+def test_style_localization_keeps_registry_brand(monkeypatch):
+    from app.services.office import context
+    monkeypatch.setattr(context, "brands_in", lambda text: {"classic sport"})
+    assert context.localize_style_text("Classic Sport рубашка casual") == "Classic Sport рубашка кэжуал"
+
+
+def test_localized_style_plan_reloads_without_changing_queries():
+    t = task()
+    rows = split()
+    rows[0]["search_query"] = "рубашка женская smart casual белая"
+    result = validate_plan({"items": rows}, t, localize_style=True)
+    assert result.allow_http
+    assert result.effective.items[0].search_query == "рубашка женская элегантный кэжуал белая"
+    checked = check_persisted_plan(t, result.effective.items, {"plan": result.record(), "task": t.record()}, localize_style=True)
+    assert checked is not None
+    assert checked.manifest.plan_id == result.manifest.plan_id
+    assert checked.effective == result.effective
 
 
 def test_experiment_unit_contents_conflict_and_missing_gate_block():

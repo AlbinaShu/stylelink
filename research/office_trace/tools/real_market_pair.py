@@ -41,7 +41,7 @@ def interrupted_trial(source_run, relative, allow_unknown_unit_contents):
 
 def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, scenario_pause_seconds=0, allow_unknown_unit_contents=False, legacy_budget=False, diagnostic_constraint_transfer=False, clean_service_tokens=False, open_query_types=False, optional_cotton_fraction=False, repair_missing_categories=False, localize_season=False, stop_on_guard_exclusion=False, allow_unknown_gender_after_filter=False):
     old_manifest = stand.read(source / "private/manifest.json")
-    stand.initialize(run)
+    stand.initialize(run, localize_style=old_manifest["settings"].get("localize_style", False))
     private = run / "private"
     manifest = stand.read(private / "manifest.json")
     manifest["model"] = old_manifest["model"]
@@ -112,6 +112,8 @@ def initialize(run, source, resume=None, scenarios=None, interval_seconds=None, 
         prior = stand.read(resume / "private/manifest.json")
         if prior["settings"].get("allow_unknown_unit_contents", False) != allow_unknown_unit_contents:
             raise ValueError("A changed unit-contents policy requires a new paired run")
+        if prior["settings"].get("localize_style", False) != manifest["settings"]["localize_style"]:
+            raise ValueError("A changed search-language policy requires a new plan run")
         prior_budget = stand.read(resume / "private/market_budget.json")
         changed_budget = prior["settings"].get("legacy_budget", False) != legacy_budget or prior["settings"].get("budget_product_prices_only", False)
         if not prior_budget.get("stop_reason"):

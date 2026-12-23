@@ -28,7 +28,7 @@ def configure(monkeypatch, db, variant="B"):
     async def session():
         yield db
     monkeypatch.setattr(pipeline,"AsyncSessionLocal",session)
-    for key,val in dict(office_v013_enabled=True,office_v013_prompt_variant=variant,office_experiment_model_interprets_request=False,catalog_provider="yandex_market",
+    for key,val in dict(office_v013_enabled=True,office_v013_prompt_variant=variant,office_experiment_model_interprets_request=False,office_experiment_localize_style=False,catalog_provider="yandex_market",
                         yandex_brand_filter_enabled=True,yandex_size_filter_enabled=True,yandex_gender_filter_enabled=True).items():
         monkeypatch.setattr(pipeline.settings,key,val)
 
@@ -389,6 +389,37 @@ async def test_experiment_localizes_season_in_model_context_and_market_request(d
     assert "Сезон: весна-осень" in service.client.chat_parse.call_args.args[0]
     assert g.season=="spring-autumn"
     assert any(call.args[0]=="рубашка женская весна-осень casual" for call in catalog.search_products.await_args_list)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant", ["A", "B"])
+async def test_russian_style_reaches_model_and_catalog(db, monkeypatch, variant):
+    configure(monkeypatch, db, variant)
+    monkeypatch.setattr(pipeline.settings, "office_experiment_model_interprets_request", True)
+    monkeypatch.setattr(pipeline.settings, "office_experiment_localize_style", True)
+    monkeypatch.setattr(pipeline.settings, "office_experiment_localize_season", True)
+    g = await make_generation(db, prompt="Офисный образ smart casual, брюки", style="smart_casual")
+    rows = split()
+    rows[0]["search_query"] = "рубашка женская smart-casual spring-autumn хлопок белая"
+    rows[1]["search_query"] = "брюки женские business casual"
+    rows[2]["search_query"] = "лоферы женские casual"
+    service = GigaChatService.__new__(GigaChatService)
+    service.client = SimpleNamespace(chat_parse=Mock(return_value=(SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps({"items": rows}, ensure_ascii=False)))]), None)))
+    monkeypatch.setattr(pipeline, "GigaChatService", lambda: service)
+    catalog = SimpleNamespace(search_products=AsyncMock(return_value=[]), last_search_coverage={"complete": False, "unknown": 1})
+    with pytest.raises(OfficeBlocked):
+        await pipeline.GenerationPipeline()._run(g.id, SimpleNamespace(catalog=catalog))
+    prompt = service.client.chat_parse.call_args.args[0]
+    assert "Стиль: элегантный кэжуал" in prompt
+    assert g.prompt in prompt and g.style == "smart_casual"
+    assert "Названия стилей передавай по-русски" in prompt
+    assert "Допустимы общепринятые термины smart casual, business" not in prompt
+    queries = {call.args[0] for call in catalog.search_products.await_args_list}
+    assert queries == {"рубашка женская элегантный кэжуал весна-осень хлопок белая", "брюки женские деловой кэжуал", "лоферы женские кэжуал"}
+    plan_record = g.office_contract["plan"]
+    assert plan_record["parsed_raw"]["items"][0]["search_query"] == rows[0]["search_query"]
+    assert "STYLE_LOCALIZED" in plan_record["diagnostics"]
+    assert g.office_contract["experiment_policy"]["localize_style"] is True
 
 
 @pytest.mark.asyncio

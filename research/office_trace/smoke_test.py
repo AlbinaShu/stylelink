@@ -165,6 +165,6 @@ def budget_test(run):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="office-trace-smoke-") as temp:
         run = Path(temp) / "synthetic"
-        stand.initialize(run)
+        stand.initialize(run, localize_style=False)
         asyncio.run(exercise(run))
         budget_test(run)

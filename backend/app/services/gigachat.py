@@ -259,7 +259,7 @@ class GigaChatService:
 
     def office_user_context(self, generation, task):
         # The same read-only effective values and builder are used for both arms.
-        from app.services.office.context import localize_season_text
+        from app.services.office.context import localize_season_text, localize_style_text
 
         effective = SimpleNamespace(**{k: getattr(generation,k,None) for k in (
             "occasion","style","season","budget","height","weight","chest","waist","hips","prompt"
@@ -268,12 +268,18 @@ class GigaChatService:
             effective.budget = "без ограничения"
         if settings.office_experiment_localize_season and isinstance(effective.season,str):
             effective.season=localize_season_text(effective.season)
+        if settings.office_experiment_localize_style and isinstance(effective.style, str):
+            effective.style = localize_style_text(effective.style, preserve_brands=False)
         wearer = f"\nКонтекст {task.context_version}: пол выше — целевая товарная линия. Носитель: {task.wearer}, исходный пол носителя: {task.wearer_gender or 'не указан'}. Мерки относятся к этому носителю."
         return effective,wearer
 
     def office_system_prompt(self, variant: str) -> str:
-        candidate = Path(__file__).resolve().parents[1] / "data/office/prompt_v013.txt"
-        return candidate.read_text(encoding="utf-8").rstrip("\n") if variant == "B" else SEARCH_ITEMS_SYSTEM_PROMPT
+        prompt_dir = Path(__file__).resolve().parents[1] / "data/office"
+        prompt = (prompt_dir / "prompt_v013.txt").read_text(encoding="utf-8").rstrip("\n") if variant == "B" else SEARCH_ITEMS_SYSTEM_PROMPT
+        if settings.office_experiment_localize_style:
+            from app.services.office.prompt_language import with_russian_search_language
+            prompt = with_russian_search_language(prompt, prompt_dir)
+        return prompt
 
     def build_office_prompt(self, generation, task, variant: str) -> str:
         effective,wearer=self.office_user_context(generation,task)
@@ -358,7 +364,8 @@ class GigaChatService:
                  "clean_service_tokens":settings.office_experiment_clean_service_tokens,
                  "open_query_types":settings.office_experiment_open_query_types,
                  "optional_cotton_fraction":settings.office_experiment_optional_cotton_fraction,
-                 "localize_season":settings.office_experiment_localize_season}
+                 "localize_season":settings.office_experiment_localize_season,
+                 "localize_style":settings.office_experiment_localize_style}
         initial=validate_plan(raw,task,raw_source=raw_source,**options)
         if not settings.office_experiment_repair_missing_categories:
             return initial

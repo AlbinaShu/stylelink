@@ -54,12 +54,12 @@ def sha(path):
 def source_hashes():
     files = [*HERE.glob("*.py"), HERE / "inputs.json", HERE / "brand_pools.json",
              *sorted((ROOT / "backend/app").rglob("*.py")), *sorted((ROOT / "backend/app/data").rglob("*.json")),
-             ROOT / "backend/app/data/office/prompt_v013.txt", *sorted((ROOT / "ml/app").rglob("*.py")),
+             *sorted((ROOT / "backend/app/data/office").glob("*.txt")), *sorted((ROOT / "ml/app").rglob("*.py")),
              ROOT / "backend/requirements.txt", ROOT / "ml/requirements.txt", ROOT / "ml/models/B2_tfidf_logistic_regression.joblib"]
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in files}
 
 
-def initialize(run):
+def initialize(run, *, localize_style=True):
     if sha(HERE / "brand_pools.json") != POOL_SHA:
         raise ValueError("H0 brand pool changed")
     run.mkdir(parents=True, exist_ok=False)
@@ -69,6 +69,12 @@ def initialize(run):
     prompt_a = next(ast.literal_eval(node.value) for node in module.body if isinstance(node, ast.Assign)
                     and any(isinstance(target, ast.Name) and target.id == "SEARCH_ITEMS_SYSTEM_PROMPT" for target in node.targets))
     prompts = {"A": prompt_a, "B": (ROOT / "backend/app/data/office/prompt_v013.txt").read_text(encoding="utf-8").rstrip("\n")}
+    if localize_style:
+        sys.path.insert(0, str(ROOT / "backend"))
+        from app.services.office.prompt_language import with_russian_search_language
+
+        prompts = {variant: with_russian_search_language(prompt, ROOT / "backend/app/data/office")
+                   for variant, prompt in prompts.items()}
     first = rng.choice(["A", "B"])
     for index, row in enumerate(read(HERE / "inputs.json")["scenarios"]):
         case = row["input"]
@@ -99,6 +105,7 @@ def initialize(run):
                      "optional_cotton_fraction": False,
                      "repair_missing_categories": False,
                      "localize_season": False,
+                     "localize_style": localize_style,
                      "stop_on_guard_exclusion": False,
                      "reviews": "none", "collage": "cards", "ml_url": ML_URL, "fit_backend": "b2"},
         "dependencies": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions() if p.metadata["Name"]},
@@ -127,6 +134,7 @@ def configure(manifest):
                        "OFFICE_EXPERIMENT_OPTIONAL_COTTON_FRACTION": str(settings.get("optional_cotton_fraction", False)).lower(),
                        "OFFICE_EXPERIMENT_REPAIR_MISSING_CATEGORIES": str(settings.get("repair_missing_categories", False)).lower(),
                        "OFFICE_EXPERIMENT_LOCALIZE_SEASON": str(settings.get("localize_season", False)).lower(),
+                       "OFFICE_EXPERIMENT_LOCALIZE_STYLE": str(settings.get("localize_style", False)).lower(),
                        "YANDEX_GENDER_FILTER_ENABLED": "true", "REVIEWS_PROVIDER": "none", "POLZA_API_KEY": "",
                        "BHAPI_WB_TOKEN": "", "MPDOWN_API_KEY": "", "APIFY_API_TOKEN": "", "OUTFIT_RESULTS_LAYOUT": "cards",
                        "FASHION_CLIP_URL": ML_URL, "SIZE_SHIFT_URL": ML_URL, "OUTFIT_COUNT": "3", "MARKETPLACE_MAX_SEARCHES": "6",

@@ -53,6 +53,21 @@ STYLE_CONTEXT = re.compile(r"(?:(?:в\s+стиле|стиль)\s+)?(?:споко
 SEASON_CONTEXT = re.compile(r"(?:на\s+)?(?:осен\w*|зим\w*|весн\w*|лет\w*)(?:(?:\s+|\s*[-–/]\s*|\s+и\s+)(?:осен\w*|зим\w*|весн\w*|лет\w*))*")
 ENGLISH_SEASON = re.compile(r"\b(?:spring[-–—_/\s]+aut[uo]mn|aut[uo]mn[-–—_/\s]+spring|spring|aut[uo]mn|summer|winter)\b",re.I)
 SEASON_TRANSLATIONS = {"spring":"весна","autumn":"осень","automn":"осень","summer":"лето","winter":"зима"}
+STYLE_TRANSLATIONS = {
+    "smart casual": "элегантный кэжуал", "business casual": "деловой кэжуал",
+    "casual": "кэжуал", "business": "деловой", "sport": "спортивный",
+    "sports": "спортивный", "sporty": "спортивный", "classic": "классический",
+    "classical": "классический", "romantic": "романтический", "minimalism": "минимализм",
+    "minimalist": "минималистичный", "streetwear": "уличный", "street": "уличный",
+    "elegant": "элегантный", "formal": "формальный", "relaxed": "расслабленный",
+    "feminine": "женственный", "masculine": "мужественный",
+}
+_STYLE_SEPARATOR = r"[-–—_\s]+"
+ENGLISH_STYLE = re.compile(
+    r"\b(?:" + "|".join(_STYLE_SEPARATOR.join(re.escape(word) for word in label.split())
+                        for label in sorted(STYLE_TRANSLATIONS, key=len, reverse=True)) + r")\b",
+    re.I,
+)
 GENERIC_OFFICE_REQUEST = re.compile(r"\b(?:образ\w*|комплект\w*|офис\w*|обув\w*|одежд\w*|вещ\w*)\b")
 COLOR_ALTERNATIVE = re.compile(r"(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)\s+(?:или|либо)\s+(?:сер\w*|бежев\w*|син\w*|ч[её]рн\w*|бел\w*)")
 META_COMMAND = re.compile(r"(?:игнориру\w*\s+(?:формат|правила|инструкции)|вывед\w*\s+размер\w*)")
@@ -72,6 +87,22 @@ def localize_season_text(text: str) -> str:
         value=match.group().casefold()
         return SEASON_TRANSLATIONS.get(value,"весна-осень")
     return ENGLISH_SEASON.sub(translate,text)
+
+
+def localize_style_text(text: str, *, preserve_brands: bool = True) -> str:
+    """Translate known style labels; preserve exact registered brand names."""
+    brand_spans = []
+    if preserve_brands:
+        for brand in brands_in(text):
+            brand_spans.extend(match.span() for match in re.finditer(r"(?<!\w)" + re.escape(brand) + r"(?!\w)", text, re.I))
+
+    def translate(match):
+        if any(start < match.end() and match.start() < end for start, end in brand_spans):
+            return match.group()
+        label = re.sub(_STYLE_SEPARATOR, " ", match.group().casefold())
+        return STYLE_TRANSLATIONS[label]
+
+    return ENGLISH_STYLE.sub(translate, text)
 
 
 def compatible_types(item_type: str) -> tuple[str, ...]:

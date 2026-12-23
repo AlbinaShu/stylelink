@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     office_experiment_optional_cotton_fraction: bool = False
     office_experiment_repair_missing_categories: bool = False
     office_experiment_localize_season: bool = False
+    office_experiment_localize_style: bool = True
     yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
     yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
     yandex_search_max_pages: int = Field(default=3, ge=1, le=5)
