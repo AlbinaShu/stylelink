@@ -1,0 +1,371 @@
+{
+  "source": "stylelink-research b8e9b29, category_brand_catalog_20261220/search_plan.json",
+  "brand_pools": {
+    "apparel": [
+      {
+        "brand_key": "artessa",
+        "label": "Artessa",
+        "id": "15188857"
+      },
+      {
+        "brand_key": "dimma",
+        "label": "D'IMMA",
+        "id": "9317150"
+      },
+      {
+        "brand_key": "modress",
+        "label": "Modress",
+        "id": "8471854"
+      },
+      {
+        "brand_key": "olsi",
+        "label": "Olsi",
+        "id": "11589645"
+      },
+      {
+        "brand_key": "svesta",
+        "label": "SVESTA",
+        "id": "8456417"
+      },
+      {
+        "brand_key": "vintage_production",
+        "label": "Vintage Production",
+        "id": "95725374"
+      },
+      {
+        "brand_key": "befree",
+        "label": "Befree",
+        "id": "8337218"
+      },
+      {
+        "brand_key": "emka",
+        "label": "EMKA",
+        "id": "8363787"
+      },
+      {
+        "brand_key": "finn_flare",
+        "label": "FINN FLARE",
+        "id": "8339909"
+      },
+      {
+        "brand_key": "forus",
+        "label": "Forus",
+        "id": "8484160"
+      },
+      {
+        "brand_key": "lc_waikiki",
+        "label": "LC Waikiki",
+        "id": "8340766"
+      },
+      {
+        "brand_key": "ostin",
+        "label": "O'STIN",
+        "id": "8510419"
+      },
+      {
+        "brand_key": "sela",
+        "label": "Sela",
+        "id": "8340532"
+      },
+      {
+        "brand_key": "vay",
+        "label": "VAY",
+        "id": "12256233"
+      },
+      {
+        "brand_key": "zarina",
+        "label": "Zarina",
+        "id": "11002810"
+      },
+      {
+        "brand_key": "baon",
+        "label": "Baon",
+        "id": "8340189"
+      },
+      {
+        "brand_key": "gloria_jeans",
+        "label": "Gloria Jeans",
+        "id": "8483048"
+      },
+      {
+        "brand_key": "koton",
+        "label": "KOTON",
+        "id": "9292875"
+      },
+      {
+        "brand_key": "pompa",
+        "label": "Pompa",
+        "id": "8360902"
+      },
+      {
+        "brand_key": "gate31",
+        "label": "GATE31",
+        "id": "36705730"
+      },
+      {
+        "brand_key": "lime",
+        "label": "LIME",
+        "id": "15950603"
+      },
+      {
+        "brand_key": "love_republic",
+        "label": "LOVE REPUBLIC",
+        "id": "8338485"
+      },
+      {
+        "brand_key": "m_reason",
+        "label": "M.Reason",
+        "id": "13371401"
+      },
+      {
+        "brand_key": "zara",
+        "label": "Zara",
+        "id": "8339289"
+      },
+      {
+        "brand_key": "mango",
+        "label": "MANGO",
+        "id": "4895634"
+      },
+      {
+        "brand_key": "h_m",
+        "label": "H&M",
+        "id": "8338992"
+      },
+      {
+        "brand_key": "uniqlo",
+        "label": "Uniqlo",
+        "id": "8337826"
+      },
+      {
+        "brand_key": "reserved",
+        "label": "RE Reserved",
+        "id": "13014884"
+      },
+      {
+        "brand_key": "mohito",
+        "label": "MO Mohito",
+        "id": "13085571"
+      },
+      {
+        "brand_key": "toptop",
+        "label": "TOPTOP",
+        "id": "31335070"
+      },
+      {
+        "brand_key": "2mood",
+        "label": "2MOOD",
+        "id": "15624421"
+      },
+      {
+        "brand_key": "ushatava",
+        "label": "Ushatava",
+        "id": "15306635"
+      },
+      {
+        "brand_key": "tom_tailor",
+        "label": "Tom Tailor",
+        "id": "8338656"
+      },
+      {
+        "brand_key": "united_colors_of_benetton",
+        "label": "UNITED COLORS OF BENETTON",
+        "id": "2638544"
+      },
+      {
+        "brand_key": "akhmadullina_dreams",
+        "label": "DREAMS BY ALENA AKHMADULLINA",
+        "id": "15156350"
+      },
+      {
+        "brand_key": "vassa_co",
+        "label": "Vassa & Co",
+        "id": "8337841"
+      },
+      {
+        "brand_key": "mark_formelle",
+        "label": "MARK FORMELLE",
+        "id": "13460944"
+      },
+      {
+        "brand_key": "tvoe",
+        "label": "ТВОЕ",
+        "id": "8523720"
+      },
+      {
+        "brand_key": "oodji",
+        "label": "oodji",
+        "id": "10436520"
+      },
+      {
+        "brand_key": "zolla",
+        "label": "Zolla",
+        "id": "8336608"
+      }
+    ],
+    "shoes": [
+      {
+        "brand_key": "befree",
+        "label": "Befree",
+        "id": "8337218"
+      },
+      {
+        "brand_key": "baden",
+        "label": "Baden",
+        "id": "8338196"
+      },
+      {
+        "brand_key": "ecco",
+        "label": "ECCO",
+        "id": "4654264"
+      },
+      {
+        "brand_key": "respect",
+        "label": "Respect",
+        "id": "8341034"
+      },
+      {
+        "brand_key": "tamaris",
+        "label": "Tamaris",
+        "id": "8340517"
+      },
+      {
+        "brand_key": "geox",
+        "label": "GEOX",
+        "id": "8340862"
+      },
+      {
+        "brand_key": "kari",
+        "label": "kari",
+        "id": "10750558"
+      },
+      {
+        "brand_key": "mascotte",
+        "label": "mascotte",
+        "id": "8337621"
+      },
+      {
+        "brand_key": "ralf_ringer",
+        "label": "RALF RINGER",
+        "id": "8340224"
+      },
+      {
+        "brand_key": "rieker",
+        "label": "Rieker",
+        "id": "8340833"
+      },
+      {
+        "brand_key": "skechers",
+        "label": "SKECHERS",
+        "id": "8339859"
+      },
+      {
+        "brand_key": "thomas_munz",
+        "label": "Thomas Munz",
+        "id": "10853844"
+      },
+      {
+        "brand_key": "zenden",
+        "label": "Zenden",
+        "id": "10517431"
+      },
+      {
+        "brand_key": "marmalato",
+        "label": "Marmalato",
+        "id": "8337076"
+      },
+      {
+        "brand_key": "keddo",
+        "label": "KEDDO",
+        "id": "8339653"
+      },
+      {
+        "brand_key": "belwest",
+        "label": "Belwest",
+        "id": "8338482"
+      },
+      {
+        "brand_key": "vitacci",
+        "label": "VITACCI",
+        "id": "8340928"
+      },
+      {
+        "brand_key": "tervolina",
+        "label": "TERVOLINA",
+        "id": "8337754"
+      }
+    ],
+    "bags": [
+      {
+        "brand_key": "befree",
+        "label": "Befree",
+        "id": "8337218"
+      },
+      {
+        "brand_key": "arny_praht",
+        "label": "ARNY PRAHT",
+        "id": "13370778"
+      },
+      {
+        "brand_key": "labbra",
+        "label": "LABBRA",
+        "id": "8338329"
+      },
+      {
+        "brand_key": "love_republic",
+        "label": "LOVE REPUBLIC",
+        "id": "8338485"
+      },
+      {
+        "brand_key": "a_fina",
+        "label": "Afina",
+        "id": "17315111"
+      },
+      {
+        "brand_key": "askent",
+        "label": "Askent",
+        "id": "8337869"
+      },
+      {
+        "brand_key": "coccinelle",
+        "label": "COCCINELLE",
+        "id": "8338219"
+      },
+      {
+        "brand_key": "david_jones",
+        "label": "DAVID JONES",
+        "id": "8340548"
+      },
+      {
+        "brand_key": "eleganzza",
+        "label": "ELEGANZZA",
+        "id": "8339083"
+      },
+      {
+        "brand_key": "fabretti",
+        "label": "FABRETTI",
+        "id": "14933679"
+      },
+      {
+        "brand_key": "francesco_marconi",
+        "label": "Francesco Marconi",
+        "id": "8338392"
+      },
+      {
+        "brand_key": "furla",
+        "label": "FURLA",
+        "id": "8339245"
+      },
+      {
+        "brand_key": "palio",
+        "label": "Palio",
+        "id": "8338901"
+      },
+      {
+        "brand_key": "marmalato",
+        "label": "Marmalato",
+        "id": "8337076"
+      }
+    ]
+  }
+}

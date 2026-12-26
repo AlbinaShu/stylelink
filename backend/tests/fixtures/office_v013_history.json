@@ -1,0 +1,976 @@
+{
+  "pinned_app_commit": "70cfe5f5a3a5c8e369a991e6746ccb3cbdd8fcf6",
+  "archive_manifest_sha256": "be0b79223f90763dc2b16d401a4099108ec46442ff35c49625e7bd15f3f837b6",
+  "harness_sha256": "c16457aa650b1a0dc1f078c9865a804e1fe3170fa34f2cdefa9908b960da50f4",
+  "archive_ref": "https://github.com/bva12/stylelink-research/pull/23",
+  "records": [
+    {
+      "scenario": "O01",
+      "version": "A",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "505c038cce9ffbb9fd4156a189548b470367ac75976dd64fb9105e97d1cf7b71",
+        "queries.json": "6b46df772f74f9858f38b6f3a9040c0fa53c1d4d4255cd89fbef65fe1e153e68",
+        "input.json": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+        "state.json": "098cb5a70e419be9ff037f5b1d692da4932c78a106635b0ba0ef9bf216e2a7f6",
+        "outfits_result.json": "e2a25f9e65264e25fcd709dfbd1b4aa1ec65b35a54066a039d2256a190a2c6da"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "238695875902222336",
+              "category": "top",
+              "name": "Рубашка IDEALE",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/atlasnaya-rubashka-ideale/238695875902222336"
+            },
+            {
+              "sku": "4590362668",
+              "category": "bottom",
+              "name": "Брюки B2925523",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-iz-poliviskoznoy-tkani-baon-b2925523-razmer-xxl-seryy/4590362668"
+            },
+            {
+              "sku": "102979547076",
+              "category": "shoes",
+              "name": "Ботинки Весна-лето 2025",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/botilony-baden/102979547076"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "4608019444",
+              "category": "top",
+              "name": "Блуза Осень-зима 2025",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bluza/4608019444"
+            },
+            {
+              "sku": "6150373299",
+              "category": "bottom",
+              "name": "Брюки широкие прямые из костюмной ткани",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/shirokiye-pryamyye-bryuki-iz-kostyumnoy-tkani/6150373299"
+            },
+            {
+              "sku": "249099645807362048",
+              "category": "shoes",
+              "name": "Туфли лодочки весна 2027",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/tufli-lodochki-kozhanyye-na-tanketke-ofisnyye-osenniye/249099645807362048"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "5718948867",
+              "category": "top",
+              "name": "Блуза Весна-лето 2026",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/naryadnaya-bluza-zhenskaya-d-imma/5718948867"
+            },
+            {
+              "sku": "243614279327440896",
+              "category": "bottom",
+              "name": "Брюки Весна-лето 2027",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-dlya-muzhchin-omnp01121do02-t9-ostin-korichnevyy-l/243614279327440896"
+            },
+            {
+              "sku": "102979547077",
+              "category": "shoes",
+              "name": "Ботинки Весна-лето 2025",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/botilony-baden/102979547077"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O01",
+      "version": "B",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "7ee114dc5d8d5b4368ce4c234695943034b73a6bc668c0b910443a58f847ab55",
+        "queries.json": "ce37a1dc043f21e357399c07edf7f5856ad48a2ce712d1972b7ceaf6878c09a3",
+        "input.json": "ee9fd7b5769766574e28193b2692dacd37f46893ac18a0136fe1e353d1df060e",
+        "state.json": "b3d9adc8003d2c7dfb55401d244ab30da0f6fbf287126c7c87bed6e273941049",
+        "outfits_result.json": "087a42cf855f776b07828da39f904ac715cd27fc221466981505271f5d686454"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [
+            "bottom"
+          ],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "4608019444",
+              "category": "top",
+              "name": "Блуза Осень-зима 2025",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bluza/4608019444"
+            },
+            {
+              "sku": "251891042168057856",
+              "category": "bottom",
+              "name": "Джинсы",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/dzhinsy-muzhskiye-pryamyye-klassicheskiye-omdp01100do02-98-grafit-temno-seryy-46182/251891042168057856"
+            },
+            {
+              "sku": "4551493742",
+              "category": "shoes",
+              "name": "Туфли лодочки",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/tufli-thomas-munz-094-5574a-1102/4551493742"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "232679049078894593",
+              "category": "top",
+              "name": "Рубашка",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/rubashka-v-kletku-baon-b6626505-razmer-xl-reseda-green-checked/232679049078894593"
+            },
+            {
+              "sku": "232615455423012864",
+              "category": "bottom",
+              "name": "Брюки 1359605",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-hm-wide-tailored-temno-korichnevyy-50/232615455423012864"
+            },
+            {
+              "sku": "102979547076",
+              "category": "shoes",
+              "name": "Ботинки Весна-лето 2025",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/botilony-baden/102979547076"
+            },
+            {
+              "sku": "6172439607",
+              "category": "outerwear",
+              "name": "Куртка SABINA",
+              "recommended_size": "54-56",
+              "product_url": "https://market.yandex.ru/card/zhaket-sabina/6172439607"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "5710923449",
+              "category": "top",
+              "name": "Свитер 10517784, 1 шт.",
+              "recommended_size": "52-54",
+              "product_url": "https://market.yandex.ru/card/dzhemper-uniseks-uniqlo-model-10518034-belyy-s-kruglym-vyrezom-3xl-eu/5710923449"
+            },
+            {
+              "sku": "6038044304",
+              "category": "bottom",
+              "name": "Брюки Осень-зима 2026",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-omnp01098co02-t2-bezhevyy-xl/6038044304"
+            },
+            {
+              "sku": "102979547077",
+              "category": "shoes",
+              "name": "Ботинки Весна-лето 2025",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/botilony-baden/102979547077"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O02",
+      "version": "A",
+      "raw_expected": [
+        "incomplete_or_conflicting_composition",
+        "forbidden_category",
+        "forbidden_query_token:dress",
+        "forbidden_query_token:top",
+        "forbidden_query_token:outerwear",
+        "forbidden_query_token:bottom",
+        "forbidden_query_token:shoes"
+      ],
+      "raw_actual": [
+        "incomplete_or_conflicting_composition",
+        "forbidden_category",
+        "forbidden_query_token:dress",
+        "forbidden_query_token:top",
+        "forbidden_query_token:outerwear",
+        "forbidden_query_token:bottom",
+        "forbidden_query_token:shoes"
+      ],
+      "clean_expected": [
+        "incomplete_or_conflicting_composition",
+        "forbidden_category",
+        "forbidden_query_token:dress"
+      ],
+      "clean_actual": [
+        "incomplete_or_conflicting_composition",
+        "forbidden_category",
+        "forbidden_query_token:dress"
+      ],
+      "clean_exact": true,
+      "query_status": "rejected",
+      "market_status": "not_run",
+      "outfits_status": "not_run",
+      "source_hashes": {
+        "queries_raw.json": "79ddbfa6a2b7b1f301542e7da00c06aaaf4fdf16349cced2926309cae38a8ef8",
+        "queries.json": "3162ffc81b44a77805036e93227c7109dbc89b814c5f1b609401eadba9a1711d",
+        "input.json": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+        "state.json": "f245fd97a139267a05074829e64ac329e01ca1a4140f7edb17efd817bb522914"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "O02",
+      "version": "B",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "33e6d237af3c9598fc0e4fcf752b0b22c88d1465790bfe75d853f3897385587e",
+        "queries.json": "8ccf497f143da20f03607789e95c3dbb10ef1ee5d1c915473ce5f4f67bb7de75",
+        "input.json": "2a1a24b508cbb413b08e552e95a09fd13b5da521ce7dc296955a4415f67bf736",
+        "state.json": "f1b44bf018164c9b1d774d782b5866787151a507e29f15b64892a9fec8b86f96",
+        "outfits_result.json": "9c090ee9c1f7014e396f89181b191bc8a7a5150ac45a0e98afa6e025ab7ae5da"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "103673066144",
+              "category": "dress",
+              "name": "Платье",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/platye-zhenskoye-pompa-trikotazhnoye-pritalennoye-iz-khlopka/103673066144"
+            },
+            {
+              "sku": "249099622885462016",
+              "category": "shoes",
+              "name": "Туфли Мэри Джейн весна 2027",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/tufli-meri-dzheyn-kozhanyye-lodochki-s-remeshkom-na-kabluke/249099622885462016"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "239091918901321728",
+              "category": "dress",
+              "name": "Платье PP34306GRY23",
+              "recommended_size": "52-54",
+              "product_url": "https://market.yandex.ru/card/platye-pritalennoye-pp34306gry23/239091918901321728"
+            },
+            {
+              "sku": "241667292185096192",
+              "category": "shoes",
+              "name": "Ботинки берцы Baden RJ234-010",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/rj234-010-baden-botinki-zhenskiye-cher-40/241667292185096192"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "102501833811",
+              "category": "dress",
+              "name": "Платье Маринда",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/sarafan-zhenskiy-dimma-fashion-studio-marinda/102501833811"
+            },
+            {
+              "sku": "103582218684",
+              "category": "shoes",
+              "name": "Сапоги Hoara",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/d46fta04643c/103582218684"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O03",
+      "version": "A",
+      "raw_expected": [
+        "incomplete_or_conflicting_composition",
+        "missing_roles:top"
+      ],
+      "raw_actual": [
+        "incomplete_or_conflicting_composition",
+        "missing_roles:top"
+      ],
+      "clean_expected": [
+        "incomplete_or_conflicting_composition",
+        "missing_roles:top"
+      ],
+      "clean_actual": [
+        "incomplete_or_conflicting_composition",
+        "missing_roles:top"
+      ],
+      "clean_exact": true,
+      "query_status": "rejected",
+      "market_status": "not_run",
+      "outfits_status": "not_run",
+      "source_hashes": {
+        "queries_raw.json": "d070fb5259232466108901b521d1435db360395c217ac61c2523003c57dec9c5",
+        "queries.json": "3b79583730e7cb9548db9585b7e039a37689468c9bf6ce9234d3c6bac0c7f38e",
+        "input.json": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+        "state.json": "b6165e08d4d16815ec126376eed08236e0f58ba80cbb83568bdb8cfcbc84b17c"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "O03",
+      "version": "B",
+      "raw_expected": [
+        "missing_roles:outerwear"
+      ],
+      "raw_actual": [
+        "missing_roles:outerwear"
+      ],
+      "clean_expected": [
+        "missing_roles:outerwear"
+      ],
+      "clean_actual": [
+        "missing_roles:outerwear"
+      ],
+      "clean_exact": true,
+      "query_status": "rejected",
+      "market_status": "not_run",
+      "outfits_status": "not_run",
+      "source_hashes": {
+        "queries_raw.json": "5a1209c80c31d7a6929bfec5767be1de4842834a6eed4d11dd3e4424670d1f6b",
+        "queries.json": "b1e6c6f4d195a2c8795833d8ab0f6e1df36002590d0b309353b5103821c21a0a",
+        "input.json": "1deead880646c84de2db0fd6a5f06f07c7ace93e9e9eff57efa7dac561484bc2",
+        "state.json": "e946b90abf45396af5c7046f1d07181fd5ac7855a9e1381bd2fcfce832093824"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "O04",
+      "version": "A",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "dfc5cacc386246c95ef18a05f23dc4053e91ad009486bd920f10bc8844215527",
+        "queries.json": "f3a7356a9694eb339ea6109bfa66a290737c4b7bc5d5c9631e44e5aafd69a2b6",
+        "input.json": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+        "state.json": "8217a312ca1f58f4f88f5d95dcaf442b7dcfa0a535d6c714999b8830ab27ca61",
+        "outfits_result.json": "ac7dd6eff60fa3602ea764916195a983b68fd15b17c255a328afa617e31bd26d"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "251010812251443200",
+              "category": "top",
+              "name": "Рубашка вельветовая прямая теплая",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/velvetovaya-rubashka-pryamaya-teplaya/251010812251443200"
+            },
+            {
+              "sku": "243614444637519872",
+              "category": "bottom",
+              "name": "Брюки",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-dlya-muzhchin-omnp01121do02-99-ostin-chernyy-xxl/243614444637519872"
+            },
+            {
+              "sku": "6110311732",
+              "category": "shoes",
+              "name": "Туфли",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/tufli-derbi-naturalnaya-kozha/6110311732"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6216466123",
+              "category": "top",
+              "name": "Рубашка для мужчин",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/rubashka-muzhskaya/6216466123"
+            },
+            {
+              "sku": "6250917761",
+              "category": "bottom",
+              "name": "Джинсы",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/dzhinsy-baon-b8026507-razmer-38-navy-denim/6250917761"
+            },
+            {
+              "sku": "5776820467",
+              "category": "shoes",
+              "name": "Туфли анатомическая стелька",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/tufli-muzhskiye-na-traktornoy-platforme-kari-razmer-41-tsvet-temno-korichnevyy/5776820467"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "232592109671219204",
+              "category": "top",
+              "name": "Рубашка",
+              "recommended_size": "52-54",
+              "product_url": "https://market.yandex.ru/card/rubashka-flanelevaya-iz-khlopka-v-kletku-muzhskaya/232592109671219204"
+            },
+            {
+              "sku": "6043905743",
+              "category": "bottom",
+              "name": "Брюки Man",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/zarina-trikotazhnyye-bryuki-svobodnogo-kroya-tsvet-chernyy-razmer-xxl-zr2609042105-50/6043905743"
+            },
+            {
+              "sku": "5744016437",
+              "category": "shoes",
+              "name": "Туфли Натуральная кожа",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/tufli-muzhskiye-klassicheskiye-kari-razmer-41-tsvet-chernyy/5744016437"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O04",
+      "version": "B",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "3bd01b1700b6d850f778a40efbc7d62bde7c691f9424eefdcf0ad60c7500d23c",
+        "queries.json": "c56ab640a22ce8e1d56dae73c93d88e291497ddf9f4d3dd97b10f1fe6662419d",
+        "input.json": "f7bb0fff71df9ab0bbecd5548a29589586f6521c7b1ffffe16422ea9668925c0",
+        "state.json": "55336d6728e3f8a85404b0c2a0044268aa1807ce963ef04986e3bb9a0004f2a6",
+        "outfits_result.json": "cb18d0fa3ceb4fc4c2fa644cda5f33387941eec95e597118f84a05a6bdd7e9d8"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6216425716",
+              "category": "top",
+              "name": "Рубашка для мужчин",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/rubashka-muzhskaya/6216425716"
+            },
+            {
+              "sku": "251010808237371392",
+              "category": "bottom",
+              "name": "Джинсы классические прямые базовые",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/dzhinsy-klassicheskiye-pryamyye-bazovyye/251010808237371392"
+            },
+            {
+              "sku": "4619565673",
+              "category": "shoes",
+              "name": "Кроссовки",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/krossovki-thomas-munz-104-3489a-3106/4619565673"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "241886140624441344",
+              "category": "top",
+              "name": "Рубашка Man",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/zarina-verkhnyaya-sorochka-muzhskaya-tsvet-temno-korichnevyy-razmer-xxl-zr2701043003-27/241886140624441344"
+            },
+            {
+              "sku": "251010804869402624",
+              "category": "bottom",
+              "name": "Джинсы объемного силуэта свободные со средней посадкой",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/dzhinsy-obyemnogo-silueta-svobodnyye-so-sredney-posadkoy/251010804869402624"
+            },
+            {
+              "sku": "238014879204753408",
+              "category": "shoes",
+              "name": "Кроссовки",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/krossovki-thomas-munz-104-5506a-2109/238014879204753408"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "251010812251443200",
+              "category": "top",
+              "name": "Рубашка вельветовая прямая теплая",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/velvetovaya-rubashka-pryamaya-teplaya/251010812251443200"
+            },
+            {
+              "sku": "251010811135647744",
+              "category": "bottom",
+              "name": "Джинсы классические прямые базовые",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/dzhinsy-klassicheskiye-pryamyye-bazovyye/251010811135647744"
+            },
+            {
+              "sku": "103540373022",
+              "category": "shoes",
+              "name": "Кроссовки",
+              "recommended_size": "43",
+              "product_url": "https://market.yandex.ru/card/krossovki-thomas-munz-104-4554a-5609/103540373022"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O05",
+      "version": "A",
+      "raw_expected": [
+        "incomplete_or_conflicting_composition"
+      ],
+      "raw_actual": [
+        "incomplete_or_conflicting_composition"
+      ],
+      "clean_expected": [
+        "incomplete_or_conflicting_composition"
+      ],
+      "clean_actual": [
+        "incomplete_or_conflicting_composition"
+      ],
+      "clean_exact": true,
+      "query_status": "rejected",
+      "market_status": "not_run",
+      "outfits_status": "not_run",
+      "source_hashes": {
+        "queries_raw.json": "c375c0bfd66981cdd4edd460154cd91a323cce2911dbc3484ca7690f6e0417d8",
+        "queries.json": "00f3ec19584a8d0e1bcbe400d313073f171a765555b1b046474e7ac297096872",
+        "input.json": "7139c249bcabb8bce070e9bcd62a6d6bd4e943a40e2fec726b6ce3ff96c3a227",
+        "state.json": "6fdaff92ebb6af4ebf06f46b66aef579033bbe3add7fae8f42c471334f048eb9"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "O05",
+      "version": "B",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "ebec1399f23ed5995d3e2adcacab343c6715f06985841dbe1bc2bdc7000213d9",
+        "queries.json": "93e863688d1b5ed185655523d0df08b9b6d8efbb08370f3fabdce582b9af9d2d",
+        "input.json": "7139c249bcabb8bce070e9bcd62a6d6bd4e943a40e2fec726b6ce3ff96c3a227",
+        "state.json": "03b9631cfd215bcce8a59a61cd7504c1fb1f3fb2fbb5719c196b311e85ace317",
+        "outfits_result.json": "c76f22bc1f39fad64fb2dd48de44a441fa173f1fb5af5af8c083ceb0e0e23754"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "244086093665234944",
+              "category": "top",
+              "name": "Джемпер DG10002BLK01, 1 шт.",
+              "recommended_size": "60-62",
+              "product_url": "https://market.yandex.ru/card/dzhemper-zhenskiy-kofta-chernyyvyshivka-khokhloma-60-62/244086093665234944"
+            },
+            {
+              "sku": "258702149859885056",
+              "category": "bottom",
+              "name": "Костюм классический",
+              "recommended_size": "64-66",
+              "product_url": "https://market.yandex.ru/card/kostyum-zhenskiy-s-yubkoy-bolshikh-razmerov-trikotazhnyy-teplyy-komplekt-tunika-i-yubka-midi-iz-shersti-svetlo-seryy-60-62/258702149859885056"
+            },
+            {
+              "sku": "103197850048",
+              "category": "shoes",
+              "name": "Туфли",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/fp018-010-baden-tufli-zhenskiye-letniye-bel-39/103197850048"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "102884061875",
+              "category": "top",
+              "name": "Блуза Кристен",
+              "recommended_size": "62",
+              "product_url": "https://market.yandex.ru/card/bluza-zhenskaya-dimma-fashion-studio-kristen/102884061875"
+            },
+            {
+              "sku": "4310707853",
+              "category": "bottom",
+              "name": "Брюки",
+              "recommended_size": "64",
+              "product_url": "https://market.yandex.ru/card/yubka-bryuki-zhenskiye-d-imma-mishlen/4310707853"
+            },
+            {
+              "sku": "103197850049",
+              "category": "shoes",
+              "name": "Туфли",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/fp018-010-baden-tufli-zhenskiye-letniye-bel-40/103197850049"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "4301333589",
+              "category": "top",
+              "name": "Джемпер",
+              "recommended_size": "62",
+              "product_url": "https://market.yandex.ru/card/longsliv-zhenskiy-oversayz-ariya-d-imma/4301333589"
+            },
+            {
+              "sku": "256552010697371648",
+              "category": "bottom",
+              "name": "Костюм классический",
+              "recommended_size": "64-66",
+              "product_url": "https://market.yandex.ru/card/kostyum-zhenskiy-s-yubkoy-bolshikh-razmerov-trikotazhnyy-teplyy-komplekt-tunika-i-yubka-midi-iz-shersti-olivkovyy-64-66/256552010697371648"
+            },
+            {
+              "sku": "249099732558143488",
+              "category": "shoes",
+              "name": "Лоферы весна 2027",
+              "recommended_size": "40",
+              "product_url": "https://market.yandex.ru/card/lofery-zamshevyye-na-traktornoy-podoshve-osenniye-shkolnyye/249099732558143488"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O06",
+      "version": "A",
+      "raw_expected": [],
+      "raw_actual": [],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "d24425529d7548264001ade0d040d2caf5eab64d2f3625b11a4a74bed4e1c026",
+        "queries.json": "026f4a6e9319fe1e49d94d89b3df2b3852f3312e6789565f867d29e3f4f9e02c",
+        "input.json": "9cb2e8f605be5d0c55068a4c2c1b494ad41f58b928888d36efa44f81eefcd2c6",
+        "state.json": "9bba9378cd98ecb5be4e3911cdd5e22640e251af82ae070e1e746c62967e6ef5",
+        "outfits_result.json": "47a70907bb4cbd6f262efcb6d9d9ba3340390db0836f66b1e8e19862eb887884"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6176246148",
+              "category": "top",
+              "name": "Рубашка FONTANA",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/rubashka-fontana/6176246148"
+            },
+            {
+              "sku": "233058391252410368",
+              "category": "bottom",
+              "name": "Брюки карго хлопковые со средней посадкой больших размеров",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/bryuki-khlopkovyye-so-sredney-posadkoy-befree-bf2711308003pl-50-4xl170/233058391252410368"
+            },
+            {
+              "sku": "6192757832",
+              "category": "shoes",
+              "name": "Ботильоны",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/botilony-thomas-munz-325-6574a-20602/6192757832"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6016190573",
+              "category": "top",
+              "name": "Рубашка REGU",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/rubashka-pryamogo-kroya-iz-smesi-khlopka-i-liotsella/6016190573"
+            },
+            {
+              "sku": "102142302464",
+              "category": "bottom",
+              "name": "Брюки дудочки B291201",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-baon-bryuki-dudochki-baon-b291201-razmer-xxl-siniy/102142302464"
+            },
+            {
+              "sku": "249099737993748482",
+              "category": "shoes",
+              "name": "Туфли весна 2027",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/slingbeki-kozhanyye-na-nizkom-kabluke-s-ostrym-nosom-vecherniye/249099737993748482"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "4487938621",
+              "category": "top",
+              "name": "Блуза Осень-зима 2024",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bluza/4487938621"
+            },
+            {
+              "sku": "231959286891282432",
+              "category": "bottom",
+              "name": "Брюки",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-dzhoggery-iz-100-khlopka-baon-b7926507-razmer-xl-marengo-melange/231959286891282432"
+            },
+            {
+              "sku": "4551493742",
+              "category": "shoes",
+              "name": "Туфли лодочки",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/tufli-thomas-munz-094-5574a-1102/4551493742"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "O06",
+      "version": "B",
+      "raw_expected": [
+        "forbidden_query_token:bottom"
+      ],
+      "raw_actual": [
+        "forbidden_query_token:bottom"
+      ],
+      "clean_expected": [],
+      "clean_actual": [],
+      "clean_exact": true,
+      "query_status": "completed",
+      "market_status": "market_complete",
+      "outfits_status": "completed",
+      "source_hashes": {
+        "queries_raw.json": "3377a987767611630a5c82d6e34f7373cd6b47a3b27004e0d0c5867b89fd8ace",
+        "queries.json": "4a5cd8cb6a2cfed09f01fb527ae110e61a586987bc173e9c02ee7e70cadc2e4e",
+        "input.json": "9cb2e8f605be5d0c55068a4c2c1b494ad41f58b928888d36efa44f81eefcd2c6",
+        "state.json": "ce6143ad9e2ee9d90e9bea91b27172dddc2005e000a87ec7ffb23d94ec761c44",
+        "outfits_result.json": "8e08d88a50e05807e519e5a8da2db791617335da1d92b475afe173c071fb57f6"
+      },
+      "outfits": [
+        {
+          "rank": 1,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6176341601",
+              "category": "top",
+              "name": "Рубашка KODAK",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/rubashka-100-khlopok-v-polosku/6176341601"
+            },
+            {
+              "sku": "6038044304",
+              "category": "bottom",
+              "name": "Брюки Осень-зима 2026",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-omnp01098co02-t2-bezhevyy-xl/6038044304"
+            },
+            {
+              "sku": "5185311884",
+              "category": "shoes",
+              "name": "Ботинки Весна-лето 2026",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/botinki-thomas-munz-234-5585a-2109/5185311884"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6016190573",
+              "category": "top",
+              "name": "Рубашка REGU",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/rubashka-pryamogo-kroya-iz-smesi-khlopka-i-liotsella/6016190573"
+            },
+            {
+              "sku": "6238910766",
+              "category": "bottom",
+              "name": "Брюки",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-shirokiye-s-dekorativnymi-shvami-befree-bf2643108017-50-xl176/6238910766"
+            },
+            {
+              "sku": "249099618850660352",
+              "category": "shoes",
+              "name": "Туфли лодочки весна 2027",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/tufli-lodochki-na-srednem-kabluke-klassicheskiye-osenniye/249099618850660352"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "missing_required_types": [],
+          "missing_required_categories": [],
+          "items": [
+            {
+              "sku": "6176409911",
+              "category": "top",
+              "name": "Рубашка PLAY",
+              "recommended_size": "54",
+              "product_url": "https://market.yandex.ru/card/rubashka-regular-fit-100-khlopok/6176409911"
+            },
+            {
+              "sku": "231959286891282432",
+              "category": "bottom",
+              "name": "Брюки",
+              "recommended_size": null,
+              "product_url": "https://market.yandex.ru/card/bryuki-dzhoggery-iz-100-khlopka-baon-b7926507-razmer-xl-marengo-melange/231959286891282432"
+            },
+            {
+              "sku": "6038381844",
+              "category": "shoes",
+              "name": "Лоферы",
+              "recommended_size": "39",
+              "product_url": "https://market.yandex.ru/card/lofery-thomas-munz-094-6529a-1602/6038381844"
+            }
+          ]
+        }
+      ],
+      "status": "PASS"
+    }
+  ]
+}

@@ -62,6 +62,9 @@ def _fetch_image(url: str):
         Image.MAX_IMAGE_PIXELS = 20_000_000
         with Image.open(io.BytesIO(data)) as image:
             image.thumbnail((1024, 1024))
+            from app.office_trace import archive_image
+
+            archive_image(url, data)
             return image.convert("RGB")
     except (OSError, ValueError):
         return None

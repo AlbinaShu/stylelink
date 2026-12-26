@@ -18,28 +18,37 @@ class ProductService:
         """
         Сохраняет первые 50 уникальных товаров для одного поискового запроса.
         """
+        from app.services.office import trace
 
         # Убираем дубли внутри ответа маркетплейса,
         # сохраняя исходный порядок выдачи.
         unique_products: list[dict] = []
         seen: set[tuple[str, int]] = set()
 
-        for product_data in products:
+        for index, product_data in enumerate(products):
             marketplace = product_data.get("marketplace")
             external_id = product_data.get("external_id")
 
             if not marketplace or external_id is None:
+                trace.record("backend", "storage_excluded", source_query_id=str(search_item.id),
+                             sku=external_id, reason="missing_marketplace_or_sku")
                 continue
 
             key = (marketplace, external_id)
 
             if key in seen:
+                trace.record("backend", "storage_excluded", source_query_id=str(search_item.id),
+                             sku=str(external_id), reason="duplicate_sku")
                 continue
 
             seen.add(key)
             unique_products.append(product_data)
 
             if len(unique_products) >= self.MAX_PRODUCTS_PER_SEARCH_ITEM:
+                if trace.enabled():
+                    for remaining in products[index+1:]:
+                        trace.record("backend", "storage_excluded", source_query_id=str(search_item.id),
+                                     sku=remaining.get("external_id"), reason="storage_limit")
                 break
 
         saved_products: list[Product] = []
@@ -111,4 +120,7 @@ class ProductService:
 
         await db.flush()
 
+        if trace.enabled():
+            trace.record("backend", "storage_saved", source_query_id=str(search_item.id),
+                         products=[{"sku": str(p.external_id), "product_id": str(p.id)} for p in saved_products])
         return saved_products

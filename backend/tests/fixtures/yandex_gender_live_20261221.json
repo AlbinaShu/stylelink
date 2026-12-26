@@ -1,0 +1,1100 @@
+{
+  "date_msk": "2026-12-21",
+  "mapping_version": "2026-12-21.1",
+  "har": {
+    "file": "stylelink-market-category-catalog-20261220.har",
+    "sha256": "681c2b888cab73c1c25b21613cdfa557839adc6a370cbe4a3c9f3f0b6f502db9",
+    "search_observations": [
+      {
+        "text": "Брюки женские офисные большие размеры",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1380
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 1
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 1
+            }
+          ]
+        }
+      },
+      {
+        "text": "юбка женская офисная большие размеры",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1150
+            }
+          ]
+        }
+      },
+      {
+        "text": "блуза женская офисная большие размеры",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1527
+            }
+          ]
+        }
+      },
+      {
+        "text": "рубашка женская офисная",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1190
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 14
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 2
+            }
+          ]
+        }
+      },
+      {
+        "text": "жакет женский офисный большие размеры",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1066
+            }
+          ]
+        }
+      },
+      {
+        "text": "платье женское офисное большие размеры",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 903
+            }
+          ]
+        }
+      },
+      {
+        "text": "туфли женские офисные",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1294
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 22
+            }
+          ]
+        }
+      },
+      {
+        "text": "сумка женская офисная",
+        "filter": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 1654
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 152
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 46
+            },
+            {
+              "id": "25295150",
+              "value": "для мальчиков",
+              "isChecked": false,
+              "Found": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "live_cases": [
+    {
+      "case": "female_bottom",
+      "search": {
+        "params": {
+          "text": "офисные брюки",
+          "page": 1,
+          "how": "dpop",
+          "glfilter": "14805991:14805993,14805994"
+        },
+        "http_status": 200,
+        "region": 35,
+        "pagination": {
+          "total": 1424,
+          "page": 1,
+          "pageCount": 30,
+          "itemsPerPage": 8,
+          "hasNextPage": true
+        },
+        "sha256": "2a3a0dfc11b254ada6435a9964a412d2894ac10c31cbf013b6acd00ac31562eb",
+        "facet_excerpt": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": true,
+              "Found": 1402
+            },
+            {
+              "id": "14805994",
+              "value": "унисекс",
+              "isChecked": true,
+              "Found": 0
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 399
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 32
+            },
+            {
+              "id": "25295150",
+              "value": "для мальчиков",
+              "isChecked": false,
+              "Found": 7
+            }
+          ]
+        },
+        "snapshots": [
+          {
+            "available": [
+              "14805993",
+              "14805994",
+              "14805992",
+              "25295170",
+              "25295150"
+            ],
+            "checked": [
+              "14805993",
+              "14805994"
+            ]
+          }
+        ]
+      },
+      "card": {
+        "sku": "5872735528",
+        "url": "https://market.yandex.ru/card/bryuki-dlya-zhenshchin-ownl01035co02-99-chernyy-xs/5872735528",
+        "http_status": 200,
+        "brand": "O'STIN",
+        "sizes": [
+          "42",
+          "44",
+          "46",
+          "50"
+        ],
+        "sha256": "e6d8711ba9c0d7855928cadeae151350866ab9ab796f849b30d16f26ce012241",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "compact": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "5872735528"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "5872735528"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "female",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "compact",
+              "sku": "5872735528",
+              "value": "женский"
+            },
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "5872735528",
+              "value": "женский"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      }
+    },
+    {
+      "case": "male_bottom",
+      "search": {
+        "params": {
+          "text": "офисные брюки",
+          "page": 1,
+          "how": "dpop",
+          "glfilter": "14805991:14805992,14805994"
+        },
+        "http_status": 200,
+        "region": 35,
+        "pagination": {
+          "total": 1408,
+          "page": 1,
+          "pageCount": 30,
+          "itemsPerPage": 8,
+          "hasNextPage": true
+        },
+        "sha256": "2013dc18e51dd1cac7b0beac443c29f16bda752eeea8b175e45f25b869246dd5",
+        "facet_excerpt": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": true,
+              "Found": 1382
+            },
+            {
+              "id": "14805994",
+              "value": "унисекс",
+              "isChecked": true,
+              "Found": 0
+            },
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": false,
+              "Found": 788
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 36
+            },
+            {
+              "id": "25295150",
+              "value": "для мальчиков",
+              "isChecked": false,
+              "Found": 12
+            }
+          ]
+        },
+        "snapshots": [
+          {
+            "available": [
+              "14805992",
+              "14805994",
+              "14805993",
+              "25295170",
+              "25295150"
+            ],
+            "checked": [
+              "14805992",
+              "14805994"
+            ]
+          }
+        ]
+      },
+      "card": {
+        "sku": "243036814397915136",
+        "url": "https://market.yandex.ru/card/bryuki-muzhskiye-klassicheskiye-ebsh-zauzhennyye-k-nizu-povsednevnyye/243036814397915136",
+        "http_status": 200,
+        "brand": "EBSH",
+        "sizes": [
+          "44",
+          "44-46",
+          "46",
+          "46-48",
+          "48",
+          "48-50",
+          "50",
+          "52"
+        ],
+        "sha256": "66c6c1106df6a354a9ab109890477272105d19bcf13ff1b7a7234e23f1720586",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "243036814397915136"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "мужской"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "male",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "243036814397915136",
+              "value": "мужской"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      }
+    },
+    {
+      "case": "female_shoes",
+      "search": {
+        "params": {
+          "text": "лоферы",
+          "page": 1,
+          "how": "dpop",
+          "glfilter": "14805991:14805993,14805994"
+        },
+        "http_status": 200,
+        "region": 35,
+        "pagination": {
+          "total": 1306,
+          "page": 1,
+          "pageCount": 30,
+          "itemsPerPage": 8,
+          "hasNextPage": true
+        },
+        "sha256": "14584d3661df18b568c469462e17d4916482228701b7b608b31b34768fb46605",
+        "facet_excerpt": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женский",
+              "isChecked": true,
+              "Found": 1304
+            },
+            {
+              "id": "14805994",
+              "value": "унисекс",
+              "isChecked": true,
+              "Found": 3
+            },
+            {
+              "id": "14805992",
+              "value": "мужской",
+              "isChecked": false,
+              "Found": 541
+            },
+            {
+              "id": "25295170",
+              "value": "для девочек",
+              "isChecked": false,
+              "Found": 33
+            },
+            {
+              "id": "25295150",
+              "value": "для мальчиков",
+              "isChecked": false,
+              "Found": 1
+            }
+          ]
+        },
+        "snapshots": [
+          {
+            "available": [
+              "14805993",
+              "14805994",
+              "14805992",
+              "25295170",
+              "25295150"
+            ],
+            "checked": [
+              "14805993",
+              "14805994"
+            ]
+          }
+        ]
+      },
+      "card": {
+        "sku": "6150344833",
+        "url": "https://market.yandex.ru/card/lofery-demisezonnyye-klassicheskiye-zamshevyye-korichnevyye/6150344833",
+        "http_status": 200,
+        "brand": "STARRIER",
+        "sizes": [
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "sha256": "f77e8b242f671664d48c8469418defda45df5189ec7c1b745a0d589ef1c992a6",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "6150344833"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "female",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "6150344833",
+              "value": "женский"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      }
+    },
+    {
+      "case": "female_bag",
+      "search": {
+        "params": {
+          "text": "сумка",
+          "page": 1,
+          "how": "dpop",
+          "glfilter": "14805991:14805993,14805994"
+        },
+        "http_status": 200,
+        "region": 35,
+        "pagination": {
+          "total": 1341,
+          "page": 1,
+          "pageCount": 30,
+          "itemsPerPage": 8,
+          "hasNextPage": true
+        },
+        "sha256": "575ea79cc54e223bc2f13eda2d0fa08ca841006e078fe24a5c328d1ffd62a702",
+        "facet_excerpt": {
+          "id": "14805991",
+          "name": "Пол",
+          "Values": [
+            {
+              "id": "14805993",
+              "value": "женщины",
+              "isChecked": true,
+              "Found": 1263
+            },
+            {
+              "id": "14805994",
+              "value": "унисекс",
+              "isChecked": true,
+              "Found": 11
+            },
+            {
+              "id": "14805992",
+              "value": "мужчины",
+              "isChecked": false,
+              "Found": 466
+            },
+            {
+              "id": "25295170",
+              "value": "девочки",
+              "isChecked": false,
+              "Found": 237
+            },
+            {
+              "id": "25295150",
+              "value": "мальчики",
+              "isChecked": false,
+              "Found": 147
+            },
+            {
+              "id": "28574128",
+              "value": "детский",
+              "isChecked": false,
+              "Found": 6
+            }
+          ]
+        },
+        "snapshots": [
+          {
+            "available": [
+              "14805993",
+              "14805994",
+              "14805992",
+              "25295170",
+              "25295150",
+              "28574128"
+            ],
+            "checked": [
+              "14805993",
+              "14805994"
+            ]
+          }
+        ]
+      },
+      "card": {
+        "sku": "5507768652",
+        "url": "https://market.yandex.ru/card/sumka-baget-dlya-podrostka/5507768652",
+        "http_status": 200,
+        "brand": "EVA LEON",
+        "sizes": [],
+        "sha256": "4ed356aa66326e20d499e1beadb19c84492ebbf5a31ae67e593b2a2adabf5d54",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "5507768652"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "female",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "5507768652",
+              "value": "женский"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      }
+    }
+  ],
+  "combined": {
+    "case": "combined_female_bottom",
+    "search": {
+      "params": {
+        "text": "офисные брюки",
+        "page": 1,
+        "how": "dpop",
+        "pricefrom": "1000",
+        "priceto": "9000",
+        "glfilter": [
+          "7893318:8510419",
+          "73979747:83727988,83727983,83727997",
+          "14805991:14805993,14805994"
+        ]
+      },
+      "http_status": 200,
+      "region": 35,
+      "pagination": {
+        "total": 109,
+        "page": 1,
+        "pageCount": 14,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "sha256": "9193280914c7b92c94aeb610c09f6676951a5fdaa09c267d0316f77c03651da9",
+      "facet_excerpt": {
+        "id": "14805991",
+        "name": "Пол",
+        "Values": [
+          {
+            "id": "14805993",
+            "value": "женский",
+            "isChecked": true,
+            "Found": 985
+          },
+          {
+            "id": "14805992",
+            "value": "мужской",
+            "isChecked": false,
+            "Found": 23
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805993",
+            "14805992"
+          ],
+          "checked": [
+            "14805993"
+          ]
+        }
+      ]
+    },
+    "initial_result": {
+      "status": "stopped",
+      "error": "ProviderError: yandex_gender_filter_unverified",
+      "http_requests": 1
+    },
+    "replay_result": {
+      "status": "complete",
+      "products": [
+        {
+          "sku": "5934621623",
+          "brand": "O'STIN",
+          "sizes": [
+            "42",
+            "44",
+            "46",
+            "48",
+            "50"
+          ],
+          "price": 1314,
+          "evidence": {
+            "line": "female",
+            "evidence": [
+              {
+                "source": "@card/AboutFullSpecsListV2",
+                "display": "full",
+                "sku": "5934621623",
+                "value": "женский"
+              }
+            ],
+            "reason": "matched_sku_attribute",
+            "status": "PASS",
+            "target": "female",
+            "mapping_version": "2026-12-21.1",
+            "target_source": "profile",
+            "requested_filter": "14805991:14805993,14805994",
+            "search_category": "bottom"
+          }
+        },
+        {
+          "sku": "5986363795",
+          "brand": "O'STIN",
+          "sizes": [
+            "42",
+            "44",
+            "46",
+            "48",
+            "50"
+          ],
+          "price": 1533,
+          "evidence": {
+            "line": "female",
+            "evidence": [
+              {
+                "source": "@card/AboutFullSpecsListV2",
+                "display": "full",
+                "sku": "5986363795",
+                "value": "женский"
+              }
+            ],
+            "reason": "matched_sku_attribute",
+            "status": "PASS",
+            "target": "female",
+            "mapping_version": "2026-12-21.1",
+            "target_source": "profile",
+            "requested_filter": "14805991:14805993,14805994",
+            "search_category": "bottom"
+          }
+        }
+      ],
+      "new_http_requests": 2,
+      "search_replayed_from_live_response": true
+    },
+    "cards": [
+      {
+        "sku": "5934621623",
+        "url": "https://market.yandex.ru/card/bryuki-dlya-zhenshchin-ownp01132co02-97-temno-seryy-l/5934621623",
+        "http_status": 200,
+        "brand": "O'STIN",
+        "sizes": [
+          "42",
+          "44",
+          "46",
+          "48",
+          "50"
+        ],
+        "sha256": "b35047143ebe340f645d6b75e8fa2c2e133e7bf369ecdec6d9baa458dfccee42",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "5934621623"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "female",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "5934621623",
+              "value": "женский"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      },
+      {
+        "sku": "5986363795",
+        "url": "https://market.yandex.ru/card/bryuki-dlya-zhenshchin-ostin-owwp01002co02-r7-terrakotovyy-m-ru-46/5986363795",
+        "http_status": 200,
+        "brand": "O'STIN",
+        "sizes": [
+          "42",
+          "44",
+          "46",
+          "48",
+          "50"
+        ],
+        "sha256": "d1accf083ea2300c58e549e9696931fc24a2ff27f2a017c8ba365413c5c41b9a",
+        "specs_excerpt": {
+          "widgets": {
+            "@card/AboutFullSpecsListV2": {
+              "/content/page/content/description/descriptionBlock/aboutFullSpecsLine__0": {
+                "specs": [
+                  {
+                    "name": "Характеристики",
+                    "specs": {
+                      "full": {
+                        "groups": [
+                          {
+                            "name": "Общие характеристики",
+                            "specs": [
+                              {
+                                "name": "Артикул Маркета",
+                                "value": "5986363795"
+                              },
+                              {
+                                "name": "Пол",
+                                "value": "женский"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "evidence": {
+          "line": "female",
+          "evidence": [
+            {
+              "source": "@card/AboutFullSpecsListV2",
+              "display": "full",
+              "sku": "5986363795",
+              "value": "женский"
+            }
+          ],
+          "reason": "matched_sku_attribute"
+        }
+      }
+    ]
+  },
+  "neutral_scope": {
+    "case": "neutral_keyring",
+    "search": {
+      "params": {
+        "text": "брелок для ключей",
+        "page": 1,
+        "how": "dpop"
+      },
+      "http_status": 200,
+      "region": 35,
+      "pagination": {
+        "total": 2038,
+        "page": 1,
+        "pageCount": 30,
+        "itemsPerPage": 8,
+        "hasNextPage": true
+      },
+      "sha256": "17a325234ab6ae6a9f4ada02f4979590695d61c74dd506c02d6040fa6391c7c3",
+      "facet_excerpt": {
+        "id": "14805991",
+        "name": "Пол",
+        "Values": [
+          {
+            "id": "14805993",
+            "value": "женский",
+            "isChecked": false,
+            "Found": 1370
+          },
+          {
+            "id": "14805992",
+            "value": "мужской",
+            "isChecked": false,
+            "Found": 1365
+          },
+          {
+            "id": "25295170",
+            "value": "для девочек",
+            "isChecked": false,
+            "Found": 392
+          },
+          {
+            "id": "25295150",
+            "value": "для мальчиков",
+            "isChecked": false,
+            "Found": 344
+          },
+          {
+            "id": "28574128",
+            "value": "для девочек, для мальчиков",
+            "isChecked": false,
+            "Found": 173
+          },
+          {
+            "id": "14805994",
+            "value": "унисекс",
+            "isChecked": false,
+            "Found": 20
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "available": [
+            "14805993",
+            "14805992",
+            "25295170",
+            "25295150",
+            "28574128",
+            "14805994"
+          ],
+          "checked": []
+        }
+      ]
+    },
+    "note": "Gender facet present; do not assume this accessory type is NA."
+  },
+  "http_requests": {
+    "search": 6,
+    "card": 6,
+    "total": 12,
+    "http_200": 12
+  },
+  "notes": [
+    "The combined response was captured via the real provider; the corrected verifier replayed this exact saved response and fetched two live cards.",
+    "No GigaChat, FashionCLIP, paid API or full A/B calls. Raw HTML kept in the local probe archive; only relevant excerpts committed."
+  ],
+  "provider_replay": [
+    {
+      "case": "female_bottom",
+      "outcome": "completed",
+      "retained": [
+        {
+          "sku": "5872735528",
+          "line_status": "PASS"
+        }
+      ],
+      "replayed_http_responses": 2
+    },
+    {
+      "case": "male_bottom",
+      "outcome": "completed",
+      "retained": [
+        {
+          "sku": "243036814397915136",
+          "line_status": "PASS"
+        }
+      ],
+      "replayed_http_responses": 2
+    },
+    {
+      "case": "female_shoes",
+      "outcome": "completed",
+      "retained": [
+        {
+          "sku": "6150344833",
+          "line_status": "PASS"
+        }
+      ],
+      "replayed_http_responses": 2
+    },
+    {
+      "case": "female_bag",
+      "outcome": "blocked",
+      "reason": "yandex_gender_search_incomplete",
+      "replayed_http_responses": 2
+    }
+  ]
+}

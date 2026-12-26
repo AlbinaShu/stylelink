@@ -19,6 +19,10 @@ class FashionClipProduct(BaseModel):
 
     description: str | None = None
     colors: list[str] | None = None
+    model_key: str | None = None
+    silhouette: str | None = None
+    cut: str | None = None
+    verified_color: str | None = None
 
 
 class FashionClipRequest(BaseModel):
@@ -28,6 +32,7 @@ class FashionClipRequest(BaseModel):
     # На первом этапе не отправляем больше 100 карточек.
     outfit_count: int = Field(default=3, ge=1, le=5)
     required_categories: list[str] | None = None
+    experimental_diversity: bool | None = None
     products: list[FashionClipProduct] = Field(
         max_length=100
     )

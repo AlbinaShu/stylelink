@@ -27,6 +27,10 @@ class OutfitProduct(ContractModel):
     image_url: HttpUrl
     description: str | None = None
     colors: list[str] | None = None
+    model_key: str | None = None
+    silhouette: str | None = None
+    cut: str | None = None
+    verified_color: str | None = None
 
 
 class OutfitRequest(ContractModel):
@@ -35,6 +39,7 @@ class OutfitRequest(ContractModel):
     products: list[OutfitProduct] = Field(max_length=100)
     outfit_count: int = Field(default=3, ge=1, le=5)
     required_categories: list[Category] | None = Field(default=None, min_length=1, max_length=6)
+    experimental_diversity: bool = False
 
     @model_validator(mode="after")
     def unique_products(self):

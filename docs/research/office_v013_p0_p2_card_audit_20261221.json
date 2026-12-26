@@ -1,0 +1,1110 @@
+{
+  "scope": "offline audit only",
+  "verified_raw_response_hashes": 18,
+  "facets": [
+    {
+      "case_id": "male_top",
+      "search_attempt": 1,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    },
+    {
+      "case_id": "female_dress",
+      "search_attempt": 4,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    },
+    {
+      "case_id": "female_outerwear",
+      "search_attempt": 7,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    },
+    {
+      "case_id": "O01_top",
+      "search_attempt": 10,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    },
+    {
+      "case_id": "O01_bottom",
+      "search_attempt": 13,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    },
+    {
+      "case_id": "O01_shoes",
+      "search_attempt": 16,
+      "brand_checked_equals_requested": true,
+      "size_checked_equals_requested": true,
+      "gender_checked_verified": true
+    }
+  ],
+  "cards": [
+    {
+      "case_id": "male_top",
+      "sku": "6030405376",
+      "attempt": 2,
+      "raw_sha256": "533a94a995ad1373da72424c61c0e938803864eb0c91aa20714fd35cda7ba5dd",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "6030405376",
+          "shopId": "88600523",
+          "businessId": "88600523",
+          "name": "O'STIN"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "1018973489415320848"
+      ],
+      "size_tables": [
+        {
+          "composeId": "1018973489415320848",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "44",
+              "XS",
+              "86-90",
+              "74-78"
+            ],
+            [
+              "46",
+              "S",
+              "90-94",
+              "78-82"
+            ],
+            [
+              "48",
+              "M",
+              "94-98",
+              "82-86"
+            ],
+            [
+              "50",
+              "L",
+              "98-102",
+              "86-90"
+            ],
+            [
+              "52",
+              "XL",
+              "102-106",
+              "90-94"
+            ],
+            [
+              "54",
+              "2XL",
+              "106-110",
+              "94-98"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "2999014510439, 4630515920188"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "male_top",
+      "sku": "4542757992",
+      "attempt": 3,
+      "raw_sha256": "815819ae8767e3a89a929c8403143b50cb230af0901ae251e2f1f1e3dcb41b2e",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "4542757992",
+          "shopId": "88600523",
+          "businessId": "88600523",
+          "name": "O'STIN"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "2201926298236578284"
+      ],
+      "size_tables": [
+        {
+          "composeId": "2201926298236578284",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "44",
+              "XS",
+              "86-90",
+              "74-78"
+            ],
+            [
+              "46",
+              "S",
+              "90-94",
+              "78-82"
+            ],
+            [
+              "48",
+              "M",
+              "94-98",
+              "82-86"
+            ],
+            [
+              "50",
+              "L",
+              "98-102",
+              "86-90"
+            ],
+            [
+              "52",
+              "XL",
+              "102-106",
+              "90-94"
+            ],
+            [
+              "54",
+              "2XL",
+              "106-110",
+              "94-98"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "2999006519334, 4660416651904"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "female_dress",
+      "sku": "5333597711",
+      "attempt": 5,
+      "raw_sha256": "11b01992fe092b7cdae641bac3969698539c517215a6adde04f7478671e76c41",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5333597711",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "8132539646066685386"
+      ],
+      "size_tables": [
+        {
+          "composeId": "8132539646066685386",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124853647"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "female_dress",
+      "sku": "103833134218",
+      "attempt": 6,
+      "raw_sha256": "90591e7126d792fd9b56012eb726951bbc1dd71ba70730ae3a987cfc2e012769",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "103833134218",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "17399122611203767519"
+      ],
+      "size_tables": [
+        {
+          "composeId": "17399122611203767519",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124793585"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "female_outerwear",
+      "sku": "5252760502",
+      "attempt": 8,
+      "raw_sha256": "8d571c5c06801840942000ba18a65658ba119ff2d868432ca29143a9943754c7",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5252760502",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "14488545640990199659"
+      ],
+      "size_tables": [
+        {
+          "composeId": "14488545640990199659",
+          "matches_price_composeId": true,
+          "row_count": 3,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124847851"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "female_outerwear",
+      "sku": "5252718606",
+      "attempt": 9,
+      "raw_sha256": "a011e09353d8f7ec27c7e476a70e2e82c07ff20f977f2c63d426cf4b42f897c5",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5252718606",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "584108364797381491"
+      ],
+      "size_tables": [
+        {
+          "composeId": "584108364797381491",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124847912"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_top",
+      "sku": "102009235434",
+      "attempt": 11,
+      "raw_sha256": "0f379bb4f6e1859d21c8e55cd91e08dc7fb44766e29949c6d782fab868755882",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "102009235434",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "5615048245395226790"
+      ],
+      "size_tables": [
+        {
+          "composeId": "5615048245395226790",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124394850"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_top",
+      "sku": "5344625472",
+      "attempt": 12,
+      "raw_sha256": "2fd00b7e68361ef734e7cc2e77f22cb872218284356504585a035b84b1e6da21",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5344625472",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "4860108267189628589"
+      ],
+      "size_tables": [
+        {
+          "composeId": "4860108267189628589",
+          "matches_price_composeId": true,
+          "row_count": 3,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124850714"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_bottom",
+      "sku": "4304447931",
+      "attempt": 14,
+      "raw_sha256": "5828e7d4a38f0913a66b59ffab3dd3c6fc7d7a142d0499e5453686e57b9b876e",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "4304447931",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "12959928139201075298"
+      ],
+      "size_tables": [
+        {
+          "composeId": "12959928139201075298",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124760259"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_bottom",
+      "sku": "5484943032",
+      "attempt": 15,
+      "raw_sha256": "44f46bd7fb3dbaa3b7dc944937632ce324a6d378938ea48901eaaa9bfb82c6aa",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5484943032",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "13700308242690134915"
+      ],
+      "size_tables": [
+        {
+          "composeId": "13700308242690134915",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4640124853012"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_shoes",
+      "sku": "230279677145759744",
+      "attempt": 17,
+      "raw_sha256": "9ea13bf721c72c0733c0f2c1188d6a31df994847545f20b0f3ea5a83efad20f2",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "230279677145759744",
+          "shopId": "76041932",
+          "businessId": "76041932",
+          "name": "RESPECT-SHOES"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "9562035571218704253"
+      ],
+      "size_tables": [
+        {
+          "composeId": "9562035571218704253",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "US",
+            "UK",
+            "EU",
+            "Длина стопы"
+          ],
+          "supplier_rows": [
+            [
+              "36",
+              "6",
+              "4",
+              "37",
+              "23"
+            ],
+            [
+              "37",
+              "7",
+              "5",
+              "38",
+              "23.5"
+            ],
+            [
+              "38",
+              "8",
+              "6",
+              "39",
+              "24.5"
+            ],
+            [
+              "39",
+              "9",
+              "7",
+              "40",
+              "25"
+            ],
+            [
+              "40",
+              "10",
+              "8",
+              "41",
+              "25.5"
+            ],
+            [
+              "41",
+              "11",
+              "9",
+              "42",
+              "26.5"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "3909902174970"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    },
+    {
+      "case_id": "O01_shoes",
+      "sku": "236024467107627008",
+      "attempt": 18,
+      "raw_sha256": "dbd2a1db398f9535153e3d788a03a9b0d08a6117aa12346dcdcf0a70c596001f",
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "236024467107627008",
+          "shopId": "831985",
+          "businessId": "831985",
+          "name": "Munz Group"
+        }
+      ],
+      "observed_price_compose_ids": [
+        "10684139085582088875"
+      ],
+      "size_tables": [
+        {
+          "composeId": "10684139085582088875",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "US",
+            "UK",
+            "EU",
+            "Длина стопы"
+          ],
+          "supplier_rows": [
+            [
+              "36",
+              "6",
+              "4",
+              "37",
+              "23"
+            ],
+            [
+              "37",
+              "7",
+              "5",
+              "38",
+              "23.5"
+            ],
+            [
+              "38",
+              "8",
+              "6",
+              "39",
+              "24.5"
+            ],
+            [
+              "39",
+              "9",
+              "7",
+              "40",
+              "25"
+            ],
+            [
+              "40",
+              "10",
+              "8",
+              "41",
+              "25.5"
+            ],
+            [
+              "41",
+              "11",
+              "9",
+              "42",
+              "26.5"
+            ]
+          ]
+        }
+      ],
+      "sku_bound_gtin_values": [
+        "4660392250597"
+      ],
+      "unit_attribute_candidates": [],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "source_note": "Observed independent fields; no new guard facts, exact checkout offer binding and mandatory fees not inferred."
+    }
+  ]
+}

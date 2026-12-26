@@ -1,0 +1,3021 @@
+{
+  "scope": "P3a offline evidence; no new HTTP requests or guard facts",
+  "verified_raw_hashes": 18,
+  "cards": [
+    {
+      "case_id": "male_top",
+      "sku": "6030405376",
+      "name": "Рубашка",
+      "brand": "O'STIN",
+      "url": "https://market.yandex.ru/card/sorochka-verkhnyaya-dlya-muzhchin-omns01118co02-92-svetlo-seryy-xxl/6030405376",
+      "attempt": 2,
+      "raw_sha256": "533a94a995ad1373da72424c61c0e938803864eb0c91aa20714fd35cda7ba5dd",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "review",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Блузы и рубашки для взрослых",
+          "Взрослые рубашки",
+          "Взрослые рубашки O'STIN"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "Collection",
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул Маркета",
+        "Бренд",
+        "Ворот",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Декор",
+        "Длина",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Пол",
+        "Принт",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Размер на модели на фото",
+        "Регистрационный номер документа о соответствии",
+        "Рукав",
+        "Сезон",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "мужской"
+        },
+        {
+          "source": "compact.list",
+          "name": "Пол",
+          "value": "мужской"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6205200000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия верхние (жакеты, джемперы, куртки, жилеты, костюмы, блузки, юбки, платья, сарафаны, шорты, комплекты, халаты, брюки, комбинезоны, рейтузы, костюмы и брюки спортивные и другие аналогичные издел"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "сорочки верхние (рубашки), блузки (рубашки, туники), в том числе модели «топ», с маркировкой «O’STIN», «O’stin», «funday», «fun day», «FUN DAY», «FACE CODE», «Hello Kitty», логотип «Яндекс Музыка», ло"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "6030405376",
+          "oskuId": "6030405376",
+          "wareId": "ilccwfmFPuvWqU_HCDeSAw",
+          "shopSku": "NUXZCLT1NU",
+          "businessId": "88600523",
+          "shopId": 431782,
+          "availableCount": 4,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "6030405376",
+          "shopId": "88600523",
+          "businessId": "88600523",
+          "name": "O'STIN"
+        }
+      ],
+      "gtin": [
+        "2999014510439, 4630515920188"
+      ],
+      "color": [
+        "светло-серый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "54",
+          "composeId": "1018973489415320848",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "1018973489415320848",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "44",
+              "XS",
+              "86-90",
+              "74-78"
+            ],
+            [
+              "46",
+              "S",
+              "90-94",
+              "78-82"
+            ],
+            [
+              "48",
+              "M",
+              "94-98",
+              "82-86"
+            ],
+            [
+              "50",
+              "L",
+              "98-102",
+              "86-90"
+            ],
+            [
+              "52",
+              "XL",
+              "102-106",
+              "90-94"
+            ],
+            [
+              "54",
+              "2XL",
+              "106-110",
+              "94-98"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "54"
+      ],
+      "price_compose_ids": [
+        "1018973489415320848"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "6030405376",
+          "offer_url": "https://market.yandex.ru/card/sorochka-verkhnyaya-dlya-muzhchin-omns01118co02-92-svetlo-seryy-xxl/6030405376",
+          "price": 876,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "male_top",
+      "sku": "4542757992",
+      "name": "Рубашка",
+      "brand": "O'STIN",
+      "url": "https://market.yandex.ru/card/rubashka/4542757992",
+      "attempt": 3,
+      "raw_sha256": "815819ae8767e3a89a929c8403143b50cb230af0901ae251e2f1f1e3dcb41b2e",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "review",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Блузы и рубашки для взрослых",
+          "Взрослые рубашки",
+          "Взрослые рубашки O'STIN"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул Маркета",
+        "Бренд",
+        "Ворот",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Особенности модели",
+        "Пол",
+        "Принт",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Рукав",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Тип ткани",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "мужской"
+        },
+        {
+          "source": "compact.list",
+          "name": "Пол",
+          "value": "мужской"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6205300000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия верхние (жакеты, джемперы, куртки, жилеты, костюмы, блузки, юбки, платья, сарафаны, шорты, комплекты, халаты, брюки, комбинезоны, рейтузы, костюмы и брюки спортивные и другие аналогичные издел"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "сорочки верхние (рубашки), блузки (рубашки, туники), в том числе модели «топ», с маркировкой «O’STIN», «O’STIN STUDIO», «O’stin», «funday», «fun day», «FUN DAY», «FACE CODE», «Disney», «DISNEY», «Marv"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "4542757992",
+          "oskuId": "4542757992",
+          "wareId": "fjEzv-At9LAYtHlCDD30jg",
+          "shopSku": "DTQBTXISRW",
+          "businessId": "88600523",
+          "shopId": 431782,
+          "availableCount": 7,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "4542757992",
+          "shopId": "88600523",
+          "businessId": "88600523",
+          "name": "O'STIN"
+        }
+      ],
+      "gtin": [
+        "2999006519334, 4660416651904"
+      ],
+      "color": [
+        "белый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "54",
+          "composeId": "2201926298236578284",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "2201926298236578284",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "44",
+              "XS",
+              "86-90",
+              "74-78"
+            ],
+            [
+              "46",
+              "S",
+              "90-94",
+              "78-82"
+            ],
+            [
+              "48",
+              "M",
+              "94-98",
+              "82-86"
+            ],
+            [
+              "50",
+              "L",
+              "98-102",
+              "86-90"
+            ],
+            [
+              "52",
+              "XL",
+              "102-106",
+              "90-94"
+            ],
+            [
+              "54",
+              "2XL",
+              "106-110",
+              "94-98"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "54"
+      ],
+      "price_compose_ids": [
+        "2201926298236578284"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "4542757992",
+          "offer_url": "https://market.yandex.ru/card/rubashka/4542757992",
+          "price": 754,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "female_dress",
+      "sku": "5333597711",
+      "name": "Платье",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/pryamoye-platye-midi-iz-dzhersi-baon-b4526009-razmer-xxl-bezhevyy/5333597711",
+      "attempt": 5,
+      "raw_sha256": "11b01992fe092b7cdae641bac3969698539c517215a6adde04f7478671e76c41",
+      "previous_missing_core_fields": [
+        "product_line",
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Женские платья",
+          "Взрослые платья",
+          "Взрослые платья Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Длина",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Материал",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Силуэт",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6104440000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия верхние (жакеты, джемперы, куртки, жилеты, костюмы, блузки, юбки, платья, сарафаны, шорты, комплекты, халаты, брюки, комбинезоны, рейтузы, костюмы и брюки спортивные и другие аналогичные издел"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "блузки, в том числе с длинным рукавом, джемперы, жилеты типа «топ», платья, рубашки с воротом «поло», торговые марки: «BAON», «DESAM», «RALF RINGER», «THE HILLS», «РОСТСЕЛЬМАШ», «ROSTSELMASH»"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6104440000"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "5333597711",
+          "oskuId": "5333597711",
+          "wareId": "jy_Qei-ukslUbw5YXDAlmw",
+          "shopSku": "1263615",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 14,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5333597711",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124853647"
+      ],
+      "color": [
+        "бежевый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "52",
+          "composeId": "8132539646066685386",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "8132539646066685386",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "8132539646066685386"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "5333597711",
+          "offer_url": "https://market.yandex.ru/card/pryamoye-platye-midi-iz-dzhersi-baon-b4526009-razmer-xxl-bezhevyy/5333597711",
+          "price": 1448,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "female_dress",
+      "sku": "103833134218",
+      "name": "Платье",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/platye-baon-b4525039-razmer-xxl-chernyy/103833134218",
+      "attempt": 6,
+      "raw_sha256": "90591e7126d792fd9b56012eb726951bbc1dd71ba70730ae3a987cfc2e012769",
+      "previous_missing_core_fields": [
+        "product_line",
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Женские платья",
+          "Взрослые платья",
+          "Взрослые платья Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Длина",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Сезон",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [],
+      "line_description_candidates": [
+        {
+          "source": "@card/AboutDescriptionV2.shortDescription",
+          "excerpt": "Женское платье длины миди из умягчённой смесовой ткани (85% вискоза"
+        },
+        {
+          "source": "@card/AboutDescriptionV2.fullDescription",
+          "excerpt": "Женское платье длины миди из умягчённой смесовой ткани (85% вискоза"
+        }
+      ],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204440000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия плательные (платья (включая сарафаны, халаты), юбки, блузки, жилеты, фартуки, брючные комплекты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": ": блузки, платья, сарафаны."
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204440000"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "103833134218",
+          "oskuId": "103833134218",
+          "wareId": "wh64HzrsSKlBY0zlW77D3g",
+          "shopSku": "1257507",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 4,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "103833134218",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124793585"
+      ],
+      "color": [
+        "black printed"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:52",
+          "filterName": "",
+          "value": "52",
+          "composeId": "17399122611203767519",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "17399122611203767519",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "17399122611203767519"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "103833134218",
+          "offer_url": "https://market.yandex.ru/card/platye-baon-b4525039-razmer-xxl-chernyy/103833134218",
+          "price": 2024,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "female_outerwear",
+      "sku": "5252760502",
+      "name": "Пиджак",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/zhaket-iz-viskozy-baon-b1226001-razmer-xxl-grey-melange/5252760502",
+      "attempt": 8,
+      "raw_sha256": "8d571c5c06801840942000ba18a65658ba119ff2d868432ca29143a9943754c7",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Пиджаки для взрослых",
+          "Пиджаки для взрослых Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Длина",
+        "Код ТН ВЭД",
+        "Крой",
+        "Материал",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Особенности модели",
+        "Пол",
+        "Принт",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Рукав",
+        "Сезон",
+        "Силуэт",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара",
+        "Шлицы"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204339000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия костюмные (костюмы, пиджаки, жакеты, юбки, жилеты, куртки типа пиджаков, брюки, шорты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": ": брюки, жакеты, юбки"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "5252760502",
+          "oskuId": "5252760502",
+          "wareId": "-ycc3CQDSXdtO2_q6Egb5Q",
+          "shopSku": "1263036",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 3,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5252760502",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124847851"
+      ],
+      "color": [
+        "grey melange"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "52",
+          "composeId": "14488545640990199659",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "14488545640990199659",
+          "matches_price_composeId": true,
+          "row_count": 3,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "14488545640990199659"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "5252760502",
+          "offer_url": "https://market.yandex.ru/card/zhaket-iz-viskozy-baon-b1226001-razmer-xxl-grey-melange/5252760502",
+          "price": 3323,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "female_outerwear",
+      "sku": "5252718606",
+      "name": "Пиджак",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/zhaket-na-pugovitsakh-baon-b1226003-razmer-xxl-fallen-rock-checked/5252718606",
+      "attempt": 9,
+      "raw_sha256": "a011e09353d8f7ec27c7e476a70e2e82c07ff20f977f2c63d426cf4b42f897c5",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Пиджаки для взрослых",
+          "Пиджаки для взрослых Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Длина",
+        "Код ТН ВЭД",
+        "Крой",
+        "Материал",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Особенности модели",
+        "Пол",
+        "Принт",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Стиль",
+        "Тип документа о соответствии"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204339000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия костюмные (костюмы, пиджаки, жакеты, юбки, жилеты, куртки типа пиджаков, брюки, шорты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": ": жакеты, брюки, шорты, юбки."
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204339000"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "5252718606",
+          "oskuId": "5252718606",
+          "wareId": "QPYty8K4N8KyRHjPGBI2cQ",
+          "shopSku": "1263042",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 2,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5252718606",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124847912"
+      ],
+      "color": [],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "52",
+          "composeId": "584108364797381491",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "584108364797381491",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "584108364797381491"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "5252718606",
+          "offer_url": "https://market.yandex.ru/card/zhaket-na-pugovitsakh-baon-b1226003-razmer-xxl-fallen-rock-checked/5252718606",
+          "price": 3714,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_top",
+      "sku": "102009235434",
+      "name": "Блуза B1923029",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/bluzka-baon-khlopkovaya-bluzka-iz-kruzhevnogo-shitya-baon-b1923029-razmer-xxl-belyy/102009235434",
+      "attempt": 11,
+      "raw_sha256": "0f379bb4f6e1859d21c8e55cd91e08dc7fb44766e29949c6d782fab868755882",
+      "previous_missing_core_fields": [
+        "product_line",
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "review",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Блузы и рубашки для взрослых",
+          "Блузы для взрослых",
+          "Блузы для взрослых Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Артикул Маркета",
+        "Бренд",
+        "Ворот",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Декор",
+        "Длина",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Особенности модели",
+        "Принт",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Рукав",
+        "Сезон",
+        "Серия/линейка",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [],
+      "line_description_candidates": [
+        {
+          "source": "@card/AboutDescriptionV2.shortDescription",
+          "excerpt": "вы можете подобрать юбку в комплект - в женской коллекции нашего бренда представлена модель из аналогичной "
+        },
+        {
+          "source": "@card/AboutDescriptionV2.fullDescription",
+          "excerpt": "вы можете подобрать юбку в комплект - в женской коллекции нашего бренда представлена модель из аналогичной "
+        }
+      ],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Серия/линейка",
+          "value": "B1923029"
+        },
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6206300000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия плательные (платья (включая сарафаны, халаты), юбки, блузки, жилеты, фартуки, брючные комплекты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": ": блузки, платья "
+        },
+        {
+          "source": "compact.list",
+          "name": "Серия/линейка",
+          "value": "B1923029"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [
+        {
+          "source": "@card/AboutDescriptionV2.shortDescription",
+          "excerpt": "туральных материалов, а также вы можете подобрать юбку в комплект - в женской коллекции нашего бренда представлена модель из анало"
+        },
+        {
+          "source": "@card/AboutDescriptionV2.fullDescription",
+          "excerpt": "туральных материалов, а также вы можете подобрать юбку в комплект - в женской коллекции нашего бренда представлена модель из анало"
+        }
+      ],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "102009235434",
+          "oskuId": "102009235434",
+          "wareId": "APrm6QUdz0Zod8yrAiY6uQ",
+          "shopSku": "1203665",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 3,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "102009235434",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124394850"
+      ],
+      "color": [
+        "white"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:52",
+          "filterName": "",
+          "value": "52",
+          "composeId": "5615048245395226790",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "5615048245395226790",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "44",
+              "S",
+              "86-90",
+              "66-70"
+            ],
+            [
+              "46",
+              "M",
+              "90-94",
+              "70-74"
+            ],
+            [
+              "48",
+              "L",
+              "94-98",
+              "74-78"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "5615048245395226790"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "102009235434",
+          "offer_url": "https://market.yandex.ru/card/bluzka-baon-khlopkovaya-bluzka-iz-kruzhevnogo-shitya-baon-b1923029-razmer-xxl-belyy/102009235434",
+          "price": 1568,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_top",
+      "sku": "5344625472",
+      "name": "Блуза",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/bluzka-iz-smesovoy-viskozy-baon-b1726009-razmer-xxl-belyy/5344625472",
+      "attempt": 12,
+      "raw_sha256": "2fd00b7e68361ef734e7cc2e77f22cb872218284356504585a035b84b1e6da21",
+      "previous_missing_core_fields": [
+        "product_line",
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Блузы и рубашки для взрослых",
+          "Блузы для взрослых",
+          "Блузы для взрослых Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул Маркета",
+        "Бренд",
+        "Ворот",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Длина",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Рукав",
+        "Силуэт",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [],
+      "line_description_candidates": [
+        {
+          "source": "@card/AboutDescriptionV2.shortDescription",
+          "excerpt": "енности и романтики в каждой линии. Эта женская блузка свободного силуэта выполнена из смесовой вискозной т"
+        },
+        {
+          "source": "@card/AboutDescriptionV2.fullDescription",
+          "excerpt": "енности и романтики в каждой линии. Эта женская блузка свободного силуэта выполнена из смесовой вискозной т"
+        }
+      ],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6206400000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия плательные (платья (включая сарафаны, халаты), юбки, блузки, жилеты, фартуки, брючные комплекты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "Одежда швейная верхняя второго слоя для женщин, из тканей из искусственных нитей (волокон) с добавлением синтетических нитей (волокон):"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6206400000"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "5344625472",
+          "oskuId": "5344625472",
+          "wareId": "is6ayuBFHynJwjjF0fo3lg",
+          "shopSku": "1263322",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 1,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5344625472",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124850714"
+      ],
+      "color": [
+        "белый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "52",
+          "composeId": "4860108267189628589",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "4860108267189628589",
+          "matches_price_composeId": true,
+          "row_count": 3,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват груди",
+            "Обхват талии"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "82-86",
+              "62-66"
+            ],
+            [
+              "50",
+              "XL",
+              "98-102",
+              "78-82"
+            ],
+            [
+              "52",
+              "2XL",
+              "102-106",
+              "82-86"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "4860108267189628589"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "5344625472",
+          "offer_url": "https://market.yandex.ru/card/bluzka-iz-smesovoy-viskozy-baon-b1726009-razmer-xxl-belyy/5344625472",
+          "price": 1482,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_bottom",
+      "sku": "4304447931",
+      "name": "Брюки",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/bryuki-iz-smesovogo-khlopkovogo-polotna-baon-b2925021-razmer-xxl-belyy/4304447931",
+      "attempt": 14,
+      "raw_sha256": "5828e7d4a38f0913a66b59ffab3dd3c6fc7d7a142d0499e5453686e57b9b876e",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Брюки для взрослых",
+          "Взрослые брюки",
+          "Взрослые брюки Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Код ТН ВЭД",
+        "Линия талии",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Пол",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Сезон",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6104620000"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия верхние (жакеты, джемперы, куртки, жилеты, костюмы, блузки, юбки, платья, сарафаны, шорты, комплекты, халаты, брюки, комбинезоны, рейтузы, костюмы и брюки спортивные и другие аналогичные издел"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "Изделия трикотажные второго слоя для взрослых из пряжи из хлопкового волокна в смеси с синтетическими волокнами (нитями), из пряжи из хлопкового волокна с вложением синтетических волокон (нитей):"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6104620000"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "4304447931",
+          "oskuId": "4304447931",
+          "wareId": "LfKG6-3t9vPZM3myD0WhCQ",
+          "shopSku": "1254160",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 2,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "4304447931",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124760259"
+      ],
+      "color": [
+        "белый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:52",
+          "filterName": "",
+          "value": "52",
+          "composeId": "12959928139201075298",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "12959928139201075298",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "12959928139201075298"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "4304447931",
+          "offer_url": "https://market.yandex.ru/card/bryuki-iz-smesovogo-khlopkovogo-polotna-baon-b2925021-razmer-xxl-belyy/4304447931",
+          "price": 1261,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_bottom",
+      "sku": "5484943032",
+      "name": "Брюки",
+      "brand": "Baon",
+      "url": "https://market.yandex.ru/card/bryuki-s-zanizhennoy-posadkoy-baon-b2926010-razmer-xxl-bezhevyy/5484943032",
+      "attempt": 15,
+      "raw_sha256": "44f46bd7fb3dbaa3b7dc944937632ce324a6d378938ea48901eaaa9bfb82c6aa",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "review",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Одежда для взрослых",
+          "Брюки для взрослых",
+          "Взрослые брюки",
+          "Взрослые брюки Baon"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Артикул Маркета",
+        "Бренд",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Код ТН ВЭД",
+        "Линия талии",
+        "Материал",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Пол",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Силуэт",
+        "Состав материала",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204623900"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Изделия костюмные (костюмы, пиджаки, жакеты, юбки, жилеты, куртки типа пиджаков, брюки, шорты и другие аналогичные изделия)"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": ": брюки, в том числе типа «джинсы»"
+        },
+        {
+          "source": "compact.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6204623900"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "5484943032",
+          "oskuId": "5484943032",
+          "wareId": "5e1u79Kl2kFM7gXwRoxGhQ",
+          "shopSku": "1263552",
+          "businessId": "960105",
+          "shopId": 431782,
+          "availableCount": 4,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "5484943032",
+          "shopId": "960105",
+          "businessId": "960105",
+          "name": "Baon"
+        }
+      ],
+      "gtin": [
+        "4640124853012"
+      ],
+      "color": [
+        "бежевый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:2XL",
+          "filterName": "",
+          "value": "52",
+          "composeId": "13700308242690134915",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "13700308242690134915",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "INT",
+            "Обхват талии",
+            "Обхват бедер"
+          ],
+          "supplier_rows": [
+            [
+              "42",
+              "XS",
+              "62-66",
+              "88-92"
+            ],
+            [
+              "44",
+              "S",
+              "66-70",
+              "92-96"
+            ],
+            [
+              "46",
+              "M",
+              "70-74",
+              "96-100"
+            ],
+            [
+              "48",
+              "L",
+              "74-78",
+              "100-104"
+            ],
+            [
+              "50",
+              "XL",
+              "78-82",
+              "104-108"
+            ],
+            [
+              "52",
+              "2XL",
+              "82-86",
+              "108-112"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "52"
+      ],
+      "price_compose_ids": [
+        "13700308242690134915"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "5484943032",
+          "offer_url": "https://market.yandex.ru/card/bryuki-s-zanizhennoy-posadkoy-baon-b2926010-razmer-xxl-bezhevyy/5484943032",
+          "price": 2201,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_shoes",
+      "sku": "230279677145759744",
+      "name": "Ботинки RESPECT PREMIUM",
+      "brand": "Respect",
+      "url": "https://market.yandex.ru/card/vs32-2041018-tekstil-botinki-zhen-kozha-cher/230279677145759744",
+      "attempt": 17,
+      "raw_sha256": "9ea13bf721c72c0733c0f2c1188d6a31df994847545f20b0f3ea5a83efad20f2",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Обувь для взрослых",
+          "Ботинки для взрослых",
+          "Ботинки для взрослых",
+          "Ботинки для взрослых Respect"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "Collection",
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул",
+        "Артикул Маркета",
+        "Бренд",
+        "Высота голенища",
+        "Высота каблука",
+        "Высота подошвы",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Декор",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Материал верха",
+        "Материал подкладки",
+        "Материал подошвы",
+        "Материал стельки",
+        "Модель",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Особенности модели",
+        "Пол",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Сезон",
+        "Серия/линейка",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Тип каблука",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Серия/линейка",
+          "value": "RESPECT PREMIUM"
+        },
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6403911100"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Обувь (сапоги, полусапоги, сапожки, полусапожки, ботинки, полуботинки, туфли, галоши и другие виды обуви из натуральной, искусственной и синтетической кожи, обуви резиновой, резинотекстильной, валяной"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "сапоги, в том числе с удлиненным голенищем модели \"ботфорты\", полусапоги, в том числе модели \"угги\", \"дутики\", ботинки, в том числе модели \"ботильоны\", полуботинки, в том числе типа кроссовых, модели "
+        },
+        {
+          "source": "compact.list",
+          "name": "Серия/линейка",
+          "value": "RESPECT PREMIUM"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "230279677145759744",
+          "oskuId": "230279677145759744",
+          "wareId": "bEbxcw9UupyShHxb7qFIUw",
+          "shopSku": "VS32-204101_39",
+          "businessId": "76041932",
+          "shopId": 431782,
+          "availableCount": 8,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "230279677145759744",
+          "shopId": "76041932",
+          "businessId": "76041932",
+          "name": "RESPECT-SHOES"
+        }
+      ],
+      "gtin": [
+        "3909902174970"
+      ],
+      "color": [
+        "черный"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:39",
+          "filterName": "",
+          "value": "39",
+          "composeId": "9562035571218704253",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "9562035571218704253",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "US",
+            "UK",
+            "EU",
+            "Длина стопы"
+          ],
+          "supplier_rows": [
+            [
+              "36",
+              "6",
+              "4",
+              "37",
+              "23"
+            ],
+            [
+              "37",
+              "7",
+              "5",
+              "38",
+              "23.5"
+            ],
+            [
+              "38",
+              "8",
+              "6",
+              "39",
+              "24.5"
+            ],
+            [
+              "39",
+              "9",
+              "7",
+              "40",
+              "25"
+            ],
+            [
+              "40",
+              "10",
+              "8",
+              "41",
+              "25.5"
+            ],
+            [
+              "41",
+              "11",
+              "9",
+              "42",
+              "26.5"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "39"
+      ],
+      "price_compose_ids": [
+        "9562035571218704253"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "230279677145759744",
+          "offer_url": "https://market.yandex.ru/card/vs32-2041018-tekstil-botinki-zhen-kozha-cher/230279677145759744",
+          "price": 9187,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    },
+    {
+      "case_id": "O01_shoes",
+      "sku": "236024467107627008",
+      "name": "Ботинки дерби Осень-зима 2026",
+      "brand": "Thomas Munz",
+      "url": "https://market.yandex.ru/card/botinki-thomas-munz-058-6499a-2109/236024467107627008",
+      "attempt": 18,
+      "raw_sha256": "dbd2a1db398f9535153e3d788a03a9b0d08a6117aa12346dcdcf0a70c596001f",
+      "previous_missing_core_fields": [
+        "unit_contents",
+        "fee"
+      ],
+      "product_keys": [
+        [
+          "@context",
+          "@type",
+          "aggregateRating",
+          "brand",
+          "description",
+          "image",
+          "name",
+          "offers",
+          "review",
+          "sku",
+          "url"
+        ]
+      ],
+      "offer_keys": [
+        [
+          "@type",
+          "availability",
+          "price",
+          "priceCurrency",
+          "url"
+        ]
+      ],
+      "breadcrumbs": [
+        [
+          "Одежда, обувь и аксессуары",
+          "Обувь для взрослых",
+          "Ботинки для взрослых",
+          "Ботинки для взрослых",
+          "Ботинки для взрослых Thomas Munz"
+        ]
+      ],
+      "sku_bound_attribute_names": [
+        "GTIN",
+        "Адрес изготовителя",
+        "Адреса производства",
+        "Артикул",
+        "Артикул Маркета",
+        "Бренд",
+        "Высота голенища",
+        "Высота каблука",
+        "Высота подошвы",
+        "Группа продукции",
+        "Дата начала действия",
+        "Дата окончания действия",
+        "Декларация о соответствии",
+        "Декор",
+        "Длина стельки, см",
+        "Длина стопы, см",
+        "Застежка",
+        "Код ТН ВЭД",
+        "Материал",
+        "Материал верха",
+        "Материал подкладки",
+        "Материал подошвы",
+        "Материал стельки",
+        "Метод крепления подошвы",
+        "Модель",
+        "Наименование изготовителя",
+        "Объект сертификации",
+        "Ортопедический",
+        "Особенности модели",
+        "Пол",
+        "Полнота",
+        "Посадка",
+        "Промаркирован в системе «Честный ЗНАК»",
+        "Регистрационный номер документа о соответствии",
+        "Сезон",
+        "Серия/линейка",
+        "Стиль",
+        "Тип документа о соответствии",
+        "Тип каблука",
+        "Цвет товара"
+      ],
+      "line_attributes": [
+        {
+          "source": "full.groups",
+          "name": "Пол",
+          "value": "женский"
+        }
+      ],
+      "line_description_candidates": [],
+      "model_and_certificate_candidates": [
+        {
+          "source": "full.groups",
+          "name": "Серия/линейка",
+          "value": "Осень-зима 2026"
+        },
+        {
+          "source": "full.groups",
+          "name": "Код ТН ВЭД",
+          "value": "6403911800"
+        },
+        {
+          "source": "full.groups",
+          "name": "Группа продукции",
+          "value": "Обувь (сапоги, полусапоги, сапожки, полусапожки, ботинки, полуботинки, туфли, галоши и другие виды обуви из натуральной, искусственной и синтетической кожи, обуви резиновой, резинотекстильной, валяной"
+        },
+        {
+          "source": "full.groups",
+          "name": "Объект сертификации",
+          "value": "туфли летние, туфли, ботинки, полуботинки, сапоги, полусапоги, мокасины, марки: ZENDEN, ZENDEN ACTIVE, ZENDEN SPORT, ZENDEN CLASSIC, ZENDEN CASUAL, ZENDEN fashion, ZENDEN TREND, ZENDEN woman, ZENDEN c"
+        },
+        {
+          "source": "compact.list",
+          "name": "Серия/линейка",
+          "value": "Осень-зима 2026"
+        }
+      ],
+      "unit_attribute_candidates": [],
+      "unit_description_mentions": [],
+      "merchant_mapping_candidates": [
+        {
+          "skuId": "236024467107627008",
+          "oskuId": "236024467107627008",
+          "wareId": "MGhF-g8dRaApaQl64enCWQ",
+          "shopSku": "058-6499A-2109_38",
+          "businessId": "831985",
+          "shopId": 431782,
+          "availableCount": 2,
+          "delivery_options": [
+            {
+              "type": "DELIVERY",
+              "partnerType": "market_delivery",
+              "price": 0
+            }
+          ],
+          "matches_shop_info_business": true
+        }
+      ],
+      "sku_matched_shop_info": [
+        {
+          "oskuId": "236024467107627008",
+          "shopId": "831985",
+          "businessId": "831985",
+          "name": "Munz Group"
+        }
+      ],
+      "gtin": [
+        "4660392250597"
+      ],
+      "color": [
+        "коричневый"
+      ],
+      "size_selector": [
+        {
+          "valueId": "74155816:38",
+          "filterName": "",
+          "value": "38",
+          "composeId": "10684139085582088875",
+          "pageHref": "#"
+        }
+      ],
+      "size_tables": [
+        {
+          "composeId": "10684139085582088875",
+          "matches_price_composeId": true,
+          "row_count": 6,
+          "header_cells": [
+            "RU",
+            "US",
+            "UK",
+            "EU",
+            "Длина стопы"
+          ],
+          "supplier_rows": [
+            [
+              "36",
+              "6",
+              "4",
+              "37",
+              "23"
+            ],
+            [
+              "37",
+              "7",
+              "5",
+              "38",
+              "23.5"
+            ],
+            [
+              "38",
+              "8",
+              "6",
+              "39",
+              "24.5"
+            ],
+            [
+              "39",
+              "9",
+              "7",
+              "40",
+              "25"
+            ],
+            [
+              "40",
+              "10",
+              "8",
+              "41",
+              "25.5"
+            ],
+            [
+              "41",
+              "11",
+              "9",
+              "42",
+              "26.5"
+            ]
+          ]
+        }
+      ],
+      "prior_exact_variant_sizes": [
+        "38"
+      ],
+      "price_compose_ids": [
+        "10684139085582088875"
+      ],
+      "historical_offer": [
+        {
+          "product_sku": "236024467107627008",
+          "offer_url": "https://market.yandex.ru/card/botinki-thomas-munz-058-6499a-2109/236024467107627008",
+          "price": 3044,
+          "currency": "RUB",
+          "availability": "https://schema.org/InStock",
+          "shippingDetails_present": false
+        }
+      ],
+      "displayed_delivery_options": [
+        {
+          "type": "pickup",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        },
+        {
+          "type": "onDemand",
+          "display_price": 0,
+          "currency": "RUR",
+          "selected": false,
+          "precise": true
+        }
+      ],
+      "user_has_address_values": [
+        "false"
+      ],
+      "new_guard_facts": []
+    }
+  ],
+  "brand_registry_date": "2026-12-20",
+  "brand_registry_total": 120,
+  "brand_registry_confirmed_direct_feed_or_api_count": 0,
+  "affiliate_feed_candidates": [
+    {
+      "brand": "Befree",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.com/lp/befree/"
+    },
+    {
+      "brand": "FINN FLARE",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.com/lp/finnflare/"
+    },
+    {
+      "brand": "SELA",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.com/lp/sela/"
+    },
+    {
+      "brand": "Gloria Jeans",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.ru/lp/gloriajeans/"
+    },
+    {
+      "brand": "Ekonika",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.ru/lp/ekonika/"
+    },
+    {
+      "brand": "Thomas Munz",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.ru/lp/thomasmuenz/"
+    },
+    {
+      "brand": "Askent",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.ru/lp/askent/"
+    },
+    {
+      "brand": "Zolla",
+      "status": "advertised_tool_sample_unverified",
+      "url": "https://advcake.ru/lp/zolla/"
+    }
+  ],
+  "brand_source_candidates": [
+    {
+      "brand_key": "ostin",
+      "name": "O’STIN",
+      "direct_store": {
+        "status": "indexed_retail_site",
+        "url": "https://ostin.com/",
+        "evidence": [
+          {
+            "url": "https://ostin.com/",
+            "title": "O’STIN - Интернет-магазин модной одежды и аксессуаров"
+          },
+          {
+            "url": "https://ostin.com/pages/company",
+            "title": "О компании"
+          }
+        ],
+        "russian_checkout_verified": false
+      },
+      "integration": {
+        "direct_feed_status": "unconfirmed",
+        "direct_api_status": "unconfirmed",
+        "affiliate_feed_status": "unconfirmed",
+        "affiliate_feed_evidence_url": null,
+        "cpa_status": "public_offer_found_acceptance_unverified",
+        "cpa_urls": [
+          "https://www.admitad.ru/store/offers/ostincom/"
+        ],
+        "commercial_acceptance": null
+      },
+      "size_reference_urls": [
+        "https://ostin.com/pages/razmery_odezhdy"
+      ],
+      "specific_size_live_stock_verified": false
+    },
+    {
+      "brand_key": "respect",
+      "name": "Respect",
+      "direct_store": {
+        "status": "indexed_retail_site",
+        "url": "https://respect-shoes.ru/",
+        "evidence": [
+          {
+            "url": "https://respect-shoes.ru/upload/bonusprogram_rules.pdf#page=1",
+            "title": "Правила Бонусной программы для клиентов Respect"
+          },
+          {
+            "url": "https://respect-shoes.ru/",
+            "title": "Брендовая женская и мужская обувь: продажа модной обуви в интернет-магазине Respect"
+          }
+        ],
+        "russian_checkout_verified": false
+      },
+      "integration": {
+        "direct_feed_status": "unconfirmed",
+        "direct_api_status": "unconfirmed",
+        "affiliate_feed_status": "unconfirmed",
+        "affiliate_feed_evidence_url": null,
+        "cpa_status": "unconfirmed",
+        "cpa_urls": [],
+        "commercial_acceptance": null
+      },
+      "size_reference_urls": [],
+      "specific_size_live_stock_verified": false
+    },
+    {
+      "brand_key": "baon",
+      "name": "BAON",
+      "direct_store": {
+        "status": "indexed_retail_site",
+        "url": "https://baon.ru/",
+        "evidence": [
+          {
+            "url": "https://baon.ru/public/new-design/dealer/2023/LUP.pdf#page=2",
+            "title": "Web"
+          },
+          {
+            "url": "https://baon.ru/",
+            "title": "Интернет-магазин одежды с доставкой по Москве и России - Baon.ru"
+          }
+        ],
+        "russian_checkout_verified": false
+      },
+      "integration": {
+        "direct_feed_status": "unconfirmed",
+        "direct_api_status": "unconfirmed",
+        "affiliate_feed_status": "unconfirmed",
+        "affiliate_feed_evidence_url": null,
+        "cpa_status": "public_offer_found_acceptance_unverified",
+        "cpa_urls": [
+          "https://www.admitad.ru/store/offers/baon/",
+          "https://gdeslon.ru/offers/baonru-111158/conditions/"
+        ],
+        "commercial_acceptance": null
+      },
+      "size_reference_urls": [
+        "https://baon.ru/catalog/tsb-tso-029608/bluzka-v-rubashechnom-stile-b1725022/umbraprinted/"
+      ],
+      "specific_size_live_stock_verified": false
+    },
+    {
+      "brand_key": "thomas_munz",
+      "name": "Thomas Munz",
+      "direct_store": {
+        "status": "international_store_or_catalog_ru_unverified",
+        "url": "https://thomas-muenz.ru/",
+        "evidence": [
+          {
+            "url": "https://thomas-muenz.ru/",
+            "title": "Интернет-магазин \"Thomas Münz\""
+          },
+          {
+            "url": "https://thomas-muenz.ru/",
+            "title": "Интернет-магазин \"Thomas Münz\""
+          }
+        ],
+        "russian_checkout_verified": false
+      },
+      "integration": {
+        "direct_feed_status": "unconfirmed",
+        "direct_api_status": "unconfirmed",
+        "affiliate_feed_status": "advertised_tool_sample_unverified",
+        "affiliate_feed_evidence_url": "https://advcake.ru/lp/thomasmuenz/",
+        "cpa_status": "public_offer_found_acceptance_unverified",
+        "cpa_urls": [
+          "https://advcake.ru/lp/thomasmuenz/"
+        ],
+        "commercial_acceptance": null
+      },
+      "size_reference_urls": [
+        "https://thomas-muenz.ru/women/catalog/shoes/"
+      ],
+      "specific_size_live_stock_verified": false
+    }
+  ]
+}

@@ -6,9 +6,9 @@ import pytest
 
 from app.api.v1.generations import get_generations
 from app.models.generation import Generation
+from app.models.generation_search_item import GenerationSearchItem
 from app.models.outfit import Outfit
 from app.models.user import User
-from app.schemas.ai import SearchItem, SearchItems
 from app.schemas.generation import GenerationResponse
 from app.services import generation_pipeline as pipeline
 from app.services.generation_failures import describe_failure, failure_for_exception
@@ -23,15 +23,14 @@ async def test_size_rejection_is_persisted_explained_and_refunded(db, monkeypatc
         yield db
     monkeypatch.setattr(pipeline, 'AsyncSessionLocal', session)
     monkeypatch.setattr(pipeline.settings, 'catalog_provider', 'bhapi_wb')
-    monkeypatch.setattr(pipeline, 'GigaChatService', lambda: SimpleNamespace(generate_search_items=lambda _: SearchItems(items=[
-        SearchItem(item_type='top', category='top', search_query='женская футболка')
-    ])))
     user=User(email='size-failure@example.org', password_hash='unused')
     db.add(user)
     await db.flush()
     generation=Generation(user_id=user.id, status='created', gender='female', height=175,
                           chest=180, waist=150, hips=180, shoe_size=50, budget=10000)
     db.add(generation)
+    await db.flush()
+    db.add(GenerationSearchItem(generation_id=generation.id, item_type='top', category='top', search_query='женская футболка'))
     await db.commit()
     generation_id=generation.id
     user_id=user.id

@@ -9,10 +9,10 @@ from sqlalchemy import select
 
 from app.models.collage_image import OutfitCollage
 from app.models.generation import Generation
+from app.models.generation_search_item import GenerationSearchItem
 from app.models.outfit import Outfit
 from app.models.outfit_item import OutfitItem
 from app.models.user import User
-from app.schemas.ai import SearchItem, SearchItems
 from app.schemas.fashion_clip import FashionClipOutfit, FashionClipOutfitItem, FashionClipResponse
 from app.schemas.size_shift import SizeShiftPrediction, SizeShiftResponse
 from app.services import generation_pipeline as pipeline
@@ -39,10 +39,9 @@ async def test_outfits_use_same_catalog_calls_and_fit_failure_preserves_results(
     await db.flush()
     generation = Generation(user_id=user.id, status="created", budget=budget)
     db.add(generation)
+    await db.flush()
+    db.add(GenerationSearchItem(generation_id=generation.id, item_type="top", category="top", search_query="test top"))
     await db.commit()
-    planner = SimpleNamespace(generate_search_items=lambda _: SearchItems(items=[
-        SearchItem(item_type="top", category="top", search_query="test top")]))
-    monkeypatch.setattr(pipeline, "GigaChatService", lambda: planner)
     cards = [
         {"marketplace": "wildberries", "external_id": sku, "name": f"Футболка {sku}",
          "category": "top", "price": 1500, "image_url": "https://img.wbbasket.ru/a.jpg",

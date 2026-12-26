@@ -1,0 +1,430 @@
+{
+  "version": "1.0.0",
+  "palettes": [
+    {
+      "id": "DEV-PAL-01",
+      "colors": [
+        {
+          "name": "красный",
+          "example_role": "верх"
+        },
+        {
+          "name": "голубой",
+          "example_role": "подслой"
+        },
+        {
+          "name": "шоколадный",
+          "example_role": "низ"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-02",
+      "colors": [
+        {
+          "name": "лаймовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "бордовый",
+          "example_role": "низ"
+        },
+        {
+          "name": "оливковый",
+          "example_role": "внешний слой"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-03",
+      "colors": [
+        {
+          "name": "розовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "графитовый",
+          "example_role": "низ"
+        },
+        {
+          "name": "белый",
+          "example_role": "подслой"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-04",
+      "colors": [
+        {
+          "name": "шоколадный",
+          "example_role": "верх"
+        },
+        {
+          "name": "молочный",
+          "example_role": "низ"
+        },
+        {
+          "name": "золотистый",
+          "example_role": "аксессуар"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-05",
+      "colors": [
+        {
+          "name": "голубой",
+          "example_role": "верх"
+        },
+        {
+          "name": "молочный",
+          "example_role": "низ"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "обувь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-06",
+      "colors": [
+        {
+          "name": "голубой",
+          "example_role": "верх"
+        },
+        {
+          "name": "бордовый",
+          "example_role": "низ"
+        },
+        {
+          "name": "серебристый",
+          "example_role": "аксессуар"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-07",
+      "colors": [
+        {
+          "name": "красный",
+          "example_role": "верх"
+        },
+        {
+          "name": "светло-серый",
+          "example_role": "низ"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "обувь/сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-08",
+      "colors": [
+        {
+          "name": "жёлтый",
+          "example_role": "верх"
+        },
+        {
+          "name": "серый",
+          "example_role": "низ"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "обувь/сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-09",
+      "colors": [
+        {
+          "name": "бордовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "низ"
+        },
+        {
+          "name": "золотистый",
+          "example_role": "украшение"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-10",
+      "colors": [
+        {
+          "name": "лаймовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "шоколадный",
+          "example_role": "низ"
+        },
+        {
+          "name": "белый",
+          "example_role": "подслой"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-11",
+      "colors": [
+        {
+          "name": "бордовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "молочный",
+          "example_role": "низ"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "обувь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-12",
+      "colors": [
+        {
+          "name": "бежевый",
+          "example_role": "верх"
+        },
+        {
+          "name": "коричневый",
+          "example_role": "низ"
+        },
+        {
+          "name": "золотистый",
+          "example_role": "украшение"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-13",
+      "colors": [
+        {
+          "name": "винный",
+          "example_role": "внешний слой/низ"
+        },
+        {
+          "name": "розовый",
+          "example_role": "верх/шарф"
+        },
+        {
+          "name": "кремовый",
+          "example_role": "сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-14",
+      "colors": [
+        {
+          "name": "оливковый",
+          "example_role": "верх"
+        },
+        {
+          "name": "сливочно-жёлтый",
+          "example_role": "низ"
+        },
+        {
+          "name": "коричневый",
+          "example_role": "обувь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-15",
+      "colors": [
+        {
+          "name": "петрольный",
+          "example_role": "верх"
+        },
+        {
+          "name": "винный",
+          "example_role": "низ"
+        },
+        {
+          "name": "коричневый",
+          "example_role": "обувь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-16",
+      "colors": [
+        {
+          "name": "шоколадный",
+          "example_role": "низ"
+        },
+        {
+          "name": "молочный",
+          "example_role": "верх/принт"
+        },
+        {
+          "name": "кобальтовый",
+          "example_role": "сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-17",
+      "colors": [
+        {
+          "name": "бежевый",
+          "example_role": "верх"
+        },
+        {
+          "name": "небесно-голубой",
+          "example_role": "низ"
+        },
+        {
+          "name": "голубой",
+          "example_role": "аксессуар"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-18",
+      "colors": [
+        {
+          "name": "сливовый",
+          "example_role": "жакет/низ"
+        },
+        {
+          "name": "бирюзовый",
+          "example_role": "топ/аксессуар"
+        },
+        {
+          "name": "чёрный",
+          "example_role": "обувь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-19",
+      "colors": [
+        {
+          "name": "тауп",
+          "example_role": "верх"
+        },
+        {
+          "name": "пудрово-розовый",
+          "example_role": "низ"
+        },
+        {
+          "name": "золотистый",
+          "example_role": "украшение"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-20",
+      "colors": [
+        {
+          "name": "петрольный",
+          "example_role": "костюм"
+        },
+        {
+          "name": "оранжевый",
+          "example_role": "топ/аксессуар"
+        },
+        {
+          "name": "золотистый",
+          "example_role": "декор"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-21",
+      "colors": [
+        {
+          "name": "голубой",
+          "example_role": "верх"
+        },
+        {
+          "name": "шоколадный",
+          "example_role": "низ"
+        },
+        {
+          "name": "кремовый",
+          "example_role": "подслой/деталь"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-22",
+      "colors": [
+        {
+          "name": "бордовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "розовый",
+          "example_role": "низ"
+        },
+        {
+          "name": "светлый бежевый",
+          "example_role": "обувь/сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-23",
+      "colors": [
+        {
+          "name": "красный",
+          "example_role": "верх"
+        },
+        {
+          "name": "синий",
+          "example_role": "обувь/слой"
+        },
+        {
+          "name": "зелёный",
+          "example_role": "низ"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-24",
+      "colors": [
+        {
+          "name": "фиолетовый",
+          "example_role": "верх"
+        },
+        {
+          "name": "шоколадный",
+          "example_role": "низ/подслой"
+        },
+        {
+          "name": "красный",
+          "example_role": "сумка"
+        }
+      ]
+    },
+    {
+      "id": "DEV-PAL-25",
+      "colors": [
+        {
+          "name": "чёрный",
+          "example_role": "верх/низ"
+        },
+        {
+          "name": "серебристый",
+          "example_role": "декор"
+        },
+        {
+          "name": "винный",
+          "example_role": "аксессуар"
+        }
+      ]
+    }
+  ]
+}

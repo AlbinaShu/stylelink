@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "mapping_version": "2026-12-21.1",
+  "filter_id": "14805991",
+  "values": {
+    "female": "14805993",
+    "male": "14805992",
+    "unisex": "14805994"
+  },
+  "categories": ["top", "bottom", "dress", "outerwear", "shoes", "accessory"],
+  "neutral_categories": {},
+  "sources": [
+    "2026-12-20: saved Market search HAR, denormalizedFilters/Пол, clothing, shoes and bags",
+    "2026-12-21: live search responses with checked values for female/male trousers, female loafers and bags; card AboutFullSpecsListV2 with matching Market SKU",
+    "2026-12-21: keyring search also exposes the gender facet; generic accessory is not assumed neutral"
+  ]
+}

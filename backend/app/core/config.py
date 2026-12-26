@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,6 +22,41 @@ class Settings(BaseSettings):
 
     # Pilot defaults preserve the legacy source; enable paid providers explicitly.
     catalog_provider: Literal["yandex_market", "bhapi_wb"] = "bhapi_wb"
+    yandex_brand_filter_enabled: bool = False
+    yandex_context_brand_filter_enabled: bool = False
+    brand_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "brand_registry.json"
+    yandex_size_filter_enabled: bool = False
+    yandex_size_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_size_registry.json"
+    yandex_gender_filter_enabled: bool = False
+    yandex_season_relevance_enabled: bool = False
+    yandex_gender_registry_path: Path = Path(__file__).resolve().parents[1] / "data" / "yandex_gender_registry.json"
+    office_v013_enabled: bool = False
+    office_v013_prompt_variant: Literal["A", "B"] = "B"
+    office_experiment_iteration3_enabled: bool = False
+    office_experiment_plan_review_enabled: bool = False
+    office_experiment_card_sizes_enabled: bool = False
+    office_experiment_standalone_shirt_blouse_enabled: bool = False
+    office_experiment_walk_enabled: bool = False
+    office_experiment_alternative_search_enabled: bool = False
+    style_techniques_enabled: bool = False
+    style_techniques_path: Path = Path(__file__).resolve().parents[1] / "data/office/style_techniques_v1.json"
+    office_experiment_model_interprets_request: bool = True
+    office_experiment_allow_unknown_unit_contents: bool = False
+    office_experiment_allow_unknown_gender_after_filter: bool = False
+    office_experiment_legacy_budget: bool = False
+    office_experiment_diagnostic_constraint_transfer: bool = False
+    office_experiment_clean_service_tokens: bool = False
+    office_experiment_open_query_types: bool = False
+    office_experiment_optional_cotton_fraction: bool = False
+    office_experiment_repair_missing_categories: bool = False
+    office_experiment_localize_season: bool = False
+    office_experiment_localize_style: bool = True
+    yandex_request_interval_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
+    yandex_request_interval_max_seconds: float | None = Field(default=None, ge=1.0, le=60.0)
+    yandex_deferred_retry_enabled: bool = False
+    yandex_deferred_retry_initial_seconds: float = Field(default=30.0, gt=0)
+    yandex_deferred_retry_step_seconds: float = Field(default=15.0, gt=0)
+    yandex_search_max_pages: int = Field(default=3, ge=1, le=5)
     reviews_provider: Literal["yandex_market", "mpdown", "apify", "none"] = "yandex_market"
     bhapi_wb_token: SecretStr = SecretStr("")
     mpdown_api_key: SecretStr = SecretStr("")
