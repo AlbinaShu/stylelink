@@ -18,6 +18,8 @@ class MarketplaceService(ABC):
         diversity_enabled: bool = False,
         diversity_eligibility=None,
         candidate_limit: int | None = None,
+        verify_colors: bool = False,
+        single_page: bool = False,
     ) -> list[dict]:
         """
         Ищет товары на маркетплейсе.

@@ -9,7 +9,7 @@ import requests
 
 from app.models.generation import Generation
 from app.models.user import User
-from app.schemas.ai import SearchItem, SearchItems
+from app.models.generation_search_item import GenerationSearchItem
 from app.services import generation_pipeline as pipeline
 from app.services.marketplaces.providers import ProviderError
 from app.services.marketplaces.yandex_market import YandexMarketMarketplace
@@ -117,10 +117,9 @@ async def test_pipeline_keeps_target_size_on_each_price_fallback(db, monkeypatch
 
     expected = {"top": "54", "bottom": "54", "dress": "54", "outerwear": "54",
                 "shoes": "39.5", "accessory": None}
-    items = [SearchItem(item_type=category, category=category, search_query=category)
-             for category in expected]
-    monkeypatch.setattr(pipeline, "GigaChatService", lambda: SimpleNamespace(
-        generate_search_items=lambda _: SearchItems(items=items)))
+    db.add_all([GenerationSearchItem(generation_id=generation.id, item_type=category, category=category,
+                                    search_query=category) for category in expected])
+    await db.commit()
     catalog = SimpleNamespace(search_products=AsyncMock(return_value=[]))
 
     with pytest.raises(ProviderError, match="no_usable_products"):
@@ -154,9 +153,9 @@ async def test_pipeline_passes_neighbor_only_cards_to_fashionclip(db, monkeypatc
     db.add(generation)
     await db.commit()
 
-    items = [SearchItem(item_type=c, category=c, search_query=c) for c in ("top", "bottom", "shoes")]
-    monkeypatch.setattr(pipeline, "GigaChatService", lambda: SimpleNamespace(
-        generate_search_items=lambda _: SearchItems(items=items)))
+    db.add_all([GenerationSearchItem(generation_id=generation.id, item_type=c, category=c, search_query=c)
+                for c in ("top", "bottom", "shoes")])
+    await db.commit()
     dimensions = {"top": (101, "Блузка женская", "56"), "bottom": (102, "Брюки женские", "52"),
                   "shoes": (103, "Туфли женские", "40")}
 

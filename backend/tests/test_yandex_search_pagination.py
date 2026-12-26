@@ -60,6 +60,23 @@ async def test_market_no_next_page_returns_smaller_result(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_single_page_inspects_at_most_eight_cards_even_if_some_are_empty(monkeypatch):
+    marketplace = YandexMarketMarketplace(search_limit=20, max_search_pages=3)
+    marketplace._get_html = AsyncMock(side_effect=[search_page(1, range(1, 13), True), *map(str, range(1, 9))])
+
+    def parse(body):
+        row = product(int(body))
+        if int(body) == 2:
+            row["sizes"] = []
+        return row
+
+    monkeypatch.setattr(marketplace, "_parse_product_card", parse)
+    rows = await marketplace.search_products("брюки графитовые", candidate_limit=8, single_page=True)
+    assert [row["external_id"] for row in rows] == [1, 3, 4, 5, 6, 7, 8]
+    assert marketplace._get_html.await_count == 9
+
+
+@pytest.mark.asyncio
 async def test_duplicate_and_invalid_cards_do_not_consume_target(monkeypatch):
     marketplace = YandexMarketMarketplace(search_limit=4, max_search_pages=3)
     marketplace._get_html = AsyncMock(side_effect=[search_page(1, [1, 2, 3], True), "1", "2", "3",

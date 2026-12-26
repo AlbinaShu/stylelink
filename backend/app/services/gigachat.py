@@ -289,6 +289,50 @@ class GigaChatService:
         from app.services.office.style_techniques import load_techniques, technique_context
         return technique_context(load_techniques(settings.style_techniques_path))
 
+    def generate_palette_plans(self, generation: Generation):
+        from app.services.marketplaces.providers import ProviderError
+        from app.services.office import trace
+        from app.services.palette_planning import DATA_DIR, load_palette, response_schema, valid_plan
+
+        library = load_palette()
+        count = settings.outfit_count
+        schema = response_schema(library.colors, count)
+        context = self.build_search_items_user_context(generation)
+        rules = (DATA_DIR / "palette_planning_prompt.txt").read_text(encoding="utf-8")
+        general_rules = SEARCH_ITEMS_SYSTEM_PROMPT.partition("30. Не создавай одновременно")[0]
+        initial = (
+            f"{general_rules}\n{rules}\n{self.style_technique_guidance()}\n{context}\n"
+            f"Количество образов: {count}. Поисковые фразы составь по-русски.\n"
+            f"Библиотека цветовых формул:\n{library.model_dump_json()}"
+        )
+
+        def ask(stage, prompt):
+            trace.record("gigachat", f"palette_{stage}_request", prompt=prompt, model=settings.gigachat_model)
+            response, plans = self.client.chat_parse(prompt, response_format=schema, strict=True)
+            trace.record("gigachat", f"palette_{stage}_response", response=response.model_dump(mode="json"))
+            return plans
+
+        draft = ask("initial", initial)
+        reviewed = ask("review", (
+            f"Проверь и при необходимости исправь все {count} планов перед отправкой в каталог.\n"
+            f"{general_rules}\n{rules}\n{context}\nПланы на проверку:\n{draft.model_dump_json()}"
+        ))
+        accepted = []
+        seen_queries = set()
+        for index, plan in enumerate(reviewed.concepts, 1):
+            if not valid_plan(plan, library.colors, settings.marketplace_max_searches):
+                trace.record("backend", "palette_plan_excluded", concept=index, reason="invalid_roles_or_color_phrase")
+                continue
+            signature = tuple(sorted((p.category, p.search_query.casefold().strip()) for p in plan.positions))
+            if signature in seen_queries:
+                trace.record("backend", "palette_plan_excluded", concept=index, reason="duplicate_search_plan")
+                continue
+            seen_queries.add(signature)
+            accepted.append(plan)
+        if not accepted:
+            raise ProviderError("empty_search_plan")
+        return accepted
+
     def office_system_prompt(self, variant: str, *, occasion=None) -> str:
         prompt_dir = Path(__file__).resolve().parents[1] / "data/office"
         prompt = (prompt_dir / "prompt_v013.txt").read_text(encoding="utf-8").rstrip("\n") if variant == "B" else SEARCH_ITEMS_SYSTEM_PROMPT

@@ -430,12 +430,12 @@ async def test_r37_office_flag_disabled_preserves_ordinary_nonoffice_path(db,mon
     configure(monkeypatch,db)
     monkeypatch.setattr(pipeline.settings,"office_v013_enabled",False)
     g=await make_generation(db,prompt="образ для ресторана",occasion="restaurant")
-    legacy_planner=Mock(side_effect=RuntimeError("legacy planner probe"))
-    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_search_items=legacy_planner))
+    palette_planner=Mock(side_effect=RuntimeError("palette planner probe"))
+    monkeypatch.setattr(pipeline,"GigaChatService",lambda:SimpleNamespace(generate_palette_plans=palette_planner))
     catalog=SimpleNamespace(search_products=AsyncMock())
-    with pytest.raises(RuntimeError,match="legacy planner probe"):
+    with pytest.raises(RuntimeError,match="palette planner probe"):
         await pipeline.GenerationPipeline()._run(g.id,SimpleNamespace(catalog=catalog))
-    legacy_planner.assert_called_once();catalog.search_products.assert_not_awaited()
+    palette_planner.assert_called_once();catalog.search_products.assert_not_awaited()
     assert g.office_contract is None
 
 

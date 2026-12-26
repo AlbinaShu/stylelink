@@ -905,6 +905,8 @@ class YandexMarketMarketplace(MarketplaceService):
         diversity_enabled: bool = False,
         diversity_eligibility=None,
         candidate_limit: int | None = None,
+        verify_colors: bool = False,
+        single_page: bool = False,
     ) -> list[dict[str, Any]]:
         """
         Ищет товары на Яндекс Маркете и загружает
@@ -999,13 +1001,17 @@ class YandexMarketMarketplace(MarketplaceService):
                     card_html
                 )
                 structured_attributes = None
-                if season_enabled or diversity_enabled or trace.enabled():
+                if season_enabled or diversity_enabled or verify_colors or trace.enabled():
                     from app.services.office.market_evidence import _specs
                     try:
                         structured_attributes = list(_specs(card_html, str(product.get("external_id"))))
                     except (AttributeError, TypeError, ValueError) as error:
                         trace.record("market", "card_attributes_unavailable", url=url,
                                      sku=str(product.get("external_id")), error_type=type(error).__name__)
+                if verify_colors:
+                    card_colors = [value for name, value, _ in structured_attributes or () if name in {"Цвет товара", "Цвет"}]
+                    if card_colors:
+                        product["colors"] = card_colors
                 if diversity_enabled:
                     raw=product.setdefault("raw_data",{})
                     identity=model_identity(card_html,product.get("external_id"),structured_attributes or (),raw.get("variants",()))
@@ -1159,7 +1165,8 @@ class YandexMarketMarketplace(MarketplaceService):
         search_limit = candidate_limit if candidate_limit is not None else self._search_limit
         if not 1 <= search_limit <= self._search_limit:
             raise ValueError("Invalid candidate limit")
-        card_budget = search_limit * self._max_search_pages
+        page_limit = 1 if single_page else self._max_search_pages
+        card_budget = search_limit * page_limit
         # Keep the existing pagination/card budget and the storage ceiling (50).
         retained_limit = min(card_budget, 50) if diversity_enabled else search_limit
 
@@ -1174,7 +1181,7 @@ class YandexMarketMarketplace(MarketplaceService):
 
         reason = "page_limit"
 
-        for current_page in range(page, page + self._max_search_pages):
+        for current_page in range(page, page + page_limit):
             page_params = {**params, "page": current_page}
             if self._gender_registry is not None:
                 logger.info("yandex_gender_search category=%s mapping=%s params=%s",
@@ -1265,13 +1272,13 @@ class YandexMarketMarketplace(MarketplaceService):
         if diversity_enabled:
             coverage["model_diversity"]={**model_distribution(eligible_products),"nominal_target":search_limit,
                                          "extra_retained":max(0,len(products)-search_limit),
-                                         "page_limit":self._max_search_pages,"card_budget":card_budget}
+                                         "page_limit":page_limit,"card_budget":card_budget}
             trace.record("market","model_diversity_completed",**coverage["model_diversity"],stop_reason=reason)
         if season_enabled:
             trace.record("market", "season_search_completed", target=target_season,
                          checks=season_checks, retained=len(products), desired_count=search_limit,
                          attempted_cards=attempted, pages=len(coverage["pages"]),
-                         stop_reason=reason, max_pages=self._max_search_pages, card_budget=card_budget)
+                         stop_reason=reason, max_pages=page_limit, card_budget=card_budget)
         # Only an explicitly verified empty scope can be considered exhaustive here. A nonzero
         # SERP may contain unseen or duplicate premium offers even if hasNextPage is false.
         coverage["complete"] = bool(gender_filter and page_info.get("total") == 0 and not seen_urls and not coverage["unknown"])

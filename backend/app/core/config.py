@@ -39,7 +39,6 @@ class Settings(BaseSettings):
     office_experiment_walk_enabled: bool = False
     office_experiment_alternative_search_enabled: bool = False
     style_techniques_enabled: bool = False
-    multi_outfit_planning_enabled: bool = False
     style_techniques_path: Path = Path(__file__).resolve().parents[1] / "data/office/style_techniques_v1.json"
     office_experiment_model_interprets_request: bool = True
     office_experiment_allow_unknown_unit_contents: bool = False

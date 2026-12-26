@@ -39,7 +39,7 @@ def gender_value(g):
     return None
 
 
-def query_variants(query, category, g):
+def query_variants(query, category, g, *, preserve_query=False):
     query = " ".join(str(query).split())
 
     words = re.findall(
@@ -70,7 +70,7 @@ def query_variants(query, category, g):
         if gender_phrase not in specific.lower():
             specific = f"{specific} {gender_phrase}"
 
-    if not nouns:
+    if preserve_query or not nouns:
         return [specific]
 
     noun = nouns[0]
@@ -191,9 +191,12 @@ def preflight(products, categories, budget):
         "reason": reason,
     }
 
-async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
+async def adaptive_search(marketplace, g, items, diagnostic, inappropriate, *, color_check=None,
+                          remaining_plans=1, single_search_limit=None):
     budget = marketplace.transport.budget
     ceiling = max(0, min(60, budget.limit) - RESERVE)
+    if remaining_plans > 1:
+        ceiling = budget.used + max(0, ceiling - budget.used) // remaining_plans
 
     if marketplace.pickup_point_id is None:
         raise ProviderError("wb_region_required")
@@ -210,16 +213,18 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
 
     total = float(g.budget) if g.budget is not None else None
     upper = total / len(categories) * 1.2 if total is not None else None
+    target = single_search_limit if single_search_limit is not None else TARGET
 
     for c in categories:
         queries = list(dict.fromkeys(
             q
             for item in items if item.category == c
-            for q in query_variants(item.search_query, c, g)
+            for q in query_variants(item.search_query, c, g, preserve_query=color_check is not None)
         ))
 
-        for filtered, price in [(True, upper), (False, total)]:
-            for page in (1, 2):
+        passes = [(True, upper)] if single_search_limit is not None else [(True, upper), (False, total)]
+        for filtered, price in passes:
+            for page in ((1,) if single_search_limit is not None else (1, 2)):
                 for query in queries:
                     plans[c].append((query, page, filtered, price))
 
@@ -227,7 +232,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
         "wb_adaptive_start",
         generation_id=g.id,
         sizes=sizes,
-        target=TARGET,
+        target=target,
         catalog_ceiling=ceiling,
     )
 
@@ -237,7 +242,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
         while budget.used < ceiling:
             pending = [
                 c for c in categories
-                if len(accepted[c]) < TARGET
+                if len(accepted[c]) < target
                 and (queues[c] or plans[c])
             ]
 
@@ -288,7 +293,7 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
                             preset_filters=filters if filtered else None,
                         )
                     except ProviderError as exc:
-                        if filtered and exc.status in {400, 422}:
+                        if single_search_limit is None and filtered and exc.status in {400, 422}:
                             short_query = query_variants(query, c, g)[-1]
                             if short_query != query:
                                 retry = (short_query, page, True, price)
@@ -316,13 +321,15 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
                         if sku not in seen[c]:
                             seen[c].add(sku)
                             queues[c].append(sku)
+                            if single_search_limit is not None and len(seen[c]) >= single_search_limit:
+                                break
 
                 # Очередь сохраняется между проходами.
                 for _ in range(5):
                     if (
                         not queues[c]
                         or budget.used >= budget.temporary_limit
-                        or len(accepted[c]) >= TARGET
+                        or len(accepted[c]) >= target
                     ):
                         break
 
@@ -344,6 +351,10 @@ async def adaptive_search(marketplace, g, items, diagnostic, inappropriate):
                         marketplace.pickup_point_id,
                         inappropriate,
                     )
+                    if candidate is not None and color_check is not None:
+                        color_status = color_check(SimpleNamespace(**candidate), c)
+                        if color_status != "MATCH":
+                            candidate, reason = None, "color_" + color_status.lower()
 
                     if candidate is None:
                         rejected[c][reason] += 1

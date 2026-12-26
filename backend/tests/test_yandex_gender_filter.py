@@ -9,7 +9,7 @@ import pytest
 
 from app.models.generation import Generation
 from app.models.user import User
-from app.schemas.ai import SearchItem, SearchItems
+from app.models.generation_search_item import GenerationSearchItem
 from app.services import generation_pipeline as pipeline
 from app.services.generation_failures import failure_for_exception
 from app.services.marketplaces.providers import ProviderError
@@ -193,9 +193,9 @@ async def test_g01_g04_pipeline_keeps_profile_line_on_all_price_fallbacks(db, mo
                             hips=116, shoe_size=39, prompt="офисные брюки", status="created")
     db.add(generation)
     await db.commit()
-    items = [SearchItem(item_type="брюки", category="bottom", search_query="офисные брюки")]
-    monkeypatch.setattr(pipeline, "GigaChatService", lambda: SimpleNamespace(
-        generate_search_items=lambda _: SearchItems(items=items)))
+    db.add(GenerationSearchItem(generation_id=generation.id, item_type="брюки", category="bottom",
+                                search_query="офисные брюки"))
+    await db.commit()
     catalog = SimpleNamespace(search_products=AsyncMock(return_value=[]))
     with pytest.raises(ProviderError, match="no_usable_products"):
         await pipeline.GenerationPipeline()._run(generation.id, SimpleNamespace(catalog=catalog))
